@@ -33,7 +33,7 @@ export const person = {
 
 /** The downloadable documents, one per kind of reader. */
 export const documents = {
-  resume: { label: "Résumé, AI/ML project manager (PDF)", short: "Résumé (PDF)", href: "/Prarthana-Doshi-Resume.pdf", note: "One page, for AI product and project roles" },
-  power: { label: "Résumé, power electronics and AI (PDF)", short: "Power electronics résumé (PDF)", href: "/Prarthana-Doshi-Resume-Power-Electronics-AI.pdf", note: "One page, for power electronics and embedded roles" },
-  cv: { label: "Academic CV (PDF)", short: "Academic CV (PDF)", href: "/Prarthana-Doshi-Academic-CV.pdf", note: "For research groups and admission committees" },
+  resume: { kind: "1-page PDF", name: "AI/ML project manager", label: "Résumé, AI/ML project manager (PDF)", short: "Résumé (PDF)", href: "/Prarthana-Doshi-Resume.pdf", note: "One page, for AI product and project roles" },
+  power: { kind: "1-page PDF", name: "Power electronics & AI", label: "Résumé, power electronics and AI (PDF)", short: "Power electronics résumé (PDF)", href: "/Prarthana-Doshi-Resume-Power-Electronics-AI.pdf", note: "One page, for power electronics and embedded roles" },
+  cv: { kind: "Full CV, PDF", name: "Academic CV", label: "Academic CV (PDF)", short: "Academic CV (PDF)", href: "/Prarthana-Doshi-Academic-CV.pdf", note: "For research groups and admission committees" },
 };

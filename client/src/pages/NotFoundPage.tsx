@@ -8,14 +8,14 @@ export default function NotFoundPage() {
   return (
     <PageTop visual={<Viz slug="rea" />}>
       <h1 className="text-h1">This page does not exist</h1>
-      <p className="mt-6 max-w-text text-lead">The link may be old, or the address may have a typo. These pages are here:</p>
+      <p className="mt-6 text-lead">The link may be old, or the address may have a typo. These pages are here:</p>
       <ul className="mt-6 max-w-[30rem]">
         {[
           ["/", "Home page"],
           ["/work/rea", "REA, any website turned into actions for an AI agent"],
           ["/work", `All ${inWords(work.length).toLowerCase()} projects`],
-          ["/research", "Research and papers"],
-          ["/resume", "Résumé"],
+          ["/research", "Lab, research and papers"],
+          ["/dossier", "Résumé and academic CV"],
         ].map(([href, label]) => (
           <li key={href} className="ruled">
             <AppLink href={href} className="title-link flex min-h-[3.25rem] items-center py-3 text-[1.1875rem] font-medium leading-snug">

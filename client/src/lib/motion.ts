@@ -1,7 +1,7 @@
 /**
  * Whether things may move. The script in index.html sets data-motion on <html> before the first paint, from the
- * visitor's choice or, without one, from the system setting. CSS and scripts both read it, and the switch in the
- * footer changes it (app/providers.tsx).
+ * visitor's choice or, without one, from the system setting. CSS and scripts both read it, and an action in the
+ * search changes it (components/layout/CommandPalette.tsx).
  */
 export const motionAllowed = () => document.documentElement.dataset.motion !== "off";
 

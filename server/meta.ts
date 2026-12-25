@@ -1,10 +1,11 @@
-import { certificates, education } from "../shared/content/about";
+import { about } from "../shared/content/about";
+import { education } from "../shared/content/education";
 import { areaNames, type Paper } from "../shared/content/model";
 import { papers } from "../shared/content/papers";
 import { person } from "../shared/content/person";
 import { pageInfo, type PageInfo } from "../shared/page-meta";
 
-export type PageMeta = Omit<PageInfo, "role" | "project"> & { jsonLd: object[] };
+export type PageMeta = Omit<PageInfo, "role" | "project" | "post"> & { jsonLd: object[] };
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -27,7 +28,7 @@ const personLd = (base: string) => ({
     { "@type": "Organization", name: "Cognisun Inc." },
   ],
   alumniOf: education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school })),
-  hasCredential: certificates.map((c) => ({ "@type": "EducationalOccupationalCredential", name: c.label, url: c.href })),
+  hasCredential: about.certificates.items.map((c) => ({ "@type": "EducationalOccupationalCredential", name: c.label, url: c.href })),
   sameAs: person.links.map((l) => l.href),
   knowsAbout: person.knowsAbout,
 });
@@ -54,12 +55,12 @@ const crumbs = (base: string, ...items: [name: string, path: string][]) => ({
 
 /** The status, title, description, share image and structured data for a path. */
 export function metaFor(pathname: string, base: string): PageMeta {
-  const { role, project, ...info } = pageInfo(pathname);
-  return { ...info, image: info.image && `${base}${info.image}`, jsonLd: info.status === 200 ? jsonLdFor(info.path, base, role, project) : [] };
+  const { role, project, post, ...info } = pageInfo(pathname);
+  return { ...info, image: info.image && `${base}${info.image}`, jsonLd: info.status === 200 ? jsonLdFor(info.path, base, { role, project, post }) : [] };
 }
 
-function jsonLdFor(path: string, base: string, role: PageInfo["role"], project: PageInfo["project"]): object[] {
-  if (role) return [crumbs(base, ["About", "/about"], [role.orgShort, path])];
+function jsonLdFor(path: string, base: string, { role, project, post }: Pick<PageInfo, "role" | "project" | "post">): object[] {
+  if (role) return [crumbs(base, ["Dossier", "/dossier"], [role.orgShort, path])];
   if (project) {
     return [
       {
@@ -75,19 +76,36 @@ function jsonLdFor(path: string, base: string, role: PageInfo["role"], project: 
       crumbs(base, ["Projects", "/work"], [project.title, path]),
     ];
   }
+  if (post) {
+    return [
+      {
+        "@context": context,
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: post.description,
+        articleSection: post.field,
+        image: `${base}/og/${post.slug}.png`,
+        inLanguage: "en-US",
+        timeRequired: `PT${post.minutes}M`,
+        author: { "@type": "Person", "@id": `${base}/#person`, name: person.name, url: `${base}/` },
+        mainEntityOfPage: `${base}${path}`,
+      },
+      crumbs(base, ["Blogs", "/blogs"], [post.title, path]),
+    ];
+  }
   switch (path) {
     case "/":
       return [personLd(base), { "@context": context, "@type": "ProfilePage", url: `${base}/`, mainEntity: { "@id": `${base}/#person` } }];
     case "/work":
       return [crumbs(base, ["Projects", path])];
-    case "/lab":
-      return [crumbs(base, ["Lab", path])];
     case "/research":
-      return [...papers.map((p) => paperLd(p, base)), crumbs(base, ["Research", path])];
+      return [...papers.map((p) => paperLd(p, base)), crumbs(base, ["Lab & research", path])];
+    case "/blogs":
+      return [crumbs(base, ["Blogs", path])];
     case "/about":
       return [personLd(base), crumbs(base, ["About", path])];
-    case "/resume":
-      return [personLd(base), crumbs(base, ["Résumé", path])];
+    case "/dossier":
+      return [personLd(base), crumbs(base, ["Dossier", path])];
     default:
       return [];
   }
@@ -100,7 +118,7 @@ export function headTags(meta: PageMeta, base: string) {
     `<title>${esc(meta.title)}</title>`,
     `<meta name="description" content="${esc(meta.description)}" />`,
     meta.noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${esc(url)}" />`,
-    `<meta property="og:type" content="${meta.path.startsWith("/work/") ? "article" : "profile"}" />`,
+    `<meta property="og:type" content="${/^\/(work|blogs)\//.test(meta.path) ? "article" : "profile"}" />`,
     `<meta property="og:site_name" content="${esc(person.name)}" />`,
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,

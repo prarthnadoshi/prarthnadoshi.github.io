@@ -1,0 +1,69 @@
+/* A post in a list (PostList.tsx): number and field on top on a phone, five columns on a wide screen. */
+.post-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.875rem 1rem;
+  padding-block: 2rem;
+}
+.post-row:last-child::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: rgb(var(--c-rule));
+}
+.post-field-name {
+  color: rgb(var(--area));
+}
+.post-number,
+.post-field {
+  align-self: center;
+}
+.post-words {
+  grid-column: 1 / -1;
+}
+.post-sketch {
+  display: none;
+}
+.post-row .round-go {
+  grid-area: 1 / 3;
+}
+@media (min-width: 640px) {
+  .post-row {
+    grid-template-columns: 2.25rem minmax(0, 1fr) 15rem;
+    gap: 0.875rem 1.5rem;
+  }
+  .post-words {
+    grid-area: 2 / 2;
+  }
+  .post-sketch {
+    display: block;
+    grid-area: 1 / 3 / span 2;
+  }
+  .post-row .round-go {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .post-row {
+    grid-template-columns: 2.75rem 11.5rem minmax(0, 1fr) 17.5rem 2.75rem;
+    gap: 0 2rem;
+    padding-block: 2.5rem;
+  }
+  .post-number,
+  .post-field {
+    align-self: start;
+    padding-top: 0.3125rem;
+  }
+  .post-words,
+  .post-sketch {
+    grid-area: auto;
+  }
+  .post-row .round-go {
+    display: grid;
+    grid-area: auto;
+    align-self: center;
+  }
+}

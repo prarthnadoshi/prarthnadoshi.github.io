@@ -33,6 +33,11 @@ export const visuals: Record<string, { title: string; note: string; alt: string 
     note: "An illustration of the method, read from left to right.",
     alt: "Four curves show how sure the model is of each washing step in every frame. One threshold turns them into a line of steps, which matches the line a person labeled.",
   },
+  "camera-attendance": {
+    title: "A face becomes a time of arrival",
+    note: "The people, the numbers and the times are made up. A face without a match stays without a name.",
+    alt: "A camera sees two people at a gate. One face is turned into a row of numbers that matches one of three enrolled people, and that person’s day fills in: in, a break, back and out. The other face matches nobody, so nothing is recorded.",
+  },
   "vision-platforms": {
     title: "One plate, followed across cameras",
     note: "An illustration. The plate, the route and the times are made up.",

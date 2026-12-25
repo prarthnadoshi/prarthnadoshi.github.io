@@ -11,6 +11,7 @@ import fs from "fs";
 import path from "path";
 import { headTags, metaFor } from "../server/meta";
 import { llmsTxt, robotsTxt, sitemapXml } from "../server/seo";
+import { moved } from "../shared/content/menu";
 import { publicPaths } from "../shared/page-meta";
 
 const base = (process.env.SITE_URL ?? "").replace(/\/+$/, "");
@@ -29,6 +30,9 @@ const write = (name: string, text: string) => {
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(built, out, { recursive: true, filter: (from) => !from.endsWith(".br") && from !== path.join(built, "index.html") });
 
+/** A page that leads on to another address. The script takes along the part of the page that a link names (/lab#buck). */
+const leadOn = (to: string) => `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <title>${to.slice(1)}</title>\n    <link rel="canonical" href="${base}${to}" />\n    <script>location.replace("${to}" + location.search + location.hash)</script>\n    <noscript><meta http-equiv="refresh" content="0; url=${to}" /></noscript>\n  </head>\n  <body><a href="${to}">Go to the page</a></body>\n</html>\n`;
+
 // A file host sends no headers of ours, so the policy stands in the page itself. There frame-ancestors has no effect.
 const policy = fs.readFileSync(path.join(dist, "csp.txt"), "utf-8").trim().replace(/;?\s*frame-ancestors[^;]*/, "");
 
@@ -38,8 +42,12 @@ for (const page of [...publicPaths(), "/404"]) {
   write(`${name}.html`, fs.readFileSync(path.join(dist, "pages", `${name}.html`), "utf-8").replace("<!--app-head-->", () => head));
   // One address per page: "/about/" leads to "/about".
   if (page !== "/" && page !== "/404") {
-    write(`${name}/index.html`, `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <title>${name}</title>\n    <link rel="canonical" href="${base}${page}" />\n    <meta http-equiv="refresh" content="0; url=${page}" />\n  </head>\n  <body><a href="${page}">Go to the page</a></body>\n</html>\n`);
+    write(`${name}/index.html`, leadOn(page));
   }
+}
+for (const [from, to] of Object.entries(moved)) {
+  write(`${from.slice(1)}.html`, leadOn(to));
+  write(`${from.slice(1)}/index.html`, leadOn(to));
 }
 write("sitemap.xml", sitemapXml(base));
 write("robots.txt", robotsTxt(base));

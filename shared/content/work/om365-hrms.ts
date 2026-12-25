@@ -7,6 +7,12 @@ export const om365Hrms: WorkStory = {
   topics: ["Product delivery", "Computer vision"],
   org: "Cognisun",
   role: "mindsyncx-cognisun",
+  card: {
+    kind: "HR platform delivery",
+    year: 2026,
+    text: "A multi-tenant HR platform with face attendance, rebuilt beside the live one and taken into production without an app update.",
+    mark: { value: "5 organizations", label: "Moved to the new platform in one cutover" },
+  },
   result: "An HR platform rebuilt beside the live one in about three months. Five organizations moved across in one rehearsed cutover, and nobody had to update the app on their phone.",
   brief: [
     "People punch in every morning whether or not a rebuild is under way. The database, the web app and the attendance service all had to be replaced while the old platform kept running and the old phone app stayed in everyone’s pocket.",

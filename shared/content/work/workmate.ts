@@ -7,6 +7,12 @@ export const workmate: WorkStory = {
   topics: ["Generative AI", "AI agents", "Private AI"],
   org: "MindSyncX Labs",
   role: "mindsyncx-cognisun",
+  card: {
+    kind: "Private document AI",
+    year: 2026,
+    text: "A document assistant that searches across private files, answers with source references, and can run without an internet connection.",
+    mark: { value: "Offline capable", label: "Designed for private files and local inference" },
+  },
   result: "Ask a question across a case’s files and get an answer that shows its sources. The same build runs on AWS or with no internet at all on a client’s own machine, and both editions went live within four months of the first plan.",
   brief: [
     "Some documents may never leave the building. The people who work with them still want to ask questions across hundreds of pages, and across spreadsheets, where a text search cannot add up a column.",

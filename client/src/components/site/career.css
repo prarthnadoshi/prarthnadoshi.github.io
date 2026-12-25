@@ -1,0 +1,220 @@
+/*
+ * Positions and degrees on one line of time (Career.tsx). In a wide window it runs from left to right: positions stand on
+ * it with full bars, degrees hang from it with open ones, and a column begins with every start. In a narrow window it runs
+ * down, the newest first.
+ */
+.career {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1.75rem;
+}
+.career > ol {
+  display: contents;
+}
+.career-school {
+  --area: var(--c-quiet);
+}
+/* What a lane holds. In a narrow window both stand above the line, with the marks that tell its stops apart. */
+.career-lane {
+  grid-column: 1 / -1;
+  order: -1;
+  margin-bottom: 1.25rem;
+  color: rgb(var(--c-quiet));
+}
+.career-lane ~ .career-lane {
+  margin-bottom: 2.25rem;
+}
+.career-lane > h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: rgb(var(--c-ink));
+}
+.career-lane > h3 > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: rgb(var(--c-quiet));
+  stroke-width: 1.75;
+}
+.career-stop {
+  position: relative;
+  order: var(--turn);
+  grid-column: 1 / -1;
+  padding: 0 0 2rem 3.25rem;
+}
+.career-stop[data-last] {
+  padding-bottom: 0;
+}
+.career-org {
+  color: rgb(var(--area));
+}
+.career-mark {
+  position: absolute;
+  top: -0.25rem;
+  left: 0;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 2px solid rgb(var(--area));
+  border-radius: 50%;
+  background: rgb(var(--area));
+  color: rgb(var(--c-paper));
+}
+.career-school .career-mark {
+  background: none;
+  color: rgb(var(--area));
+}
+.career-stop[data-now] .career-mark {
+  box-shadow: 0 0 0 5px rgb(var(--area) / 0.22);
+}
+.career-mark svg {
+  width: 1rem;
+  height: 1rem;
+}
+.career-years {
+  display: none;
+}
+
+@media not all and (min-width: 1180px) {
+  /* The line down to the next stop. */
+  .career-stop:not([data-last])::before {
+    content: "";
+    position: absolute;
+    top: 2.25rem;
+    bottom: 0.625rem;
+    left: calc(1rem - 1px);
+    width: 2px;
+    background: rgb(var(--c-accent) / 0.38);
+    transform-origin: 50% 0;
+  }
+}
+
+@media (min-width: 1180px) {
+  .career {
+    --bar: 0.625rem;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: 0.375rem;
+  }
+  .career-mark {
+    display: none;
+  }
+  .career-stop,
+  .career-stop[data-last] {
+    grid-column: var(--from) / var(--to);
+    padding: 0 0.5rem 0 1rem;
+    border-left: 2px solid rgb(var(--area) / 0.38);
+  }
+  .career-work > .career-stop {
+    grid-row: 1;
+    padding-bottom: calc(var(--bar) + 1.5rem);
+  }
+  .career-school > .career-stop {
+    grid-row: 3;
+    padding-top: calc(var(--bar) + 1.25rem);
+  }
+  /* The bar: as long as the stay. */
+  .career-stop::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    left: -2px;
+    height: var(--bar);
+    border: 2px solid rgb(var(--area));
+    border-radius: 0 5px 5px 0;
+    transform-origin: 0 50%;
+    transition: box-shadow 160ms ease-out;
+  }
+  .career-work > .career-stop::before {
+    bottom: 0;
+    background: rgb(var(--area));
+  }
+  .career-school > .career-stop::before {
+    top: 0;
+  }
+  .career-work > .career-stop:hover::before {
+    box-shadow: 0 0 0 3px rgb(var(--area) / 0.22);
+  }
+  /* Today, at the end of the line. */
+  .career-stop[data-now]::after {
+    content: "";
+    position: absolute;
+    right: -0.25rem;
+    bottom: calc(var(--bar) / 2 - 0.5rem);
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: rgb(var(--area));
+    box-shadow: 0 0 0 5px rgb(var(--area) / 0.22);
+  }
+  .career-years {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: subgrid;
+    padding: 0.625rem 0;
+    border-block: 2px solid rgb(var(--c-rule));
+    font-weight: 600;
+  }
+  .career-years > * {
+    grid-row: 1;
+  }
+  .career-years > :last-child {
+    grid-column: -2 / -1;
+    justify-self: end;
+  }
+  .career-lane {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    padding-right: 1.5rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .career-lane ~ .career-lane {
+    grid-column: var(--from) / -1;
+    grid-row: 3;
+    margin: calc(var(--bar) + 1.25rem) 0 0 calc(1rem + 2px);
+  }
+  .career-lane > h3 {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* While the section scrolls in, the career is drawn from its beginning to today. */
+@supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
+  @media not all and (min-width: 1180px) {
+    [data-motion="on"] .career-stop:not([data-last])::before {
+      animation: career-down 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+  }
+  @media (min-width: 1180px) {
+    [data-motion="on"] .career-stop::before {
+      animation: career-on 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--from) * 1.75rem - 1.25rem) entry calc(var(--to) * 1.75rem);
+    }
+    [data-motion="on"] .career-stop[data-now]::after {
+      animation: career-now 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 11.5rem entry 12.75rem;
+    }
+  }
+}
+@keyframes career-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes career-on {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes career-now {
+  from {
+    transform: scale(0);
+  }
+}

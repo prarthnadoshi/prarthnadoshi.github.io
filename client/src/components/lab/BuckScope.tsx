@@ -115,7 +115,7 @@ export function CancellationCurve() {
           <span>100% on</span>
         </div>
       </div>
-      <figcaption className="mt-3 max-w-text text-small text-quiet">Share of one phase’s ripple left at the output. The curve touches zero wherever the phases line up to cancel.</figcaption>
+      <figcaption className="mt-3 text-small text-quiet">Share of one phase’s ripple left at the output. The curve touches zero wherever the phases line up to cancel.</figcaption>
     </figure>
   );
 }

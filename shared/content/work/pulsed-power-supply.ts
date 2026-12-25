@@ -7,6 +7,12 @@ export const pulsedPowerSupply: WorkStory = {
   topics: ["Power electronics", "Simulation"],
   org: "RAM Enterprise",
   role: "ram-enterprise",
+  card: {
+    kind: "Power-stage design and simulation",
+    year: 2022,
+    text: "A high-voltage pulsed supply design in which simulation exposed a startup surge above the switching devices’ rating and made controlled startup a core requirement.",
+    mark: { value: "800 V · 35 A", label: "Target output specification" },
+  },
   result: "The power stage of an 800 V, 35 A pulsed supply, designed from the three-phase input to the pulses at the load. Simulation met the rating and exposed a startup surge above what the transistors can take, before any hardware was built.",
   brief: [
     "A pulsed supply has to store energy, then release it in sharp, repeatable bursts. The steady state is the simple part. Power-on is where devices die.",

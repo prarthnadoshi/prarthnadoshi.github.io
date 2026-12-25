@@ -40,8 +40,8 @@ export default function ProjectPage({ slug }: { slug: string }) {
         <h1 className="text-h1">
           <SplitTitle name={name} rest={rest} restClass="mt-3 text-[clamp(1.3125rem,2vw,1.6875rem)] leading-[1.28] tracking-[-0.01em]" />
         </h1>
-        <p className="mt-6 max-w-[40rem] text-lead">{project.result}</p>
-        <p className="no-print mt-5 max-w-[40rem]">
+        <p className="mt-6 text-lead">{project.result}</p>
+        <p className="no-print mt-5">
           Jump to <LinkList last="or" links={parts(project)} />.
         </p>
       </PageTop>
@@ -72,7 +72,7 @@ export default function ProjectPage({ slug }: { slug: string }) {
               <h3 className="text-[1.1875rem] leading-snug">
                 {d.chose} <span className="block font-normal text-quiet">over {d.over}</span>
               </h3>
-              <p className="max-w-text">{d.because}</p>
+              <p>{d.because}</p>
             </li>
           ))}
         </ul>
@@ -99,7 +99,7 @@ export default function ProjectPage({ slug }: { slug: string }) {
                 {n.heading}
                 <span className="plus" aria-hidden="true" />
               </summary>
-              <ul className="max-w-[52rem] list-disc space-y-2.5 pb-7 pl-5 marker:text-quiet">
+              <ul className="list-disc space-y-2.5 pb-7 pl-5 marker:text-quiet">
                 {n.points.map((t) => (
                   <li key={t}>{t}</li>
                 ))}
@@ -115,7 +115,7 @@ export default function ProjectPage({ slug }: { slug: string }) {
             <Title id="open-title" className="text-h2">
               Questions it leaves open
             </Title>
-            <ul className="mt-7 max-w-text">
+            <ul className="mt-7">
               {project.questions.map((q) => (
                 <li key={q} className="ruled py-5 text-lead">
                   {q}
@@ -183,7 +183,7 @@ function LiveModel({ id, at = `model-${id}`, first = false }: { id: ModelId; at?
           <Title id={`${at}-title`} className="text-h2">
             {entry.title}
           </Title>
-          <div className="max-w-text space-y-4">
+          <div className="space-y-4">
             {entry.text.map((t) => (
               <p key={t}>{t}</p>
             ))}
@@ -206,7 +206,7 @@ function Next({ rows }: { rows: NonNullable<WorkStory["next"]> }) {
               <h3 className="text-[1.1875rem] leading-snug">{r.name}</h3>
               <p className="mt-1 text-small font-medium text-accent">{r.state === "built" ? "Built, in review" : "Planned"}</p>
             </div>
-            <p className="max-w-text">{r.text}</p>
+            <p>{r.text}</p>
           </li>
         ))}
       </ul>

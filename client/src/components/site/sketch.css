@@ -1,0 +1,54 @@
+/* The drawing on squared paper, on the same graphite as the other screens and in the color of its field. */
+.sketch {
+  position: relative;
+  color: rgb(var(--area));
+  background:
+    linear-gradient(to right, rgb(var(--c-screen-line) / 0.62) 1px, transparent 1px) 0 0 / 1.125rem 1.125rem,
+    linear-gradient(to bottom, rgb(var(--c-screen-line) / 0.62) 1px, transparent 1px) 0 0 / 1.125rem 1.125rem,
+    radial-gradient(closest-side, rgb(var(--area) / 0.13), transparent) 50% 60% / 100% 120% no-repeat,
+    rgb(var(--c-screen));
+}
+.sketch-field {
+  position: absolute;
+  left: 1.5rem;
+  top: 1.125rem;
+}
+.sketch svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sketch .faint {
+  opacity: 0.5;
+}
+.sketch .dashed {
+  stroke-dasharray: 10 9;
+}
+.sketch .strong {
+  stroke-width: 4.5;
+}
+.sketch .node {
+  fill: rgb(var(--c-screen));
+}
+.sketch .chip {
+  fill: color-mix(in srgb, currentColor 16%, rgb(var(--c-screen)));
+}
+
+/* The lines are drawn as the drawing comes into view, where the browser can tie them to scrolling. */
+@supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
+  [data-motion="on"] .sketch .lead {
+    stroke-dasharray: 1;
+    animation: draw-line 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 42%;
+  }
+}
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

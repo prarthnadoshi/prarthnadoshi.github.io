@@ -1,6 +1,7 @@
-The three files here are reduced copies of two open typefaces, made in December 2026.
+The four files here are reduced copies of two open typefaces, made in December 2026.
 
 site-serif.woff2        Source Serif 4 (https://github.com/adobe-fonts/source-serif), optical size 48, weights 400 to 600
+site-serif-italic.woff2 its italic, optical size 48, weight 430
 site-sans.woff2         Source Sans 3 (https://github.com/adobe-fonts/source-sans), weights 300 to 700
 site-sans-italic.woff2  its italic, weights 300 to 700
 

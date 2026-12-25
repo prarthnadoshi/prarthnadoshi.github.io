@@ -1,116 +1,210 @@
-import { Copy, Download, Mail } from "lucide-react";
-import { education } from "@shared/content/about";
+import { useEffect, useRef } from "react";
+import { ArrowUpRight, Copy } from "lucide-react";
+import { labIntro } from "@shared/content/lab";
 import type { Paper, ResearchQuestion } from "@shared/content/model";
 import { papers } from "@shared/content/papers";
-import { documents, person } from "@shared/content/person";
-import { methods, questions, researchIntro, teaching } from "@shared/content/research";
-import { roleBySlug, roleDates } from "@shared/content/roles";
-import { inWords } from "@shared/content/words";
+import { person } from "@shared/content/person";
+import { direction, openProblems, publishedWork, questions, researchIntro } from "@shared/content/research";
 import { splitTitle, workBySlug } from "@shared/content/work";
-import { Model } from "@/components/lab";
+import { Labs } from "@/components/lab/Labs";
+import { Title } from "@/components/motion/Title";
 import { PaperChart } from "@/components/site/PaperChart";
-import { LinkList, PageTop, Rows, Section, split } from "@/components/site/parts";
-import { Viz } from "@/components/viz/Viz";
+import { Container, LinkList } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
+import { Viz } from "@/components/viz/Viz";
 import { copyText } from "@/lib/copy";
-import { AppLink } from "@/lib/nav";
+import { AppLink, useHash } from "@/lib/nav";
 
-const positions = ["vtti", "ecocar"].map((slug) => {
-  const r = roleBySlug(slug)!;
-  return { name: `Graduate research assistant, ${r.orgShort}`, text: `${r.result} ${roleDates(r)}.`, href: `/experience/${slug}` };
-});
+/** The rows of papers and of questions: what kind of thing it is, the thing itself, and what it leads to. */
+const row = "grid gap-x-12 gap-y-4 lg:grid-cols-[13rem_minmax(0,1fr)_auto]";
+/** What opens under a row stands below its middle column. */
+const under = "lg:ml-[16rem]";
 
+/** The lab first, one live model at a time, and below it the research that grows out of it. */
 export default function ResearchPage() {
   return (
     <>
-      <PageTop visual={<Viz slug="multiphase-buck-converter" noted />}>
-        <h1 className="text-h1">{researchIntro.title}</h1>
-        <p className="mt-6 max-w-[40rem] text-lead">{researchIntro.lead}</p>
-        <p className="mt-4 max-w-[40rem]">{researchIntro.text}</p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Button asChild>
-            <a href={documents.cv.href} download>
-              <Download aria-hidden="true" />
-              Academic CV
-            </a>
-          </Button>
-          <Button asChild variant="outline">
+      <section id="lab" aria-labelledby="lab-title">
+        <Container className="pb-16 pt-10 md:pb-24 md:pt-14">
+          <p className="text-small text-accent">{labIntro.label}</p>
+          <h1 id="lab-title" className="mt-3 text-h1">
+            {labIntro.title}
+          </h1>
+          <p className="mt-5 text-lead">{labIntro.text}</p>
+          <Labs />
+        </Container>
+      </section>
+
+      <section id="research" aria-labelledby="research-title" className="bg-bench py-16 md:py-24">
+        <Container>
+          <Title id="research-title" className="text-h1">
+            {researchIntro.title}
+          </Title>
+          <p className="mt-5 text-lead">{researchIntro.text}</p>
+          <div id="papers" className="pt-14 md:pt-20">
+            <Head {...publishedWork} />
+            {papers.map((p) => (
+              <PaperRow key={p.id} paper={p} />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section id="questions" aria-labelledby="questions-title" className="py-16 md:py-24">
+        <Container>
+          <Head {...openProblems} id="questions-title" />
+          <ol>
+            {questions.map((q, i) => (
+              <li key={q.id}>
+                <QuestionRow question={q} number={`0${i + 1}`} />
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      <section aria-labelledby="direction-title" className="border-y border-rule bg-bench py-16 md:py-24">
+        <Container>
+          <p className="text-small text-accent">{direction.label}</p>
+          <Title id="direction-title" className="mt-3 text-title">
+            {direction.text}
+          </Title>
+          <Button asChild className="mt-8">
             <a href={`mailto:${person.email}`}>
-              <Mail aria-hidden="true" />
-              Write to me about research
+              {direction.link}
+              <ArrowUpRight aria-hidden="true" />
             </a>
           </Button>
-        </div>
-        <p className="no-print mt-6 max-w-[40rem]">
-          Jump to{" "}
-          <LinkList
-            last="or"
-            links={[
-              { label: "the questions", href: "#questions" },
-              { label: "the papers", href: "#papers" },
-              { label: "my research positions", href: "#positions" },
-              { label: "the methods", href: "#methods" },
-            ]}
-          />
-          .
-        </p>
-      </PageTop>
-
-      <Section id="questions" title="What I want to find out" intro={<p>{inWords(questions.length)} questions, how I would test each one, what I would bring to it, and papers that sit close to it.</p>} tint>
-        <ul>
-          {questions.map((q) => (
-            <Question key={q.id} question={q} />
-          ))}
-        </ul>
-      </Section>
-
-      <Section id="papers" title="Papers">
-        {papers.map((p) => (
-          <PaperEntry key={p.id} paper={p} />
-        ))}
-      </Section>
-
-      <Section id="positions" title="Research positions" tint>
-        <Rows rows={positions} />
-      </Section>
-
-      <Section id="methods" title="Methods I use">
-        <Rows rows={methods} />
-      </Section>
-
-      <Section id="education" title="Education and teaching" className="pt-0 md:pt-0">
-        <Rows rows={[...education.map((e) => ({ name: e.degree, text: `${e.school}, ${e.dates}. ${e.note}` })), ...teaching]} />
-      </Section>
+        </Container>
+      </section>
     </>
   );
 }
 
-/** One question beside the visual of the project it grows out of. The first one brings its live model. */
-function Question({ question: q }: { question: ResearchQuestion }) {
-  const live = q.id === "converter-health";
+function Head({ label, title, id }: { label: string; title: string; id?: string }) {
   return (
-    <li id={q.id} className="ruled py-12 md:py-16">
-      <div className={`${split} gap-y-7`}>
+    <div className="mb-9 md:mb-11">
+      <p className="text-small text-accent">{label}</p>
+      <Title id={id} className="mt-3 text-h2">
+        {title}
+      </Title>
+    </div>
+  );
+}
+
+/** A paper with what it is and my part in it. The rest of it opens below. */
+function PaperRow({ paper: p }: { paper: Paper }) {
+  const behind = workBySlug(p.work)!;
+  const rows = [
+    { name: "Question", text: p.question },
+    { name: "Method", text: p.method },
+    { name: "Finding", text: p.finding },
+    { name: "My part", text: p.mine },
+  ];
+  return (
+    <article id={p.id} data-area={behind.area} className="ruled pt-9 md:pt-11">
+      <div className={row}>
+        <p className="text-small lg:pt-2.5">
+          <span className="text-[rgb(var(--area))]">{p.venueShort}</span>
+          <span className="block text-quiet">{publishedWork.kind}</span>
+        </p>
         <div>
-          <div className="lg:sticky lg:top-24">
-            <h3 className="text-title">{q.question}</h3>
-            {!live && <Viz slug={q.visual} className="mt-7 max-w-[34rem]" />}
+          <h3 className="text-title">{p.title}</h3>
+          <p className="mt-4">{p.summary}</p>
+          <h4 className="mt-5">My contribution</h4>
+          <p className="mt-1">{p.contribution}</p>
+        </div>
+        <Button asChild variant="outline" className="self-start justify-self-start">
+          <AppLink href={p.links[1].href}>
+            Read on arXiv
+            <span className="sr-only">: {p.title}</span>
+            <ArrowUpRight aria-hidden="true" />
+          </AppLink>
+        </Button>
+      </div>
+      <details className={`${under} ruled mt-8`}>
+        <summary className="title-link flex min-h-[3.5rem] cursor-pointer items-center justify-between gap-6 py-4 font-semibold leading-snug">
+          Authors, method, finding and citation
+          <span className="plus" aria-hidden="true" />
+        </summary>
+        <div className="pb-10">
+          <p data-coauthors>
+            {p.authors.map((a, i) => (
+              <span key={a}>
+                {i > 0 && ", "}
+                {i === p.selfIndex ? <strong>{a}</strong> : a}
+              </span>
+            ))}
+          </p>
+          <p className="mt-1 text-quiet">
+            {p.venue}, {p.location}, {p.month} {p.year}, pages {p.pages}
+          </p>
+          <div className="mt-7 grid gap-x-14 gap-y-10 xl:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]">
+            <dl>
+              {rows.map((r) => (
+                <div key={r.name} className="ruled grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[6rem_minmax(0,1fr)]">
+                  <dt className="font-semibold">{r.name}</dt>
+                  <dd>{r.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <PaperChart figure={p.figure} />
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 font-medium">
+            {[...p.links, { label: `Engineering behind ${splitTitle(behind.title)[0].toLowerCase()}`, href: `/work/${p.work}` }].map((l) => (
+              <AppLink key={l.href} href={l.href} className="link">
+                {l.label}
+              </AppLink>
+            ))}
+            <button type="button" onClick={() => copyText(p.bibtex, "BibTeX copied")} className="link inline-flex min-h-[2.5rem] items-center gap-2">
+              <Copy className="h-4 w-4" aria-hidden="true" />
+              Copy BibTeX
+            </button>
           </div>
         </div>
-        <div className="max-w-text">
+      </details>
+    </article>
+  );
+}
+
+/** A question in one sentence. It opens on how I would test it, what I bring and the papers close to it. */
+function QuestionRow({ question: q, number }: { question: ResearchQuestion; number: string }) {
+  const box = useRef<HTMLDetailsElement>(null);
+  const named = useHash() === q.id;
+  useEffect(() => {
+    if (named) box.current!.open = true;
+  }, [named]);
+  return (
+    <details ref={box} id={q.id} data-area={q.area} className="ruled">
+      <summary className={`${row} group cursor-pointer py-8 max-lg:grid-cols-[minmax(0,1fr)_auto] md:py-10`}>
+        <span className="flex gap-3 text-small max-lg:col-start-1 lg:pt-2.5">
+          <span className="tabular text-accent">{number}</span>
+          <span className="text-[rgb(var(--area))]">{q.field}</span>
+        </span>
+        <span className="[text-wrap:pretty] max-lg:col-span-2 max-lg:row-start-2">
+          <h3 className="title-link text-title">{q.question}</h3>
+          <span className="mt-2.5 block">{q.short}</span>
+        </span>
+        <span className="plus mt-1 max-lg:col-start-2 max-lg:row-start-1 lg:mt-3" aria-hidden="true" />
+      </summary>
+      <div className={`${under} grid gap-x-14 gap-y-10 pb-14 lg:grid-cols-2`}>
+        <div className="space-y-4">
           <p>{q.text}</p>
           {q.shown?.map((t, i) => (
-            <p key={t} className="mt-4">
+            <p key={t}>
               {i === 0 && <strong>What a first step shows.</strong>} {t}
             </p>
           ))}
-          <p className="mt-4">
+          <p>
             <strong>How I would test it.</strong> {q.test}
           </p>
-          <p className="mt-4">
+          <p>
             <strong>What I bring.</strong> {q.bring} See <LinkList links={q.bringLinks} />.
           </p>
-          <h4 className="mt-7">Work nearby</h4>
+        </div>
+        <div>
+          <Viz slug={q.visual} className="mb-7" />
+          <h4>Work nearby</h4>
           <ul className="mt-2">
             {q.papers.map((p) => (
               <li key={p.href} className="ruled py-3.5">
@@ -123,59 +217,6 @@ function Question({ question: q }: { question: ResearchQuestion }) {
           </ul>
         </div>
       </div>
-      {live && (
-        <div className="mt-10">
-          <h4 className="mb-5 text-h3">Try the first step: change one phase and see if the model finds it</h4>
-          <Model id="drift" />
-        </div>
-      )}
-    </li>
-  );
-}
-
-function PaperEntry({ paper }: { paper: Paper }) {
-  const rows = [
-    { name: "Question", text: paper.question },
-    { name: "Method", text: paper.method },
-    { name: "Finding", text: paper.finding },
-    { name: "My part", text: paper.mine },
-  ];
-  return (
-    <article id={paper.id} className="ruled py-10 md:py-14">
-      <h3 className="max-w-[56rem] text-title">{paper.title}</h3>
-      <p className="mt-4 max-w-[56rem]" data-coauthors>
-        {paper.authors.map((a, i) => (
-          <span key={a}>
-            {i > 0 && ", "}
-            {i === paper.selfIndex ? <strong>{a}</strong> : a}
-          </span>
-        ))}
-      </p>
-      <p className="mt-1 max-w-[56rem] text-quiet">
-        {paper.venue}, {paper.location}, {paper.month} {paper.year}, pages {paper.pages}
-      </p>
-      <div className="mt-8 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]">
-        <dl>
-          {rows.map((r) => (
-            <div key={r.name} className="ruled grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[6rem_minmax(0,1fr)]">
-              <dt className="font-semibold">{r.name}</dt>
-              <dd>{r.text}</dd>
-            </div>
-          ))}
-        </dl>
-        <PaperChart figure={paper.figure} />
-      </div>
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 font-medium">
-        {[...paper.links, { label: `Engineering behind ${splitTitle(workBySlug(paper.work)!.title)[0].toLowerCase()}`, href: `/work/${paper.work}` }].map((l) => (
-          <AppLink key={l.href} href={l.href} className="link">
-            {l.label}
-          </AppLink>
-        ))}
-        <button type="button" onClick={() => copyText(paper.bibtex, "BibTeX copied")} className="link inline-flex min-h-[2.5rem] items-center gap-2">
-          <Copy className="h-4 w-4" aria-hidden="true" />
-          Copy BibTeX
-        </button>
-      </div>
-    </article>
+    </details>
   );
 }

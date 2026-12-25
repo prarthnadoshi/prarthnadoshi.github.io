@@ -7,6 +7,12 @@ export const multiphaseBuckConverter: WorkStory = {
   topics: ["Power electronics", "Digital control", "Leadership"],
   org: "Vishwakarma Government Engineering College",
   role: "vgec",
+  card: {
+    kind: "Digital power conversion",
+    year: 2023,
+    text: "A four-phase buck converter built for high-current, low-voltage power delivery, with digital control firmware written for the prototype.",
+    mark: { value: "4 phases", label: "Digitally controlled buck converter built by the team" },
+  },
   result: "A four-phase buck converter with digital closed-loop control, built and bench tested by the student team I led. It is the same kind of circuit that now feeds the processors behind AI.",
   brief: [
     "The core of an AI processor runs below one volt, at currents heading toward 2,000 amperes. No single converter stage can supply that. The work is shared among phases that switch in turn, and that circuit is the multiphase buck.",

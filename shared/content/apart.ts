@@ -15,14 +15,14 @@ const areaWords: Record<Area, string> = {
 };
 
 const pages = [
-  { value: "/", label: "Home", words: "start introduction intro" },
+  { value: "/", label: "Overview", words: "overview home start introduction" },
   { value: "/work/rea", label: "REA", words: "reverse engineering rea" },
   { value: "/work", label: "Projects", words: "projects all everything work" },
-  { value: "/#experience", label: "Experience", words: "experience jobs roles career history" },
-  { value: "/lab", label: "Lab", words: "lab models demos" },
-  { value: "/research", label: "Research", words: "research papers publications phd methods" },
-  { value: "/about", label: "About", words: "about story background person biography" },
-  { value: "/resume", label: "Résumé", words: "resume degrees education" },
+  { value: "/dossier#experience", label: "Experience", words: "experience jobs roles career history" },
+  { value: "/research", label: "Lab & research", words: "lab models demos research papers publications phd questions" },
+  { value: "/blogs", label: "Blogs", words: "blogs blog posts articles writing" },
+  { value: "/dossier", label: "Dossier", words: "dossier resume degrees education skills" },
+  { value: "/about", label: "About", words: "about story background person biography certificates certifications leadership community" },
 ];
 
 /** Everything an agent may do on this site. The panel, the ask box and WebMCP all read this one list. */
@@ -48,7 +48,7 @@ export const siteTools: SiteTool[] = [
     title: "Show the projects of one field",
     description: "Goes to the projects of one field: AI products, power electronics, machine learning, or vehicles and data.",
     verbs: "show list see projects work field",
-    input: { name: "field", description: "The field of work", ask: "Which field?", options: (["ai", "power", "ml", "data"] as const).map((a) => ({ value: a, label: areaNames[a], words: areaWords[a] })) },
+    input: { name: "field", description: "The field of work", ask: "Which field?", options: (["ai", "ml", "data", "power"] as const).map((a) => ({ value: a, label: areaNames[a], words: areaWords[a] })) },
     effect: "modifies",
   },
   {

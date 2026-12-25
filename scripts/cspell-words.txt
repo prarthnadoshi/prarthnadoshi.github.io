@@ -81,6 +81,7 @@ reranker
 rerankers
 rewrite
 résumé
+résumés
 scikit
 SCRFD
 SETU
@@ -122,3 +123,12 @@ Drivetrains
 ultrafast
 reindexing
 APISENSOR
+Thinkingbox
+reranking
+ICML
+NeurIPS
+Neur
+IJCAI
+Dubilier
+pgvector
+HNSW

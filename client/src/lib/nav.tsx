@@ -1,4 +1,4 @@
-import { forwardRef, type AnchorHTMLAttributes, type MouseEvent } from "react";
+import { forwardRef, useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { navigate } from "wouter/use-browser-location";
 import { preloadRoute } from "@/app/routes";
@@ -6,12 +6,31 @@ import { motionAllowed, withTransition } from "./motion";
 import { endOpening } from "./opening";
 import { glideTo } from "./smooth";
 
-/** Scroll to an element id and move keyboard focus there, so screen readers follow. */
-export function scrollToId(id: string) {
+const whenHashChanges = (tell: () => void) => {
+  window.addEventListener("hashchange", tell);
+  return () => window.removeEventListener("hashchange", tell);
+};
+
+/** The part of the page that the address names, without the "#". The first render over the server's HTML does not know it yet. */
+export const useHash = () => useSyncExternalStore(whenHashChanges, () => window.location.hash.slice(1), () => "");
+
+/** Names a part of this page in the address. What opens with it (useHash) is open when this returns. */
+export function setHash(id: string, { replace = false } = {}) {
+  history[replace ? "replaceState" : "pushState"](null, "", `#${id}`);
+  // Neither of the two fires hashchange.
+  flushSync(() => window.dispatchEvent(new HashChangeEvent("hashchange")));
+}
+
+/**
+ * Scroll to an element id and move keyboard focus there, so screen readers follow. What folds opens. An element that
+ * is not on display yet, such as a model behind its tab, counts as missing.
+ */
+export function scrollToId(id: string, animated = motionAllowed()) {
   const el = document.getElementById(id);
-  if (!el) return false;
+  if (!el?.getClientRects().length) return false;
+  if (el instanceof HTMLDetailsElement) el.open = true;
   endOpening();
-  glideTo(el, motionAllowed());
+  glideTo(el, animated);
   if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
   el.focus({ preventScroll: true });
   return true;
@@ -46,10 +65,8 @@ export function navigateTo(to: string) {
   const path = rawPath || current;
   if (path === current) {
     if (hash) {
-      history.pushState(null, "", `${path}#${hash}`);
+      setHash(hash);
       scrollToId(hash);
-      // pushState does not fire hashchange; sections that react to the hash still need to hear it.
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
     } else {
       glideTo(null, motionAllowed());
     }

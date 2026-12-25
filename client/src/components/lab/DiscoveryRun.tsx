@@ -359,7 +359,7 @@ export function DiscoveryRun({ caption, auto = false }: { caption?: ReactNode; a
       <p className="sr-only" aria-live="polite">
         {exploring ? "" : `${many(useful.length, "request")} kept, ${many(ops.length, "address")} found, ${many(all.filter((a) => !a.off).length, "action")} proven.`}
       </p>
-      {caption && <figcaption className="mt-4 max-w-text text-small text-quiet">{caption}</figcaption>}
+      {caption && <figcaption className="mt-4 text-small text-quiet">{caption}</figcaption>}
     </figure>
   );
 }

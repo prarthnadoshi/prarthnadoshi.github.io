@@ -112,9 +112,9 @@ export const thyristor: Scene = {
       <B x={46.6} y={26.4} a="stop" className="tx ka v-bold v-nowrap" style={{ transform: "translateX(-100%)" }}>Fault, all stop</B>
     </>
   ),
-  play: ({ tl, $, u }) => {
+  play: ({ tl, $, ux }) => {
     const LENGTH = 5.4;
-    tl.fromTo($("curtain"), { opacity: 1, x: 0 }, { x: WIDE * u, opacity: 1, duration: LENGTH, ease: "none" }, 0.4)
+    tl.fromTo($("curtain"), { opacity: 1, x: 0 }, { x: WIDE * ux, opacity: 1, duration: LENGTH, ease: "none" }, 0.4)
       .fromTo($("head"), { x: -WIDE * 10 }, { x: 0, duration: LENGTH, ease: "none" }, 0.4)
       .from($("running"), { opacity: 0, duration: 0.3, ease: "none" }, 0.4 + LENGTH * (14 / SEG))
       .from($("stop"), { opacity: 0, duration: 0.2, ease: "none" }, 0.4 + LENGTH * (FAULT / SEG))
@@ -148,7 +148,7 @@ export const pulsed: Scene = {
         <path d={`M74 ${vy(1200)}H300`} className="ln dash ki" />
         <path d={path(surge)} className="ln bold ka" />
         <path d={path(gentle)} className="ln draw bold k1" data-a="gentle" pathLength={1000} />
-        <circle cx={surge[14][0]} cy={vy(1470)} r={5} className="fi ka" data-a="peak" />
+        <circle cx={surge[14][0]} cy={vy(1470)} r={5} className="v-true fi ka" data-a="peak" />
       </Svg>
       <B x={1.6} y={vy(1200) / 10 - 0.9} className="v-nowrap">1,200 V</B>
       <B x={1.6} y={vy(830) / 10 - 0.9} className="tx kq v-nowrap">830 V</B>
@@ -171,8 +171,8 @@ export const pulsed: Scene = {
       <B x={1.6} y={24.4} className="tx kw v-bold leading-[1.1]" w={5.6}>At the load</B>
     </>
   ),
-  play: ({ tl, $, u }) => {
-    tl.fromTo($("curtain"), { opacity: 1, x: 0 }, { x: 22.6 * u, opacity: 1, duration: 2.6, ease: "none" }, 0.4)
+  play: ({ tl, $, ux }) => {
+    tl.fromTo($("curtain"), { opacity: 1, x: 0 }, { x: 22.6 * ux, opacity: 1, duration: 2.6, ease: "none" }, 0.4)
       .set($("curtain"), { opacity: 0 })
       .from($("peak"), { opacity: 0, duration: 0.3, ease: "none" }, 0.75)
       .fromTo($("gentle"), { strokeDashoffset: 1000 }, { strokeDashoffset: 0, duration: 1.4, ease: "power1.inOut" }, "+=0.5")
@@ -207,18 +207,20 @@ export const vibration: Scene = {
   draw: () => (
     <>
       <Svg>
-        <circle cx={100} cy={122} r={82} className="ln kq" style={{ strokeWidth: 7 }} />
-        <circle cx={100} cy={122} r={42} className="ln kq" style={{ strokeWidth: 7 }} />
-        <g data-a="balls">
-          {Array.from({ length: BALLS }, (_, i) => {
-            const a = rad(-90 + (i * 360) / BALLS);
-            return <circle key={i} cx={100 + 62 * Math.cos(a)} cy={122 + 62 * Math.sin(a)} r={14.5} className="fi k2" />;
-          })}
-          {/* Keeps the center of the group on the center of the bearing. */}
-          <circle cx={100} cy={122} r={77} fill="none" />
+        <g className="v-true">
+          <circle cx={100} cy={122} r={82} className="ln kq" style={{ strokeWidth: 7 }} />
+          <circle cx={100} cy={122} r={42} className="ln kq" style={{ strokeWidth: 7 }} />
+          <g data-a="balls">
+            {Array.from({ length: BALLS }, (_, i) => {
+              const a = rad(-90 + (i * 360) / BALLS);
+              return <circle key={i} cx={100 + 62 * Math.cos(a)} cy={122 + 62 * Math.sin(a)} r={14.5} className="fi k2" />;
+            })}
+            {/* Keeps the center of the group on the center of the bearing. */}
+            <circle cx={100} cy={122} r={77} fill="none" />
+          </g>
+          <path d="M91 40L100 49L109 40" className="ln bold kw" />
+          <circle cx={100} cy={44} r={17} className="ln kw" data-a="hit" opacity={0} />
         </g>
-        <path d="M91 40L100 49L109 40" className="ln bold kw" />
-        <circle cx={100} cy={44} r={17} className="ln kw" data-a="hit" opacity={0} />
         <path d={signal} className="ln k1" />
       </Svg>
       <B x={10} y={1.6} className="v-mid tx kw v-bold">Flaw</B>
@@ -236,9 +238,9 @@ export const vibration: Scene = {
       <B x={21.6} y={26.4} className="tx kq v-nowrap">Strikes per second</B>
     </>
   ),
-  play: ({ tl, $, u }) => {
+  play: ({ tl, $, u, ux }) => {
     const LENGTH = 4.6;
-    tl.fromTo($("curtain"), { opacity: 1, x: 0 }, { x: 25 * u, opacity: 1, duration: LENGTH, ease: "none" }, 0.3)
+    tl.fromTo($("curtain"), { opacity: 1, x: 0 }, { x: 25 * ux, opacity: 1, duration: LENGTH, ease: "none" }, 0.3)
       .fromTo($("balls"), { rotation: -((STRIKES - 0.5) * 360) / BALLS, transformOrigin: "50% 50%" }, { rotation: 0, duration: LENGTH * ((STRIKES - 0.5) / STRIKES), ease: "none" }, 0.3)
       .set($("hit"), { opacity: 0 }, 0);
     for (let s = 0; s < STRIKES; s++) tl.fromTo($("hit"), { opacity: 0.95, scale: 0.4, transformOrigin: "50% 50%" }, { opacity: 0, scale: 1.25, duration: 0.42, immediateRender: false }, 0.3 + LENGTH * ((s + 0.5) / STRIKES));

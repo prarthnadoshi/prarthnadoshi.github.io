@@ -1,0 +1,34 @@
+/* The projects and the papers on the home page (SelectedWork.tsx, Published.tsx). */
+.picked {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgb(var(--c-rule));
+  border-radius: 12px;
+  background: rgb(var(--c-sheet));
+  transition: border-color 160ms ease-out;
+}
+.picked:hover {
+  border-color: rgb(var(--c-accent));
+}
+/* In a narrow card the empty sides of a drawing are cut, so that its lines stay large. */
+.picked .sketch svg {
+  aspect-ratio: 1.75;
+}
+/* A card over half the page. Its parts share their rows with the card beside it, so that the texts of both start level. */
+.picked-wide {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+/* As high as in the small cards, and cut at the sides where there is less room. */
+.picked-wide .sketch svg {
+  height: 12rem;
+  aspect-ratio: auto;
+}
+.picked .sketch-field {
+  left: 1.25rem;
+  top: 0.875rem;
+}

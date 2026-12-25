@@ -13,7 +13,7 @@ const W = 48;
 const H = 30;
 const share = (v: number, of: number) => `${+((100 * v) / of).toFixed(3)}%`;
 
-/** A place on the drawing, in its units. Sizes follow the width of the frame, so a drawing keeps its proportions. */
+/** A place on the drawing, in its units. Sizes follow the frame. */
 export const at = (x: number, y: number, w?: number, h?: number): CSSProperties => ({
   left: share(x, W),
   top: share(y, H),
@@ -28,9 +28,14 @@ export function B({ x, y, w, h, a, className, style, ...rest }: BoxProps) {
   return <div className={cn("v-b", className)} data-a={a} style={{ ...at(x, y, w, h), ...style }} {...rest} />;
 }
 
-/** Lines and shapes, ten times finer than the units: 480 by 300. */
+/** A round thing at its center. It stays round in a wide frame. */
+export function Dot({ d, className, style, ...rest }: Omit<BoxProps, "w" | "h"> & { d: number }) {
+  return <B {...rest} className={cn("v-dot", className)} style={{ "--d": d, ...style } as CSSProperties} />;
+}
+
+/** Lines and shapes, ten times finer than the units: 480 by 300. They stretch with the frame; .v-true keeps a shape as it is. */
 export const Svg = ({ children, a }: { children: ReactNode; a?: string }) => (
-  <svg className="v-svg" viewBox="0 0 480 300" data-a={a} focusable="false">
+  <svg className="v-svg" viewBox="0 0 480 300" preserveAspectRatio="none" data-a={a} focusable="false">
     {children}
   </svg>
 );

@@ -9,7 +9,7 @@ export interface StringHit {
 /** Keys whose values are identifiers, addresses or code rather than words a reader sees. */
 const NOT_PROSE = new Set([
   "href", "doi", "bibtex", "id", "slug", "base", "evidence", "startIso", "endIso", "area", "model", "testModel", "diagram",
-  "work", "visual", "projects", "kind", "icon", "group", "from", "to", "style",
+  "work", "visual", "projects", "kind", "icon", "group", "from", "to", "style", "figure",
 ]);
 
 /** Every piece of content the site ships, by export name. New exports are audited without being listed here. */
@@ -32,5 +32,5 @@ export function* stringLists(value: unknown, path = ""): Generator<{ path: strin
   else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) yield* stringLists(v, path ? `${path}.${k}` : k);
 }
 
-/** A project's "role" is the slug of a role page; the "role" among its facts is a sentence. */
-export const isProse = (h: StringHit) => !NOT_PROSE.has(h.key) && !(h.key === "role" && !h.path.includes(".facts."));
+/** A project's "role" is the slug of a role page; the "role" among its facts is a sentence. A "scene" sets the drawing of a post. */
+export const isProse = (h: StringHit) => !NOT_PROSE.has(h.key) && !h.path.includes(".scene.") && !(h.key === "role" && !h.path.includes(".facts."));

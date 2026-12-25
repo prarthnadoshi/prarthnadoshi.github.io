@@ -1,10 +1,12 @@
 /*
  * The visuals of the projects (Viz.tsx): one graphite frame for all of them, and in it a drawing of what that project
- * does. A drawing is 48 units wide and 30 high, and --u is one of them, so it keeps its proportions at any width. Text
- * stays at 12.5 px in drawings between 350 and 420 px wide. In narrower ones it shrinks along, to 11.75 px at least.
+ * does. A drawing is 48 units wide and 30 high, and --u is one of them down, so it keeps its proportions at any size. A
+ * frame with room for it is twice as wide as it is high: its units across get longer, and .v-true keeps round things round.
+ * Text stays at 12.5 px in drawings between 350 and 420 px wide. In narrower ones it shrinks along, to 11.75 px at least.
  */
 .viz {
   position: relative;
+  container: viz / inline-size;
   overflow: hidden;
   border-radius: 0.75rem;
   background: rgb(var(--c-screen));
@@ -61,6 +63,16 @@ html:not([data-motion="on"]) .viz-hold {
   line-height: 1.25;
 }
 
+@container viz (min-width: 35rem) {
+  .viz-stage {
+    aspect-ratio: 60 / 30;
+  }
+  .viz-in {
+    --u: calc(100cqw / 60);
+    --true: 0.8;
+  }
+}
+
 .v-b {
   position: absolute;
 }
@@ -83,6 +95,20 @@ html:not([data-motion="on"]) .viz-hold {
 }
 .v-nowrap {
   white-space: nowrap;
+}
+/* Shapes that keep their proportions in a wide frame. What the player scales or turns stands inside of one of these. */
+/* A round thing, set by its center and as wide as its share of the units says (kit.tsx, Dot). */
+.v-b.v-dot {
+  --size: calc(var(--u) * var(--d));
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+}
+.v-true {
+  transform: scaleX(var(--true, 1));
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
 }
 /* Text centered on its point. */
 .v-mid {

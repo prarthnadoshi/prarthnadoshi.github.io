@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { B, dice, Mark, path, Svg, type P, type Scene } from "../kit";
+import { B, dice, Dot, Mark, path, Svg, type P, type Scene } from "../kit";
 
 /** Points at even steps along a line of corners. */
 function along(line: P[], count: number, from = 0, to = 1): P[] {
@@ -71,7 +71,7 @@ export const telematics: Scene = {
         {trips.map((t, i) => (
           <g key={t.k}>
             {t.points.map(([x, y], n) => (
-              <circle key={n} cx={x} cy={y} r={3.6} className={cn("fi", t.k)} data-a={`dot dot${i}`} data-x={reported[i][n][0]} data-y={reported[i][n][1]} />
+              <circle key={n} cx={x} cy={y} r={3.6} className={cn("v-true fi", t.k)} data-a={`dot dot${i}`} data-x={reported[i][n][0]} data-y={reported[i][n][1]} />
             ))}
           </g>
         ))}
@@ -82,11 +82,11 @@ export const telematics: Scene = {
       </B>
     </>
   ),
-  play: ({ tl, $, u }) => {
+  play: ({ tl, $, u, ux }) => {
     const cell = $("cell");
     cells.forEach((c, i) => {
       const [a, b] = [cellAt(c.trip, c.col), cellAt(Math.floor(c.was / 8), c.was % 8)];
-      tl.from(cell[i], { x: (b.x - a.x) * u, y: (b.y - a.y) * u, duration: 1.05, ease: "power3.inOut" }, 1 + c.col * 0.05);
+      tl.from(cell[i], { x: (b.x - a.x) * ux, y: (b.y - a.y) * u, duration: 1.05, ease: "power3.inOut" }, 1 + c.col * 0.05);
     });
     tl.from($("done1"), { opacity: 0, duration: 0.35, ease: "none" }, ">-0.1");
     const dots = $("dot") as SVGElement[];
@@ -124,14 +124,16 @@ export const conflation: Scene = {
           {points.map(([x, y], i) => (
             <g key={i}>
               <path d={`M${x} ${y}L${partner[i][0]} ${partner[i][1]}`} className="ln kw" data-a="link" />
-              <circle cx={x} cy={y} r={4} className="fi ki" data-a="point" />
+              <g className="v-true">
+                <circle cx={x} cy={y} r={4} className="fi ki" data-a="point" />
+              </g>
             </g>
           ))}
         </g>
         <path d={`M${scale(0) * 10} 246H${scale(12) * 10}`} className="ln kq" />
         <path d={`M${scale(0) * 10} 240V252M${scale(12) * 10} 240V252`} className="ln kq" />
         <path d={`M${scale(0) * 10} 246H${scale(2.5) * 10}`} className="ln kw" style={{ strokeWidth: 5 }} data-a="ruler" />
-        <circle cx={scale(2.5) * 10} cy={246} r={6} className="fi kw" data-a="end" />
+        <circle cx={scale(2.5) * 10} cy={246} r={6} className="v-true fi kw" data-a="end" />
       </Svg>
       <B x={4} y={21.4} className="tx kq v-nowrap">Distance between the two maps</B>
       <B x={scale(2.5)} y={27} a="end" className="v-mid v-bold">2.5 m, the median</B>
@@ -175,7 +177,9 @@ export const ecocar: Scene = {
         <g data-a="cone">
           <path d="M150 143L392 118V168Z" className="fi kw" opacity={0.24} />
         </g>
-        <circle cx={128} cy={143} r={60} className="ln dash k1" data-a="cone" opacity={0.85} />
+        <g className="v-true">
+          <circle cx={128} cy={143} r={60} className="ln dash k1" data-a="cone" opacity={0.85} />
+        </g>
         <rect data-a="box box0" x={292} y={126} width={64} height={34} rx={4} className="ln kw" />
         <rect data-a="box box1" x={218} y={84} width={84} height={36} rx={4} className="ln kw" />
       </Svg>
@@ -195,10 +199,10 @@ export const ecocar: Scene = {
         ))}
       </B>
       <B x={32.2} y={1.2} w={14.2} h={4.4} style={{ borderRadius: "calc(var(--u)*.7)", background: "rgb(var(--c-screen))", boxShadow: "inset 0 0 0 1.5px rgb(var(--c-screen-line))" }} />
-      <B x={33.2} y={2.5} w={1.8} h={1.8} className="rounded-full" style={{ background: "#3f434c" }} />
-      <B x={35.6} y={2.5} w={1.8} h={1.8} className="rounded-full" style={{ background: "#3f434c" }} />
-      <B x={33.2} y={2.5} w={1.8} h={1.8} a="red" className="rounded-full bg ka" style={{ opacity: 0 }} />
-      <B x={35.6} y={2.5} w={1.8} h={1.8} a="green" className="rounded-full" style={{ background: "#7fe0a5" }} />
+      <Dot x={34.1} y={3.4} d={1.8} style={{ background: "#3f434c" }} />
+      <Dot x={36.5} y={3.4} d={1.8} style={{ background: "#3f434c" }} />
+      <Dot x={34.1} y={3.4} d={1.8} a="red" className="bg ka" style={{ opacity: 0 }} />
+      <Dot x={36.5} y={3.4} d={1.8} a="green" style={{ background: "#7fe0a5" }} />
       <B x={38.3} y={2.5} a="green" className="v-nowrap v-bold">Green</B>
       <B x={38.3} y={2.5} a="red" className="v-nowrap" style={{ opacity: 0 }}>Red</B>
       {tracked.map((t, i) => (
@@ -216,12 +220,12 @@ export const ecocar: Scene = {
       ))}
     </>
   ),
-  play: ({ tl, $, u }) => {
+  play: ({ tl, $, u, ux }) => {
     tl.fromTo($("lanes"), { x: 0 }, { x: -48 * 5, duration: 6.4, ease: "power1.out" }, 0)
       .fromTo($("red"), { opacity: 1 }, { opacity: 1, duration: 0.01 }, 0)
       .from($("green"), { opacity: 0, duration: 0.01 }, 5.2)
       .to($("red"), { opacity: 0, duration: 0.01 }, 5.2)
-      .fromTo($("ego"), { x: -6 * u }, { x: 0, duration: 1.2, ease: "power2.out" }, 0)
+      .fromTo($("ego"), { x: -6 * ux }, { x: 0, duration: 1.2, ease: "power2.out" }, 0)
       .from($("cone"), { opacity: 0, scale: 0.5, transformOrigin: "0 50%", duration: 0.5, stagger: 0.25 }, 0.9);
     [0, 1].forEach((i) => {
       tl.from($(`hit${i}`), { scale: 0, duration: 0.25, stagger: 0.4, ease: "back.out(2)" }, 1.9 + i * 0.2)

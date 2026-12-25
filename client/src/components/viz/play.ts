@@ -5,8 +5,9 @@ export interface Play {
   tl: gsap.core.Timeline;
   /** The parts of the drawing with this name in data-a. */
   $: (name: string) => Element[];
-  /** One unit of the drawing in pixels; every drawing is 48 units wide and 30 high. */
+  /** One unit of the drawing in pixels, down and across; every drawing is 48 units wide and 30 high. */
   u: number;
+  ux: number;
 }
 export type Build = (p: Play) => void;
 
@@ -49,7 +50,7 @@ export function play(stage: HTMLElement, build: Build, onRest: (resting: boolean
     context = gsap.context((self) => {
       tl = gsap.timeline({ paused: true, repeat: -1, onRepeat: next, defaults: { duration: 0.6, ease: "power3.out" } });
       tl.fromTo(inside, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, 0);
-      build({ tl, u: width / 48, $: (name) => self.selector!(`[data-a~="${name}"]`) });
+      build({ tl, u: stage.clientHeight / 30, ux: width / 48, $: (name) => self.selector!(`[data-a~="${name}"]`) });
       tl.addLabel("done", ">");
       // One that is no longer the nearest finishes its round and stops on the finished picture.
       tl.call(

@@ -5,9 +5,9 @@
 export type Area = "ai" | "ml" | "data" | "power";
 
 export const areaNames: Record<Area, string> = {
-  ai: "AI products",
-  ml: "Machine learning",
-  data: "Vehicles and data",
+  ai: "AI Products",
+  ml: "ML & Vision",
+  data: "Vehicles & Data",
   power: "Power electronics",
 };
 
@@ -56,6 +56,14 @@ export interface Notes {
   points: string[];
 }
 
+/** How the lists present a project: the kind of work and its year, what it does in one sentence, and one thing to remember. */
+export interface Card {
+  kind: string;
+  year: number;
+  text: string;
+  mark: { value: string; label: string };
+}
+
 export interface WorkStory {
   slug: string;
   /** "Name: what it is". */
@@ -65,6 +73,7 @@ export interface WorkStory {
   topics: string[];
   org: string;
   role: string;
+  card: Card;
   /** What came out of it, in one or two sentences. */
   result: string;
   /** The problem and the answer, in two or three short paragraphs. */
@@ -104,6 +113,8 @@ export interface WorkStory {
 export interface LabEntry {
   id: ModelId;
   area: Area;
+  /** Its name in the row of tabs. */
+  tab: string;
   title: string;
   /** Why it matters, then what to try. */
   text: string[];
@@ -113,7 +124,7 @@ export interface LabEntry {
   usedIn: TextLink[];
 }
 
-/** A position held, as its own page and as one row on the home page. */
+/** A position held, as its own page and as one row on the About page. */
 export interface RoleStory {
   slug: string;
   title: string;
@@ -121,6 +132,8 @@ export interface RoleStory {
   org: string;
   orgShort: string;
   orgLine: string;
+  /** What it came to in a few words, for the line of time on the home page. */
+  fact: string;
   start: string;
   end: string;
   startIso: string;
@@ -173,6 +186,9 @@ export interface Paper {
   figure: { chart: "miles" | "distance"; alt: string; caption: string };
   /** Project page with the full engineering story. */
   work: string;
+  /** What it is, and my part in it, for the row on the research page. */
+  summary: string;
+  contribution: string;
   question: string;
   method: string;
   finding: string;
@@ -181,23 +197,14 @@ export interface Paper {
   mineShort: string;
 }
 
-/** One row of "where the field is going": what is changing, who says so, and the work that answers it. */
-export interface Trend {
-  area: Area;
-  /** Slug of the project whose visual shows the work. */
-  visual: string;
-  trend: string;
-  now: string;
-  source: TextLink;
-  mine: string;
-  links: TextLink[];
-}
-
 export interface ResearchQuestion {
   /** Anchor on the research page. */
   id: string;
   area: Area;
+  field: string;
   question: string;
+  /** The question in one sentence. The rest opens under it. */
+  short: string;
   /** Slug of the project whose visual stands beside it. */
   visual: string;
   text: string;
@@ -209,3 +216,40 @@ export interface ResearchQuestion {
   bringLinks: TextLink[];
   papers: { label: string; href: string; note: string }[];
 }
+
+/** A post on the Blogs page, as the lists show it. */
+export interface PostHead {
+  slug: string;
+  area: Area;
+  field: string;
+  title: string;
+  summary: string;
+  /** For search results and share cards. */
+  description: string;
+  /** At 265 words a minute. The content audit counts them. */
+  minutes: number;
+}
+
+/** The live drawings beside the posts (client/src/components/notes). */
+export type FigureId = "record" | "runs" | "clean" | "trips" | "interleave" | "trace" | "calibration" | "threshold" | "busbar" | "stages" | "ripple";
+
+/** One part of a post, with the drawing beside it and what that drawing is set to while the part is read. */
+export interface PostPart {
+  title: string;
+  /** Paragraphs. "[2]" leads to the second source. */
+  text: string[];
+  figure: FigureId;
+  scene: Record<string, number | string>;
+  /** Where the drawing starts from when it comes into view, before it moves to the scene. */
+  from?: Record<string, number>;
+}
+
+export interface PostBody {
+  parts: PostPart[];
+  check: { title: string; rows: Row[] };
+  /** Where the subject comes up in my own work. */
+  mine: { text: string; links: TextLink[] };
+  sources: (TextLink & { note: string })[];
+}
+
+export type Post = PostHead & PostBody;

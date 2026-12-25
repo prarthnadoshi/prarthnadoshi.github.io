@@ -1,6 +1,6 @@
-import { Building2, Clock, MapPin, ScanFace, Smartphone } from "lucide-react";
+import { Building2, Camera, Clock, MapPin, ScanFace, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { B, dice, Mark, path, Svg, type P, type Scene } from "../kit";
+import { B, dice, Dot, Mark, path, Svg, type P, type Scene } from "../kit";
 
 /* ---- Hand hygiene: each frame gets a score per step, a threshold turns scores into steps, a person's labels check them ---- */
 const steps = [
@@ -80,6 +80,105 @@ export const handHygiene: Scene = {
   },
 };
 
+/* ---- Camera attendance: a face becomes a row of numbers, the numbers find an enrolled person, and the day of that person fills in ---- */
+const print = (seed: number) => {
+  const roll = dice(seed);
+  return Array.from({ length: 14 }, () => 0.12 + 0.88 * roll());
+};
+const enrolled = [
+  { name: "Ravi", y: 9.2, of: print(19) },
+  { name: "Asha", y: 12.1, of: print(47) },
+  { name: "Meera", y: 15, of: print(85) },
+];
+const known = enrolled[1];
+const Print = ({ y, of, a, k = "k1", passing = false }: { y: number; of: number[]; a?: string; k?: string; passing?: boolean }) => (
+  <g data-a={a} className={k} style={passing ? { opacity: 0 } : undefined}>
+    {of.map((v, i) => (
+      <rect key={i} x={316 + i * 10} y={(y + 0.5) * 10} width={8.2} height={15} rx={1.5} className="fi" opacity={v} />
+    ))}
+  </g>
+);
+const DAY = [
+  { from: 4.6, to: 22, first: "In 8:58", last: "Break 1:02" },
+  { from: 24.8, to: 42.8, first: "Back 1:31", last: "Out 5:36" },
+];
+export const attendance: Scene = {
+  draw: () => (
+    <>
+      <B x={1.6} y={1.6} w={19.2} h={16.4} className="v-panel" />
+      <B x={2.8} y={2.6} className="v-flex tx kq v-nowrap">
+        <Camera className="v-mark" />
+        Gate camera
+      </B>
+      {enrolled.map((p) => (
+        <div key={p.name}>
+          <B x={22.6} y={p.y} w={23.8} h={2.5} className="v-panel" />
+          <B x={23.6} y={p.y + 0.45} className="v-nowrap">{p.name}</B>
+        </div>
+      ))}
+      <Svg>
+        <g className="v-true">
+          <circle cx={76} cy={86} r={23} className="ln k1" />
+          <path d="M38 166C41 136 57 127 76 127S111 136 114 166" className="ln k1" />
+          <path d="M44 63V53H54M98 53H108V63M44 109V119H54M98 119H108V109" className="ln ki" data-a="lock" />
+        </g>
+        <g className="v-true">
+          <circle cx={156} cy={92} r={18} className="ln kq" />
+          <path d="M124 166C127 141 141 131 156 131S185 141 188 166" className="ln kq" />
+          <path d="M130 73V64H139M173 64H182V73M130 111V120H139M173 120H182V111" className="ln kw" data-a="other" />
+        </g>
+        <Print y={2.2} of={known.of} a="face" k="ki" />
+        <Print y={2.2} of={print(131)} a="stranger" k="kw" passing />
+        {enrolled.map((p) => (
+          <Print key={p.name} y={p.y} of={p.of} />
+        ))}
+      </Svg>
+      <B x={4.4} y={15.2} w={6.4} h={2.3} a="name" className="v-chip bg k1">{known.name}</B>
+      <B x={11.6} y={15.2} w={8.1} h={2.3} a="nobody" className="v-chip edge tx kw" style={{ backgroundColor: "rgb(var(--c-screen-panel))" }}>No match</B>
+
+      <B x={22.6} y={2.65} className="v-nowrap v-bold">This face</B>
+      <B x={22.6} y={6.4} className="tx kq v-nowrap">Enrolled people</B>
+      <B x={22.6} y={enrolled[0].y} w={23.8} h={2.5} a="scan" className="edge kq" style={{ borderRadius: "calc(var(--u)*.8)", opacity: 0 }} />
+      <B x={22.6} y={known.y} w={23.8} h={2.5} a="match" className="edge k1" style={{ borderRadius: "calc(var(--u)*.8)" }} />
+      <B x={28.5} y={known.y + 0.5} a="match">
+        <Mark />
+      </B>
+
+      <B x={1.6} y={19.8} className="v-bold v-nowrap">{known.name}’s day</B>
+      <B x={46.4} y={19.8} a="nobody" className="tx kw v-nowrap" style={{ transform: "translateX(-100%)" }}>No match, no record</B>
+      <B x={1.6} y={22.6} w={44.8} h={2.2} className="v-panel" />
+      {DAY.map((d, i) => (
+        <div key={d.first}>
+          <B x={d.from} y={22.6} w={d.to - d.from} h={2.2} a={`inside${i}`} className="bg k1" style={{ borderRadius: "calc(var(--u)*.35)" }} />
+          <B x={d.from} y={25.6} a={`first${i}`} className="v-nowrap">{d.first}</B>
+          <B x={d.to} y={25.6} a={`last${i}`} className="v-nowrap" style={{ transform: "translateX(-100%)" }}>{d.last}</B>
+        </div>
+      ))}
+    </>
+  ),
+  play: ({ tl, $, u }) => {
+    const PITCH = 2.9 * u;
+    const look = (rows: number) => {
+      tl.fromTo($("scan"), { y: 0, opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, "+=0.1");
+      for (let row = 1; row < rows; row++) tl.to($("scan"), { y: row * PITCH, duration: 0.22, ease: "power2.inOut" }, "+=0.16");
+      tl.to($("scan"), { opacity: 0, duration: 0.15, ease: "none" }, "+=0.16");
+    };
+    // The one nobody enrolled comes first: three looks, no name, no record.
+    tl.from($("other"), { scale: 1.3, opacity: 0, transformOrigin: "50% 50%", duration: 0.4 }, 0.35).fromTo($("stranger"), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, "<0.2");
+    look(3);
+    tl.from($("nobody"), { opacity: 0, duration: 0.3, ease: "none" }, "<0.05").to($("stranger"), { opacity: 0, duration: 0.25, ease: "none" }, "+=0.35");
+    // Then an enrolled one, found in the second row.
+    tl.from($("lock"), { scale: 1.3, opacity: 0, transformOrigin: "50% 50%", duration: 0.4 }).from($("face"), { opacity: 0, duration: 0.3, ease: "none" }, "<0.2");
+    look(2);
+    tl.from($("match"), { opacity: 0, duration: 0.25, ease: "none" }, "<").from($("name"), { opacity: 0, y: 0.8 * u, duration: 0.35 }, "<0.1");
+    DAY.forEach((_, i) => {
+      tl.from($(`first${i}`), { opacity: 0, duration: 0.25, ease: "none" }, "+=0.15")
+        .from($(`inside${i}`), { scaleX: 0, transformOrigin: "0 50%", duration: 0.9, ease: "power1.inOut" }, "<")
+        .from($(`last${i}`), { opacity: 0, duration: 0.25, ease: "none" }, ">-0.15");
+    });
+  },
+};
+
 /* ---- Vehicle tracking: a plate read by vote, then a route that has to be possible in the time it took ---- */
 const reads = [
   { text: "TN 01 A8 123", off: true },
@@ -117,7 +216,7 @@ export const vehicle: Scene = {
       </Svg>
       {cameras.map((c, i) => (
         <div key={c.name}>
-          <B x={c.x - 1.15} y={c.y - 1.15} w={2.3} h={2.3} a={`cam${i}`} className={cn("v-chip bg !rounded-full", i < 3 ? "k1" : "ka")}>{c.name}</B>
+          <Dot x={c.x} y={c.y} d={2.3} a={`cam${i}`} className={cn("v-chip bg", i < 3 ? "k1" : "ka")}>{c.name}</Dot>
           <B x={c.x + 1.5} y={i === 3 ? c.y - 3.1 : c.y - 2.9} a={`cam${i}`} className="v-nowrap" style={i === 3 ? { transform: "translateX(-110%)" } : undefined}>{c.at}</B>
         </div>
       ))}
@@ -154,9 +253,11 @@ export const hr: Scene = {
         <span className="v-bold">Same app</span>
       </B>
       <Svg>
-        <circle cx={79} cy={106} r={26} className="ln k1" />
-        <path d="M37 172C40 145 58 140 79 140S118 145 121 172" className="ln k1" />
-        <path d="M38 66V56H50M108 56H120V66M38 180V190H50M108 190H120V180" className="ln kw" data-a="frame" />
+        <g className="v-true">
+          <circle cx={79} cy={106} r={26} className="ln k1" />
+          <path d="M37 172C40 145 58 140 79 140S118 145 121 172" className="ln k1" />
+          <path d="M38 66V56H50M108 56H120V66M38 180V190H50M108 190H120V180" className="ln kw" data-a="frame" />
+        </g>
       </Svg>
       <B x={2.8} y={19.9} w={10.2} h={2.4} a="punch" className="v-chip bg k1">Punched in</B>
 
@@ -186,12 +287,12 @@ export const hr: Scene = {
       <B x={1.6} y={25.5} w={44.8} className="tx kq v-nowrap">Five organizations moved in one cutover</B>
     </>
   ),
-  play: ({ tl, $, u }) => {
+  play: ({ tl, $, u, ux }) => {
     tl.from($("frame"), { scale: 1.25, opacity: 0, transformOrigin: "50% 50%", duration: 0.5 }, 0.4)
       .from($("check"), { opacity: 0.25, duration: 0.3, stagger: 0.55, ease: "none" }, "+=0.1")
       .from($("pass"), { scale: 0, opacity: 0, duration: 0.3, stagger: 0.55, ease: "back.out(2.4)" }, "<0.3")
       .from($("punch"), { opacity: 0, y: 0.8 * u, duration: 0.4 }, "+=0.15")
-      .from($("org"), { x: -GAP * u, duration: 0.95, stagger: { each: 0.09, from: "end" }, ease: "power3.inOut" }, "+=0.45");
+      .from($("org"), { x: -GAP * ux, duration: 0.95, stagger: { each: 0.09, from: "end" }, ease: "power3.inOut" }, "+=0.45");
   },
 };
 
@@ -220,8 +321,8 @@ export const travel: Scene = {
       </Svg>
       {states.map((s, i) => (
         <div key={s.name}>
-          <B x={s.x - 1.1} y={5.1} w={2.2} h={2.2} className="bg kp rounded-full" style={{ boxShadow: "inset 0 0 0 2px rgb(var(--c-screen-line))" }} />
-          <B x={s.x - 1.1} y={5.1} w={2.2} h={2.2} a={`dot${i}`} className="bg k1 rounded-full" />
+          <Dot x={s.x} y={6.2} d={2.2} className="bg kp" style={{ boxShadow: "inset 0 0 0 2px rgb(var(--c-screen-line))" }} />
+          <Dot x={s.x} y={6.2} d={2.2} a={`dot${i}`} className="bg k1" />
           <B x={s.x} y={3.1} className="v-mid v-bold">{s.name}</B>
           {i < 4 && <B x={(s.x + states[i + 1].x) / 2} y={9} className="v-mid tx kq">{roles[i]}</B>}
         </div>

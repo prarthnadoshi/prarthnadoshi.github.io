@@ -7,6 +7,12 @@ export const handHygieneVision: WorkStory = {
   topics: ["Computer vision", "Evaluation", "Healthcare"],
   org: "Datakalp",
   role: "datakalp",
+  card: {
+    kind: "Healthcare computer vision",
+    year: 2025,
+    text: "A video-based system that recognizes individual hand-washing steps and measures compliance rather than treating a wash as one undifferentiated event.",
+    mark: { value: "780 videos", label: "In the benchmark that ranked four model versions" },
+  },
   result: "Watches a hand wash and names each step of the protocol as it happens. I built the benchmark that ranked four model versions and the calibration that let one threshold replace six set by hand.",
   brief: [
     "Hospitals ask staff to follow a fixed order of rubbing steps, and in a single frame those steps look alike. A model can score well frame by frame and still get wrong when a step began and ended, which is what a compliance score depends on.",

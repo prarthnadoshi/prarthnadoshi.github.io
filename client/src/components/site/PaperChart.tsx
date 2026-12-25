@@ -137,7 +137,7 @@ export function PaperChart({ figure }: { figure: Paper["figure"] }) {
           </div>
         </div>
       </div>
-      <figcaption className="mt-3 max-w-text text-small text-quiet">{figure.caption}</figcaption>
+      <figcaption className="mt-3 text-small text-quiet">{figure.caption}</figcaption>
     </figure>
   );
 }

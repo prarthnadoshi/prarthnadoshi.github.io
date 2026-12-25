@@ -7,6 +7,12 @@ export const mapConflation: WorkStory = {
   topics: ["Geospatial", "Transportation", "Published research"],
   org: "Virginia Tech Transportation Institute",
   role: "vtti",
+  card: {
+    kind: "Geospatial matching",
+    year: 2025,
+    text: "A reproducible method for matching Virginia’s linear-referencing road network to OpenStreetMap at statewide scale.",
+    mark: { value: "2.5 m", label: "Median distance between matched road segments" },
+  },
   result: "Links Virginia’s official road map to OpenStreetMap with open-source tools alone. More than 98% of 1.78 million road segments match within 12 meters on average, and the method is published at IEEE ITSC.",
   brief: [
     "A road agency files its crashes, traffic counts and speed limits by route and milepost. Most routing tools and vehicle data work on OpenStreetMap. Until the two maps are linked, neither side can use what the other one knows.",

@@ -143,7 +143,7 @@
 @media (min-width: 1024px) {
   .steps {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 1fr) min(44rem, (100% - 5rem) * 7 / 12);
     grid-template-rows: repeat(var(--count), auto);
     column-gap: 5rem;
   }

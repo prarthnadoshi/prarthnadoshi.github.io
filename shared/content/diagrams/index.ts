@@ -2,6 +2,7 @@ import type { DiagramSpec } from "../diagram-types";
 import voiceAgent from "./voice-agent";
 import workmate from "./workmate";
 import mindsyncxPlatform from "./mindsyncx-platform";
+import cameraAttendance from "./camera-attendance";
 import visionPlatforms from "./vision-platforms";
 import documentAi from "./document-ai";
 import telematicsAtScale from "./telematics-at-scale";
@@ -20,6 +21,7 @@ export const diagramSpecs: DiagramSpec[] = [
   voiceAgent,
   workmate,
   mindsyncxPlatform,
+  cameraAttendance,
   visionPlatforms,
   documentAi,
   telematicsAtScale,

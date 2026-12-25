@@ -2,6 +2,7 @@ import express, { type Express, type Request } from "express";
 import fs from "fs";
 import path from "path";
 import { type Server } from "http";
+import { moved } from "../shared/content/menu";
 import { headTags, metaFor, type PageMeta } from "./meta";
 
 export function log(message: string, source = "express") {
@@ -98,13 +99,15 @@ export function serveStatic(app: Express) {
     next();
   });
 
-  // One address per page: "/resume/" and "/index.html" redirect to "/resume" and "/". Leading slashes collapse to one,
+  // One address per page: "/about/" and "/index.html" redirect to "/about" and "/", an old address to the new one. Leading slashes collapse to one,
   // so "//host/" can never become a redirect to another site.
   app.use((req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     const p = req.path;
     const query = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
     if (p === "/index.html") return res.redirect(301, `/${query}`);
+    const now = moved[p.replace(/\/$/, "")];
+    if (now) return res.redirect(301, `${now}${query}`);
     if (p.length > 1 && p.endsWith("/")) return res.redirect(301, `/${p.replace(/^\/+|\/+$/g, "")}${query}`);
     next();
   });

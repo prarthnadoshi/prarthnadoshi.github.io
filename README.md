@@ -1,6 +1,6 @@
 # Prarthana Doshi, portfolio
 
-The source of [prarthnadoshi.github.io](https://prarthnadoshi.github.io): sixteen projects in AI products, machine learning, vehicle data and power electronics, with a research page and a lab of live models that run in the browser.
+The source of [prarthnadoshi.github.io](https://prarthnadoshi.github.io): seventeen projects in AI products, machine learning, vehicle data and power electronics, with seven live models that run in the browser, two papers and open research questions.
 
 ## Run it
 
@@ -28,4 +28,4 @@ In the repository on GitHub, open Actions, choose "Publish the site" and run it.
 
 ## Rights
 
-The code, texts and pictures belong to Prarthana Doshi, all rights reserved. The fonts are Source Serif 4 and Source Sans 3 under the SIL Open Font License, with their licenses in `client/public/fonts/`.
+The code, texts and pictures belong to Prarthana Doshi, all rights reserved. The fonts are Source Serif 4 and Source Sans 3 under the SIL Open Font License, with their licenses in `client/public/fonts/`. The logos of tools belong to their owners; `client/public/logos/LICENSES.txt` says where they come from.

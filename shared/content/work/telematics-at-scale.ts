@@ -7,6 +7,12 @@ export const telematicsAtScale: WorkStory = {
   topics: ["Data engineering", "Transportation", "Published research"],
   org: "Virginia Tech Transportation Institute",
   role: "vtti",
+  card: {
+    kind: "Large-scale data engineering",
+    year: 2025,
+    text: "A data engineering pipeline that reorganized scattered connected-car GPS records into complete trips and linked points to the roads they traveled on.",
+    mark: { value: "59 billion", label: "GPS points restructured into 121 million trips" },
+  },
   result: "I rebuilt a state’s connected-car data so that every trip can be read whole and almost every point knows its road: 59 billion GPS points in 121 million trips. Our IEEE paper presents the method.",
   brief: [
     "Modern cars report where they are every few seconds. For a road agency that is a record of how a whole state drives. But it arrives as tens of thousands of files, and one trip can be scattered over several of them.",

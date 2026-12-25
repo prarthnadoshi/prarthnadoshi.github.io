@@ -1,0 +1,106 @@
+{
+ "id": "camera-attendance",
+ "narrow": {
+  "orientation": "narrow",
+  "width": 284,
+  "height": 498,
+  "nodes": {
+   "cameras": {
+    "x": 102,
+    "y": 4,
+    "w": 155,
+    "h": 64
+   },
+   "connector": {
+    "x": 82,
+    "y": 146,
+    "w": 195,
+    "h": 64
+   },
+   "engine": {
+    "x": 80,
+    "y": 288,
+    "w": 199,
+    "h": 64
+   },
+   "attendance": {
+    "x": 80,
+    "y": 430,
+    "w": 200,
+    "h": 64
+   }
+  },
+  "groups": {},
+  "edges": [
+   {
+    "from": "cameras",
+    "to": "connector",
+    "points": [
+     {
+      "x": 180,
+      "y": 68
+     },
+     {
+      "x": 180,
+      "y": 146
+     }
+    ],
+    "labelAt": {
+     "x": 31,
+     "y": 96,
+     "w": 145,
+     "h": 22
+    },
+    "labelLines": [
+     "stream video through"
+    ]
+   },
+   {
+    "from": "connector",
+    "to": "engine",
+    "points": [
+     {
+      "x": 180,
+      "y": 210
+     },
+     {
+      "x": 180,
+      "y": 288
+     }
+    ],
+    "labelAt": {
+     "x": 60,
+     "y": 238,
+     "w": 116,
+     "h": 22
+    },
+    "labelLines": [
+     "relays streams to"
+    ]
+   },
+   {
+    "from": "engine",
+    "to": "attendance",
+    "points": [
+     {
+      "x": 180,
+      "y": 352
+     },
+     {
+      "x": 180,
+      "y": 430
+     }
+    ],
+    "labelAt": {
+     "x": 4,
+     "y": 380,
+     "w": 172,
+     "h": 22
+    },
+    "labelLines": [
+     "supplies matched faces to"
+    ]
+   }
+  ]
+ }
+}

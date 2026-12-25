@@ -45,7 +45,7 @@ python tests/check_site.py            # everything, about two minutes
 python tests/check_site.py interact   # the walkthroughs alone; "pages:1/3", "pages:2/3" and "pages:3/3" share out the rest
 ```
 
-`check_site.py` opens every page at 320, 390, 768 and 1440 pixels in both themes. It looks for errors, sideways scrolling, cut off or tiny text, small targets, unclear links, private names and accessibility problems (axe-core). It then walks through the site by keyboard, tries search, the phone menu, the overlay and every live model, watches a drawing play and pause, prints the résumé, and reads a project page with scripts turned off.
+`check_site.py` opens every page at 320, 390, 768 and 1440 pixels in both themes. It looks for errors, sideways scrolling, cut off or tiny text, small targets, unclear links, private names and accessibility problems (axe-core). It then walks through the site by keyboard, tries search, the phone menu, the overlay and every live model, watches a drawing play and pause, prints the dossier, and reads a project page with scripts turned off.
 
 React's production build stays silent about most differences between the prerendered HTML and the browser's own render. After changing anything that depends on the browser, run the same tests on a development build:
 

@@ -1,27 +1,26 @@
 import { useEffect, useState, type RefObject } from "react";
 
 /**
- * Which of a container's marked children ("data-read") is being read: the one that crosses a thin band a little above
+ * Which of a container's marked children ("data-read") is being read: the last one that begins above a line a little over
  * the middle of the window. Null until the first one gets there. The visual beside the text follows it.
  */
 export function useReading(ref: RefObject<Element>, /** Changes when the marked children do. */ version = "") {
   const [reading, setReading] = useState<number | null>(null);
   useEffect(() => {
     setReading(null);
-    const parts = [...ref.current!.querySelectorAll("[data-read]")];
-    const inBand = new Set<number>();
+    const above = new Set<Element>();
     const watch = new IntersectionObserver(
       (seen) => {
         for (const s of seen) {
-          const i = parts.indexOf(s.target);
-          if (s.isIntersecting) inBand.add(i);
-          else inBand.delete(i);
+          if (s.isIntersecting) above.add(s.target);
+          else above.delete(s.target);
         }
-        if (inBand.size) setReading(Math.max(...inBand));
+        setReading(above.size ? above.size - 1 : null);
       },
-      { rootMargin: "-38% 0px -56% 0px" },
+      // Everything over the line counts, however far up, so a jump past several of them is noticed too.
+      { rootMargin: "99999px 0px -56% 0px" },
     );
-    parts.forEach((p) => watch.observe(p));
+    ref.current!.querySelectorAll("[data-read]").forEach((part) => watch.observe(part));
     return () => watch.disconnect();
   }, [ref, version]);
   return reading;

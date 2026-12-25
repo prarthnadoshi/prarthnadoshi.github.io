@@ -1,8 +1,10 @@
 import { useRef } from "react";
 import { Command } from "cmdk";
-import { BookOpen, Briefcase, Download, FileText, FlaskConical, Mail, Moon, ScanEye, Search, Waves } from "lucide-react";
+import { BookOpen, Briefcase, Download, FileText, FlaskConical, Mail, Moon, PenLine, ScanEye, Search, Waves } from "lucide-react";
 import { apartWords } from "@shared/content/apart-words";
+import { blogs, postHeads } from "@shared/content/blogs";
 import { labEntries } from "@shared/content/lab";
+import { menu, overview } from "@shared/content/menu";
 import { papers } from "@shared/content/papers";
 import { documents, person } from "@shared/content/person";
 import { roles } from "@shared/content/roles";
@@ -10,22 +12,21 @@ import { work } from "@shared/content/work";
 import { usePrefs } from "@/app/providers";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { copyText } from "@/lib/copy";
+import { holds } from "@/lib/match";
 import { navigateTo } from "@/lib/nav";
-import { mainNav } from "./Header";
 
-const pages = [{ href: "/", label: "Home" }, ...mainNav, { href: "/#contact", label: "Contact" }];
+const pages = [overview, ...menu, { href: "/work/rea", label: "REA" }, { href: "/dossier#experience", label: "Experience" }];
 
-/** Lower case, without accents, so "resume" finds "Résumé". */
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** What else a page is looked for by. */
+const also: Record<string, string[]> = {
+  "/": ["home"],
+  "/research": ["papers", "publications", "PhD", "questions", "demos"],
+  "/dossier": ["resume", "CV", "education", "skills"],
+  "/about": ["certifications", "certificates", "leadership", "community"],
+};
 
 /** A result holds every word typed, in its name or its keywords. Matches in the name come first. */
-function match(value: string, search: string, keywords: string[] = []) {
-  const words = plain(search).split(/\s+/).filter(Boolean);
-  const name = plain(value);
-  const all = `${name} ${plain(keywords.join(" "))}`;
-  if (!words.every((w) => all.includes(w))) return 0;
-  return words.every((w) => name.includes(w)) ? 1 : 0.5;
-}
+const match = (value: string, search: string, keywords: string[] = []) => (holds(value, search) ? 1 : holds([value, ...keywords].join(" "), search) ? 0.5 : 0);
 
 /** Loaded on first open (Layout owns the Ctrl K shortcut), so cmdk and the full content stay out of the main bundle. */
 export default function CommandPalette({ open, onOpenChange, onSeePage }: { open: boolean; onOpenChange: (o: boolean) => void; onSeePage: () => void }) {
@@ -71,7 +72,7 @@ export default function CommandPalette({ open, onOpenChange, onSeePage }: { open
             <Command.Empty className="px-3 py-6 text-quiet">Nothing matches. Try a tool, a company or a field, such as “converter”.</Command.Empty>
             <Command.Group heading="Pages" className={group}>
               {pages.map((s) => (
-                <Command.Item key={s.href} value={`page ${s.label}`} onSelect={() => go(s.href)} className={item}>
+                <Command.Item key={s.href} value={`page ${s.label}`} keywords={also[s.href]} onSelect={() => go(s.href)} className={item}>
                   <FileText aria-hidden="true" />
                   {s.label}
                 </Command.Item>
@@ -87,9 +88,17 @@ export default function CommandPalette({ open, onOpenChange, onSeePage }: { open
             </Command.Group>
             <Command.Group heading="Live models" className={group}>
               {labEntries.map((e) => (
-                <Command.Item key={e.id} value={`model ${e.title}`} keywords={[...e.text, e.method, ...e.usedIn.map((u) => u.label)]} onSelect={() => go(`/lab#${e.id}`)} className={item}>
+                <Command.Item key={e.id} value={`model ${e.title}`} keywords={[...e.text, e.method, ...e.usedIn.map((u) => u.label)]} onSelect={() => go(`/research#${e.id}`)} className={item}>
                   <FlaskConical aria-hidden="true" />
                   {e.title}
+                </Command.Item>
+              ))}
+            </Command.Group>
+            <Command.Group heading={blogs.title} className={group}>
+              {postHeads.map((p) => (
+                <Command.Item key={p.slug} value={`post ${p.title}`} keywords={[p.field, p.summary, p.description]} onSelect={() => go(`/blogs/${p.slug}`)} className={item}>
+                  <PenLine aria-hidden="true" />
+                  <span className="line-clamp-2">{p.title}</span>
                 </Command.Item>
               ))}
             </Command.Group>
@@ -120,7 +129,7 @@ export default function CommandPalette({ open, onOpenChange, onSeePage }: { open
                 <ScanEye aria-hidden="true" />
                 {apartWords.open}
               </Command.Item>
-              <Command.Item value="copy email address" onSelect={() => run(() => copyText(person.email, "Email address copied"))} className={item}>
+              <Command.Item value="copy email address" keywords={["contact", "write", "mail"]} onSelect={() => run(() => copyText(person.email, "Email address copied"))} className={item}>
                 <Mail aria-hidden="true" />
                 Copy email address
               </Command.Item>
@@ -128,7 +137,7 @@ export default function CommandPalette({ open, onOpenChange, onSeePage }: { open
                 <Moon aria-hidden="true" />
                 Switch theme
               </Command.Item>
-              <Command.Item value="animations on off motion" onSelect={() => run(() => setMotion(!motion))} className={item}>
+              <Command.Item value="turn animations on off motion" onSelect={() => run(() => setMotion(!motion))} className={item}>
                 <Waves aria-hidden="true" />
                 {motion ? "Turn animations off" : "Turn animations on"}
               </Command.Item>

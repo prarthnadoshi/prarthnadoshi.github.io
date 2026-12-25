@@ -1,6 +1,8 @@
 import { Fragment, type ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
 import type { Result, Row, TextLink } from "@shared/content/model";
 import { Title } from "@/components/motion/Title";
+import { Button } from "@/components/ui/button";
 import { AppLink } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +22,7 @@ export function Section({ id, title, intro, children, aside = false, columns = f
           <Title id={`${id}-title`} className="text-h2">
             {title}
           </Title>
-          {intro && <div className={cn("mt-4 text-quiet", !aside && "text-lead", columns ? "grid gap-x-16 gap-y-3 lg:grid-cols-2" : "max-w-text space-y-3")}>{intro}</div>}
+          {intro && <div className={cn("mt-4 text-quiet", !aside && "text-lead", columns ? "grid gap-x-16 gap-y-3 lg:grid-cols-2" : "space-y-3")}>{intro}</div>}
         </div>
         <div className="min-w-0">{children}</div>
       </Container>
@@ -68,15 +70,15 @@ export function Rows({ rows }: { rows: (Row & { href?: string })[] }) {
               r.name
             )}
           </dt>
-          <dd className="max-w-text">{r.text}</dd>
+          <dd>{r.text}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-/** Short passages with a name each, two to a row: the technical details of a project, the duties of a role. */
-export function Details({ rows, className }: { rows: Row[]; className?: string }) {
+/** Short passages with a name each, two to a row: the technical details of a project, the duties of a role, a checklist. */
+export function Details({ rows, className }: { rows: { name: string; text: ReactNode }[]; className?: string }) {
   return (
     <dl className={cn("grid gap-x-16 md:grid-cols-2", className)}>
       {rows.map((r) => (
@@ -141,7 +143,7 @@ export function Story({ brief, results }: { brief: string[]; results: Result[] }
   return (
     <section aria-label="The story and the results" className="bg-bench py-16 md:py-24">
       <Container className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
-        <div className="max-w-text space-y-5 text-lead">
+        <div className="space-y-5 text-lead">
           {brief.map((t) => (
             <p key={t}>{t}</p>
           ))}
@@ -190,6 +192,29 @@ export function LinkList({ links, last = "and" }: { links: TextLink[]; last?: "a
           </AppLink>
         </span>
       ))}
+    </>
+  );
+}
+
+/** The head of a numbered section of the home page: what it holds, its heading, and a sentence beside the way to all of it. */
+export function NumberedHead({ id, number, index, title, more, children, className }: { id: string; number: string; index: string; title: string; more: TextLink; children: ReactNode; className?: string }) {
+  return (
+    <>
+      <p className="text-small text-quiet">
+        {number} / <span className="text-accent">{index}</span>
+      </p>
+      <Title id={id} className="mt-3 text-h2">
+        {title}
+      </Title>
+      <div className={cn("mt-5 flex flex-col items-start gap-y-6 lg:flex-row lg:items-center lg:gap-x-12", className)}>
+        <p className="text-lead text-quiet lg:flex-1">{children}</p>
+        <Button asChild variant="outline" className="flex-none">
+          <AppLink href={more.href}>
+            {more.label}
+            <ArrowUpRight aria-hidden="true" />
+          </AppLink>
+        </Button>
+      </div>
     </>
   );
 }

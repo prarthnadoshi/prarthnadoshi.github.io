@@ -1,0 +1,77 @@
+/* The live models of the research page (Labs.tsx): a tab for each, two to a row on a phone, four and three on a laptop,
+   all in one row on a wide screen. */
+.lab-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.lab-tab {
+  min-height: 2.75rem;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid rgb(var(--c-rule));
+  border-radius: 8px;
+  background: rgb(var(--c-sheet));
+  color: rgb(var(--c-quiet));
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.lab-tab:last-child {
+  grid-column: 1 / -1;
+}
+.lab-tab:hover {
+  border-color: rgb(var(--c-accent));
+  color: rgb(var(--c-ink));
+}
+.lab-tab[aria-selected="true"] {
+  border-color: rgb(var(--c-accent));
+  background: rgb(var(--c-accent));
+  color: rgb(var(--c-on-accent));
+}
+@media (min-width: 1024px) {
+  .lab-tabs {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .lab-tab {
+    grid-column: span 3;
+  }
+  .lab-tab:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+}
+@media (min-width: 1680px) {
+  .lab-tabs {
+    display: flex;
+  }
+  .lab-tab {
+    flex: auto;
+    padding-inline: 0.5rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
+.lab-panel {
+  margin-top: 1.25rem;
+  border-top: 1px solid rgb(var(--c-rule));
+  padding-top: 2.5rem;
+}
+/* data-motion is set by the script in index.html: where no script runs, every model stays on the page. */
+[data-motion] .lab-panel[data-closed] {
+  display: none;
+}
+/* A link to a model shows the tabs above it too. */
+@media (min-width: 1024px) {
+  .lab-panel {
+    scroll-margin-top: 13rem;
+  }
+}
+@media (min-width: 1680px) {
+  .lab-panel {
+    scroll-margin-top: 9.5rem;
+  }
+}

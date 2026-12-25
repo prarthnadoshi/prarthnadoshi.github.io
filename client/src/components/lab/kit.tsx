@@ -24,7 +24,7 @@ export function Instrument({ label, screen, readings, legend, controls, caption,
         </div>
         {controls && <div className="grid gap-x-10 gap-y-5 bg-sheet px-5 py-6 sm:grid-cols-2 md:px-7">{controls}</div>}
       </div>
-      {caption && <figcaption className="mt-4 max-w-text text-small text-quiet">{caption}</figcaption>}
+      {caption && <figcaption className="mt-4 text-small text-quiet">{caption}</figcaption>}
     </figure>
   );
 }

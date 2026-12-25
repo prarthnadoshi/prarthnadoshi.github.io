@@ -2,17 +2,23 @@ import type { WorkStory } from "../model";
 
 export const documentAi: WorkStory = {
   slug: "document-ai",
-  title: "Document AI: multilingual business-card extraction for CRM",
+  title: "Business-card reader: multilingual document AI for CRM",
   area: "ai",
   topics: ["Generative AI", "Computer vision", "Evaluation"],
   org: "MindSyncX Labs",
   role: "mindsyncx-cognisun",
+  card: {
+    kind: "AI product delivery",
+    year: 2026,
+    text: "An AI business-card reader moved through product definition and implementation to production.",
+    mark: { value: "In production", label: "Cards in English, Hindi and Gujarati" },
+  },
   result: "Turns a photo of a business card into a clean contact record, in English, Hindi and Gujarati. It leaves a field empty when it cannot read it, and it invented nothing in any release test.",
   brief: [
     "Field sales teams collect cards in three scripts. A model that reads English well can still copy native script into the wrong field, and a guessed phone number does more harm than an empty one.",
     "Before anything was built, I ran a benchmark of four ways to read a card on accuracy, invented values, speed and cost. The results chose the model and set the floors every release had to clear.",
   ],
-  facts: { role: "Project manager: benchmark, model choice, accuracy floors", team: "A mobile developer on the sales app and me", period: "Jun 2026 to Oct 2026", status: "Ready to deploy" },
+  facts: { role: "Project manager: benchmark, model choice, accuracy floors", team: "A mobile developer on the sales app and me", period: "Jun 2026 to Oct 2026", status: "In production" },
   tech: [
     { name: "Four pipelines, one scorer", text: "Four pairings of OCR and model read the same labeled cards with one prompt, one schema and one scorer, so the pipeline was the only thing that differed." },
     { name: "Photo and text together", text: "Three OCR passes run in parallel, one per language. The model then reads the photo and the OCR text at temperature 0 under a strict JSON schema." },

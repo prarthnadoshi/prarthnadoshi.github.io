@@ -17,7 +17,7 @@ export function ProjectCard({ slug, heading: Heading = "h4", large = false, clas
           <span className="sr-only">: {rest}</span>
         </AppLink>
       </Heading>
-      <p aria-hidden="true" className="mt-1 max-w-text text-[1rem] leading-normal text-quiet">
+      <p aria-hidden="true" className="mt-1 text-[1rem] leading-normal text-quiet">
         {unbroken(rest)}
       </p>
     </article>

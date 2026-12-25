@@ -7,6 +7,12 @@ export const vibrationFeatureLibrary: WorkStory = {
   topics: ["Edge AI", "Signal processing", "Predictive maintenance"],
   org: "Datakalp",
   role: "datakalp",
+  card: {
+    kind: "Embedded signal processing",
+    year: 2025,
+    text: "A compact C library that turns incoming vibration signals into condition-monitoring features on ARM hardware, using fixed memory.",
+    mark: { value: "59 features", label: "From each channel, as the signal streams in" },
+  },
   result: "A C library that turns raw machine vibration into 59 features per channel as the signal streams in, written to fit a microcontroller beside the sensor. Ten seconds of raw signal becomes about 1.4 KB.",
   brief: [
     "A failing bearing or gear shows in its vibration long before the machine stops. The raw signal is too heavy to send from every machine, and a model needs features it can learn from. So the features have to be computed where the sensor is.",

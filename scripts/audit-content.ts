@@ -8,6 +8,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { spellCheckDocument } from "cspell-lib";
+import { posts } from "../shared/content/posts/index.ts";
 import { contentRoot, isProse, stringLists, walkStrings } from "./lib/walk.ts";
 import { appendixFFails, dashRe, emojiRe, isGenericLinkText, layerOf, proseFails, proseWarns, rules } from "./lib/rules.ts";
 import { uiCopy } from "./lib/ui-strings.ts";
@@ -26,8 +27,8 @@ for (const hit of walkStrings(root)) {
     continue;
   }
   const layer = layerOf(hit.path, hit.key);
-  // The résumé page repeats the PDF word for word, and author lists are full of initials.
-  for (const f of proseFails(hit.text, layer.citation || hit.path.startsWith("resume."))) fails.push(`${hit.path}: ${f}`);
+  // Author lists are full of initials.
+  for (const f of proseFails(hit.text, layer.citation)) fails.push(`${hit.path}: ${f}`);
   for (const f of appendixFFails(hit.text, layer)) fails.push(`${hit.path}: ${f}`);
   for (const w of proseWarns(hit.text)) warns.push(`${hit.path}: ${w}`);
   if (hit.key === "label" && isGenericLinkText(hit.text)) fails.push(`${hit.path}: generic link text "${hit.text}"`);
@@ -39,6 +40,17 @@ for (const arr of stringLists(root)) {
   for (let i = 2; i < firsts.length; i++) {
     if (firsts[i] && firsts[i] === firsts[i - 1] && firsts[i] === firsts[i - 2]) warns.push(`${arr.path}: three items in a row open with "${firsts[i]}"`);
   }
+}
+
+if (root.projectCount !== (root.work as unknown[]).length) fails.push(`footer.projectCount: says ${root.projectCount}, but there are ${(root.work as unknown[]).length} projects`);
+
+// The reading time of a post, at 265 words a minute and without its sources.
+for (const p of posts) {
+  const text = [p.title, p.summary, ...p.parts.flatMap((x) => [x.title, ...x.text]), p.check.title, ...p.check.rows.flatMap((r) => [r.name, r.text]), p.mine.text].join(" ");
+  const words = text.replace(/\[\d+\]/g, "").split(/\s+/).filter(Boolean).length;
+  const minutes = Math.max(1, Math.round(words / 265));
+  if (process.argv.includes("--words")) console.log(`${p.slug}: ${words} words`);
+  if (minutes !== p.minutes) fails.push(`posts.${p.slug}: says ${p.minutes} min, but ${words} words take ${minutes}`);
 }
 
 // UI copy in components, pages and page metadata.

@@ -1,4 +1,5 @@
-import type { RoleStory, WorkStory } from "./content/model";
+import type { PostHead, RoleStory, WorkStory } from "./content/model";
+import { postHeads } from "./content/blogs";
 import { person } from "./content/person";
 import { roleBySlug, roles } from "./content/roles";
 import { work, workBySlug } from "./content/work";
@@ -8,7 +9,7 @@ import { inWords } from "./content/words";
 
 /** Every page readers and search engines can reach. The sitemap, the prerender and the tests all use this list. */
 export function publicPaths(): string[] {
-  return ["/", "/work", ...work.map((w) => `/work/${w.slug}`), "/lab", "/research", "/about", ...roles.map((r) => `/experience/${r.slug}`), "/resume"];
+  return ["/", "/work", ...work.map((w) => `/work/${w.slug}`), "/research", "/dossier", "/blogs", ...postHeads.map((p) => `/blogs/${p.slug}`), "/about", ...roles.map((r) => `/experience/${r.slug}`)];
 }
 
 /**
@@ -26,6 +27,7 @@ export interface PageInfo {
   noindex?: boolean;
   role?: RoleStory;
   project?: WorkStory;
+  post?: PostHead;
 }
 
 /** Pages with one address, and the card each one shares. */
@@ -36,30 +38,30 @@ const single: Record<string, { title: string; description: string; card: string 
     description: `${inWords(work.length)} projects by Prarthana Doshi in AI agents and assistants, machine learning, connected-vehicle data and power electronics, each with its decisions and tests.`,
     card: "work",
   },
-  "/lab": {
-    title: "Lab",
-    description: `${inWords(labEntries.length)} live models to try: a website turned into actions for an AI agent, a multiphase buck converter, an agent that must prove its answer, map matching and more.`,
-    card: "lab",
-  },
   "/research": {
-    title: "Research",
-    description: `Machine learning for power electronics and agents that can be trusted to act: ${inWords(questions.length).toLowerCase()} research questions, two IEEE ITSC 2025 papers and the engineering behind them.`,
+    title: "Lab & research",
+    description: `${inWords(labEntries.length)} live models to try, two IEEE ITSC 2025 papers and ${inWords(questions.length).toLowerCase()} open problems: agents that prove what they do, and machine learning for power electronics.`,
     card: "research",
+  },
+  "/blogs": {
+    title: "Blogs",
+    description: `${inWords(postHeads.length)} engineering notes by Prarthana Doshi on testing AI agents, search and confidence, vehicle data and power electronics, each with a live drawing.`,
+    card: "blogs",
   },
   "/about": {
     title: "About",
-    description: "From power converters to AI products: the story, the ways of working, the teams led, education and certificates of Prarthana Doshi.",
+    description: "Prarthana Doshi on the space between the model and the machine: from power converters to AI products, with verified certifications and leadership.",
     card: "about",
   },
-  "/resume": {
-    title: "Résumé",
-    description: `The one-page résumé of ${person.name}, ${person.headline}, with PDF versions for AI, power electronics and academic roles.`,
-    card: "resume",
+  "/dossier": {
+    title: "Dossier",
+    description: `The résumé and academic CV of ${person.name}, ${person.headline}: experience, education and skills on one page, with three PDFs to download.`,
+    card: "dossier",
   },
 };
 
 /** The share cards tests/og.py renders, one per file in client/public/og. */
-export const shareCards = (): string[] => [...Object.values(single).map((p) => p.card), ...work.map((w) => w.slug), ...roles.map((r) => r.slug)];
+export const shareCards = (): string[] => [...Object.values(single).map((p) => p.card), ...work.map((w) => w.slug), ...roles.map((r) => r.slug), ...postHeads.map((p) => p.slug)];
 
 export function pageInfo(pathname: string): PageInfo {
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -79,6 +81,11 @@ export function pageInfo(pathname: string): PageInfo {
   const project = workBySlug(path.match(/^\/work\/([a-z0-9-]+)$/)?.[1] ?? "");
   if (project) {
     return { status: 200, title: `${project.title} | ${person.name}`, description: project.description, path, image: `/og/${project.slug}.png`, project };
+  }
+
+  const post = postHeads.find((p) => path === `/blogs/${p.slug}`);
+  if (post) {
+    return { status: 200, title: `${post.title} | ${person.name}`, description: post.description, path, image: `/og/${post.slug}.png`, post };
   }
 
   if (/^\/og\/[a-z0-9-]+$/.test(path)) {

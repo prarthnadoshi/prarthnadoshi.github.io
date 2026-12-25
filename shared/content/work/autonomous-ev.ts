@@ -2,17 +2,23 @@ import type { WorkStory } from "../model";
 
 export const autonomousEv: WorkStory = {
   slug: "autonomous-ev",
-  title: "EcoCAR: Level 2 driver assistance for an electric Cadillac LYRIQ",
+  title: "EcoCAR driver assistance: Level 2 systems for an electric Cadillac LYRIQ",
   area: "data",
   topics: ["Autonomous vehicles", "Sensor fusion", "Leadership"],
   org: "Hokie Electric Vehicle Team, Virginia Tech",
   role: "ecocar",
-  result: "I led the ten students who designed driver assistance for an electric Cadillac LYRIQ, from adaptive cruise to navigating intersections. My fusion prototype tracks traffic from camera, radar and lidar in one picture.",
+  card: {
+    kind: "Autonomous vehicle systems",
+    year: 2023,
+    text: "A student engineering project that brought camera, radar, and lidar perception together for a Level 2 driver-assistance system on a Cadillac LYRIQ.",
+    mark: { value: "17 students", label: "Team led on the driver-assistance work" },
+  },
+  result: "I led the 17 students who designed driver assistance for an electric Cadillac LYRIQ, from adaptive cruise to navigating intersections. My fusion prototype tracks traffic from camera, radar and lidar in one picture.",
   brief: [
     "The EcoCAR EV Challenge gives university teams a production electric car and four years to make it drive more of itself while using less energy. The first year is for design and simulation, and it decides what the next three can build.",
     "I took over the connected and automated vehicle track as its graduate research assistant. I owned its five deliverables, split the work among three groups and gave the team one shared picture of the system.",
   ],
-  facts: { role: "Connected and automated vehicle lead, graduate research assistant", team: "Ten students in three workgroups", period: "Aug 2022 to Jul 2023", status: "Year 1 of 4: design and simulation" },
+  facts: { role: "Connected and automated vehicle lead, graduate research assistant", team: "17 students in three workgroups", period: "Aug 2022 to Jul 2023", status: "Year 1 of 4: design and simulation" },
   tech: [
     { name: "Three sensors, one object", text: "A multi-object tracker fuses camera, radar and lidar detections with a Kalman filter. A track is confirmed after 4 detections in 5 updates and dropped after 2 misses." },
     { name: "Four features, each with limits", text: "Cooperative adaptive cruise up to 65 mph, lane centering up to 35, intersection navigation, and driver monitoring whenever any of them is on. Each one has its sensors, speeds and conditions written down." },
@@ -22,7 +28,7 @@ export const autonomousEv: WorkStory = {
   ],
   diagram: "autonomous-ev",
   results: [
-    { value: "10", label: "students led", context: "In three groups: sensors, algorithms, and V2X with simulation.", evidence: ["E-EV-012", "E-EV-013"] },
+    { value: "17", label: "students led", context: "In three groups: sensors, algorithms, and V2X with simulation.", evidence: ["E-EV-012", "E-OWN-001"] },
     { value: "4", label: "driver-assistance features specified", context: "Each with its sensors, speed range and operating conditions.", evidence: ["E-EV-041", "E-EV-042", "E-EV-046"] },
     { value: "5", label: "competition deliverables owned", context: "From the toolchain check to a 20-page compute design report.", evidence: ["E-EV-020"] },
     { value: "3", label: "sensor types fused in one tracker", context: "Camera, radar and lidar, prototyped on highway data.", evidence: ["E-EV-037"] },
@@ -53,7 +59,7 @@ export const autonomousEv: WorkStory = {
       "A recording chain I built in RTMaps captures 1080p video at 30 frames per second.",
     ] },
     { heading: "Team", points: [
-      "Three members worked on sensors, three on algorithms and four on V2X and simulation. One of them was also the system safety lead.",
+      "One group worked on sensors, one on algorithms and one on V2X and simulation. One member was also the system safety lead.",
       "I helped teach autonomous-vehicle technology in the course that brought new members onto the team.",
     ] },
   ],
@@ -63,5 +69,5 @@ export const autonomousEv: WorkStory = {
     "When cars share what they see, how does one of them decide whom to believe?",
   ],
   tools: ["MATLAB", "Simulink", "Sensor Fusion and Tracking Toolbox", "dSPACE RTMaps", "dSPACE AUTERA", "C-V2X", "Python"],
-  description: "Leading ten students through Level 2 driver assistance for an electric Cadillac LYRIQ: sensor fusion, V2X and compute design.",
+  description: "Leading 17 students through Level 2 driver assistance for an electric Cadillac LYRIQ: sensor fusion, V2X and compute design.",
 };

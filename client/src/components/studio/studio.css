@@ -8,8 +8,8 @@
  * The header repeats both when it has to cover what scrolls up behind it.
  */
 :root {
-  --photo: min(100svh - 4rem, 50vw, max(56rem, 70svh));
-  --photo-right: max(0rem, 50% - 41.5rem - var(--photo) * 0.16);
+  --photo: min(100svh - var(--header), 50vw, max(56rem, 70svh));
+  --photo-right: max(0rem, 25% - 21.9rem - var(--photo) * 0.16);
   --stage: 100svh;
   /* From the middle of the light to the dark of the wall. */
   --studio-stops:
@@ -35,12 +35,12 @@
 /* The header reads its colors from the root, so the root has to know which of the two walls is behind it. */
 @media (min-width: 1024px), (min-width: 640px) and (max-height: 619.98px) {
   :root:has(.studio:not(.studio-pinned)) {
-    --photo: min(100svh - 4rem, 32rem, 42vw);
+    --photo: min(100svh - var(--header), 32rem, 42vw);
     --stage: 40rem;
   }
 }
 .studio:not(.studio-pinned) {
-  --photo: min(100svh - 4rem, 32rem, 42vw);
+  --photo: min(100svh - var(--header), 32rem, 42vw);
   --stage: 100%;
 }
 .card-wall {
@@ -73,7 +73,7 @@
 .studio {
   position: relative;
   display: grid;
-  margin-top: -4rem;
+  margin-top: calc(-1 * var(--header));
   background: #38373a;
   color: #fff;
 }
@@ -156,7 +156,7 @@
   background: var(--studio-shade), var(--studio-light);
   pointer-events: none;
   mask-image:
-    linear-gradient(180deg, #000 4rem, transparent 7rem),
+    linear-gradient(180deg, #000 var(--header), transparent calc(var(--header) + 1rem)),
     linear-gradient(90deg, #000 calc(var(--photo-left) + var(--photo) * 0.2), transparent calc(var(--photo-left) + var(--photo) * 0.28));
   mask-composite: intersect;
 }
@@ -188,6 +188,39 @@ body:has([data-under-header="wall"]) .site-header:not([data-open]) {
 }
 .studio .word > span {
   display: inline-block;
+}
+/* The end of a headline in italics. A slanted letter reaches past its own width, and the edge must not cut it. */
+.studio h1 em,
+.card-wall h1 em {
+  color: rgb(var(--t-1));
+}
+.studio em .word {
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
+}
+.studio-says {
+  max-width: 44rem;
+  margin-top: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .studio-says {
+    max-width: min(48rem, 54vw);
+  }
+  /* The first screen shows the buttons too, so the space around the text gives way in a low window. */
+  @media (max-height: 859.98px) {
+    .studio-first {
+      padding: calc(var(--header) + 0.25rem) 0 1rem;
+    }
+    .studio-first h1 {
+      margin-top: 0.25rem;
+    }
+    .studio-says {
+      margin-top: 0.75rem;
+    }
+    .studio-says + div {
+      margin-top: 1.25rem;
+    }
+  }
 }
 
 /* Narrow windows: the portrait stands above the text, and the wall gets dark where the text begins. */
@@ -251,15 +284,10 @@ body:has([data-under-header="wall"]) .site-header:not([data-open]) {
   }
 }
 
-/* The page opens: the light comes up on the portrait, and the headline rises word by word. */
+/* The page opens: the light comes up on the portrait, and the headline rises word by word. The portrait keeps its size. */
 @keyframes dusk {
   from {
     opacity: 0.62;
-  }
-}
-@keyframes photo-in {
-  from {
-    transform: scale(1.07);
   }
 }
 @keyframes word-up {
@@ -276,57 +304,11 @@ body:has([data-under-header="wall"]) .site-header:not([data-open]) {
 [data-motion="on"] .studio-dusk {
   animation: dusk 1000ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
 }
-[data-motion="on"] .studio-photo {
-  transform-origin: 50% 100%;
-  animation: photo-in 1500ms var(--ease-out) backwards;
-}
 [data-motion="on"] .studio .word > span {
-  animation: word-up 640ms var(--ease-out) calc(var(--i) * 32ms) backwards;
+  animation: word-up 640ms var(--ease-out) calc(var(--i) * 70ms) backwards;
 }
 [data-motion="on"] .studio .after-title {
   animation: stand-in 480ms var(--ease-out) 260ms backwards;
-}
-
-/* While the introduction is read: the portrait comes a little closer, and the light moves down each paragraph. */
-@supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
-  @media (min-width: 1024px) {
-    .studio-pinned {
-      view-timeline: --studio block;
-    }
-    [data-motion="on"] .studio-pinned .studio-photo img {
-      transform-origin: 50% 0;
-      animation: closer 1ms linear both;
-      animation-timeline: --studio;
-      animation-range: contain 0% contain 100%;
-    }
-    [data-motion="on"] .studio-pinned .lit {
-      color: transparent;
-      background: linear-gradient(180deg, #fff 47%, rgb(255 255 255 / 0.56) 55%) 0 100% / 100% 240% no-repeat;
-      -webkit-background-clip: text;
-      background-clip: text;
-      animation: lit 1ms linear both;
-      animation-timeline: view();
-      animation-range: cover 12% cover 58%;
-    }
-  }
-}
-@keyframes closer {
-  to {
-    transform: scale(1.08);
-  }
-}
-@keyframes lit {
-  from {
-    background-position: 0 100%;
-  }
-  to {
-    background-position: 0 0;
-  }
-}
-/* The same wall without the portrait, for the end of the home page. */
-.wall-band {
-  background: linear-gradient(rgb(18 18 22 / 0.56), rgb(18 18 22 / 0.56)), radial-gradient(64rem 40rem at 50% 45%, var(--studio-stops));
-  color: #fff;
 }
 
 /* The share cards (OgPage.tsx). */
@@ -344,15 +326,8 @@ body:has([data-under-header="wall"]) .site-header:not([data-open]) {
   mask-image: linear-gradient(90deg, transparent, #000 15%);
 }
 
-@media (forced-colors: active) {
-  .studio .lit {
-    color: CanvasText !important;
-    background: none !important;
-  }
-}
 @media print {
-  .studio,
-  .studio .lit {
+  .studio {
     color: #000 !important;
     background: none !important;
   }

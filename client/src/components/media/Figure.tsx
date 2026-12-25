@@ -34,7 +34,7 @@ export function Figure({ figure, sizes, photo = false, className }: { figure: Si
       <div className={cn("overflow-hidden rounded-lg border border-rule", !photo && "bg-white p-3")}>
         <Picture {...figure} sizes={sizes} className="h-auto w-full" />
       </div>
-      <figcaption className="mt-3 max-w-text text-small text-quiet">{figure.caption}</figcaption>
+      <figcaption className="mt-3 text-small text-quiet">{figure.caption}</figcaption>
     </figure>
   );
 }

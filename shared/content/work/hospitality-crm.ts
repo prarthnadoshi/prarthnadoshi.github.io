@@ -7,18 +7,24 @@ export const hospitalityCrm: WorkStory = {
   topics: ["Product delivery", "Workflow automation"],
   org: "MindSyncX Labs and Cognisun",
   role: "mindsyncx-cognisun",
+  card: {
+    kind: "Client product delivery",
+    year: 2026,
+    text: "A travel CRM product taken from client requirements through implementation to a production release.",
+    mark: { value: "In production", label: "One system for six roles in the office and in the field" },
+  },
   result: "One system that carries a trip from the first inquiry to the final bill, for six roles in the office and in the field. The client reviewed the full product less than five months after the first build.",
   brief: [
     "A travel sale passes through many hands: a field executive quotes it, a manager approves the discount, reservations book it, finance collects and the front office delivers. When each keeps their own record, the customer hears five versions of the trip.",
-    "I lead the team that is building a single system for all of them, from the client’s first demo through requirements, planning and review. I also set up the web codebase and run the CI, the infrastructure and the database migration.",
+    "I lead the team that built a single system for all of them, from the client’s first demo through requirements, planning and review. I also set up the web codebase and run the CI, the infrastructure and the database migration.",
   ],
-  facts: { role: "Project manager: requirements, plan, CI, infrastructure, migration", team: "Web, backend and mobile developers, a QA engineer and a designer", period: "Mar 2026 to present", status: "In client review" },
+  facts: { role: "Project manager: requirements, plan, CI, infrastructure, migration", team: "Web, backend and mobile developers, a QA engineer and a designer", period: "Mar 2026 to present", status: "In production" },
   tech: [
     { name: "A trip is a state machine", text: "One function may change a trip’s status, and a database trigger rejects every other attempt. Each change is stored as an event with its own key, so a request sent twice applies once." },
     { name: "Reactions after the save", text: "Once a change is committed, the system quotes new legs, confirms a trip when every leg is booked and unwinds bookings when it is canceled. A reaction that fails is recorded for repair." },
     { name: "Changing databases without a rewrite", text: "A compatibility layer reproduces the old client’s interface over plain PostgreSQL, so about 1,800 calls moved to Azure without a change." },
     { name: "Contracts a machine can check", text: "A verifier compares each module’s written contract with foreign keys, API routes and buttons on screen, and fails the pipeline when they disagree." },
-    { name: "Made for the field", text: "The phone app holds changes made offline, checks each punch by face and location, and reads business cards in three languages through our Document AI service." },
+    { name: "Made for the field", text: "The phone app holds changes made offline, checks each punch by face and location, and reads business cards in three languages through our business-card reader." },
   ],
   results: [
     { value: "< 5 months", label: "from first build to full client review", context: "Web app, field-sales app and backend on the test server.", evidence: ["E-MSXB-012", "E-MSXB-027", "E-MSXB-048"] },

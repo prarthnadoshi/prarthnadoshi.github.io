@@ -59,7 +59,7 @@ export function Lesson({ title, paragraphs, cases }: NonNullable<WorkStory["less
             );
           })}
         </dl>
-        <div className="max-w-text space-y-4">
+        <div className="space-y-4">
           {paragraphs.map((p) => (
             <p key={p}>{p}</p>
           ))}

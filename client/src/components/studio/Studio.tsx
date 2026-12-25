@@ -7,8 +7,7 @@ import "./studio.css";
 
 /**
  * The portrait in its studio. The gray wall behind the person runs on across the whole page, and the text stands in
- * front of it. On the home page (`pinned`) the portrait stays while the introduction is read past it. A soft light
- * follows the mouse.
+ * front of it. On the home page (`pinned`) it fills the first screen. A soft light follows the mouse.
  */
 export function Studio({ children, pinned = false, className }: { children: ReactNode; pinned?: boolean; className?: string }) {
   const wall = useRef<HTMLDivElement>(null);
@@ -23,7 +22,7 @@ export function Studio({ children, pinned = false, className }: { children: Reac
   const [still, setStill] = useState(true);
 
   useEffect(() => {
-    const behind = new IntersectionObserver(([seen]) => setUnder(seen.isIntersecting), { rootMargin: "-64px 0px -90% 0px" });
+    const behind = new IntersectionObserver(([seen]) => setUnder(seen.isIntersecting), { rootMargin: "-72px 0px -90% 0px" });
     behind.observe(wall.current!.parentElement!);
     const moved = new IntersectionObserver(([seen]) => setStill(seen.intersectionRatio > 0.5), { threshold: [0, 0.5, 1] });
     moved.observe(edge.current!);
@@ -61,7 +60,7 @@ export function Studio({ children, pinned = false, className }: { children: Reac
       <div ref={wall} className="studio-wall">
         <span ref={edge} className="absolute left-0 top-0 h-4 w-px" aria-hidden="true" />
         <div className="studio-photo">
-          <Picture base="/images/studio" widths={[480, 800, 1600]} width={800} height={800} alt={`Portrait of ${person.name}`} sizes="(min-width: 1024px) min(100svh - 4rem, 50vw, max(56rem, 70svh)), min(100vw, 60svh, 34rem)" eager />
+          <Picture base="/images/studio" widths={[480, 800, 1600]} width={800} height={800} alt={`Portrait of ${person.name}`} sizes="(min-width: 1024px) min(100svh - 4.5rem, 50vw, max(56rem, 70svh)), min(100vw, 60svh, 34rem)" eager />
         </div>
         <div ref={light} className="studio-light" aria-hidden="true" />
         <div className="studio-dusk" aria-hidden="true" />
@@ -72,15 +71,15 @@ export function Studio({ children, pinned = false, className }: { children: Reac
   );
 }
 
-/** A headline whose words come up one after the other as the page opens. */
-export function Rising({ children }: { children: string }) {
+/** A headline whose words come up one after the other as the page opens. `from` counts the words before this part. */
+export function Rising({ children, from = 0 }: { children: string; from?: number }) {
   return (
     <>
       {children.split(" ").map((word, i) => (
         <span key={i}>
           {i > 0 && " "}
           <span className="word">
-            <span style={{ "--i": i } as React.CSSProperties}>{word}</span>
+            <span style={{ "--i": from + i } as React.CSSProperties}>{word}</span>
           </span>
         </span>
       ))}

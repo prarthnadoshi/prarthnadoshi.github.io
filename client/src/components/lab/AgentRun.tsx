@@ -295,7 +295,7 @@ export function AgentRun({ caption }: { caption?: ReactNode }) {
           </div>
         </div>
       </div>
-      {caption && <figcaption className="mt-4 max-w-text text-small text-quiet">{caption}</figcaption>}
+      {caption && <figcaption className="mt-4 text-small text-quiet">{caption}</figcaption>}
     </figure>
   );
 }

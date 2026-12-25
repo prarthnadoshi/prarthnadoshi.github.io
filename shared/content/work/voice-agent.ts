@@ -2,11 +2,17 @@ import type { WorkStory } from "../model";
 
 export const voiceAgent: WorkStory = {
   slug: "voice-agent",
-  title: "Voice Agent: real-time AI phone receptionist for a healthcare clinic",
+  title: "Clinic voice agent: real-time AI phone receptionist for healthcare",
   area: "ai",
   topics: ["Generative AI", "AI agents", "Voice"],
   org: "MindSyncX Labs",
   role: "mindsyncx-cognisun",
+  card: {
+    kind: "Real-time voice AI",
+    year: 2026,
+    text: "A real-time phone receptionist for a healthcare clinic, designed to handle interruptions and keep critical safety logic outside the language model.",
+    mark: { value: "Under 60 ms", label: "To route each turn of a call" },
+  },
   result: "Answers a clinic’s phone, verifies the caller, books appointments and takes refill requests. In the pilot it answered 412 calls on test patient records, with its safety rules enforced in code on every turn.",
   brief: [
     "A phone call is a hard place for a language model. Callers interrupt, lines are noisy, every second of silence is felt, and some of the people calling are unwell.",

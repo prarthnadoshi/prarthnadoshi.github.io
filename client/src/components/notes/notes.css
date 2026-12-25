@@ -1,0 +1,83 @@
+/*
+ * The drawings beside the posts. They share four movements: a drawing arrives, a thing pops up where it belongs, points
+ * travel to a new place, and what is not needed fades.
+ */
+[data-motion="on"] .note {
+  animation: note-in 480ms var(--ease-out) backwards;
+}
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+[data-motion="on"] .note-reply {
+  animation: note-write 620ms steps(20) backwards;
+}
+@keyframes note-write {
+  from {
+    clip-path: inset(0 100% 0 0 round 12px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 12px);
+  }
+}
+[data-motion="on"] .note-entry {
+  animation: note-pop 360ms var(--ease-out) 620ms backwards;
+}
+[data-motion="on"] .note-entry + .note-entry {
+  animation-delay: 980ms;
+}
+@keyframes note-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+[data-motion="on"] .note-dot {
+  transition:
+    transform 900ms var(--ease-swap),
+    fill 220ms ease-out;
+}
+[data-motion="on"] .note-ink {
+  transition:
+    fill 220ms ease-out,
+    stroke 220ms ease-out;
+}
+[data-motion="on"] .note-fade {
+  transition: opacity 420ms ease-out;
+}
+
+/* A way is drawn, and a cross marks where it ends. */
+[data-motion="on"] .note-draw {
+  stroke-dasharray: 1;
+  animation: note-draw 420ms linear backwards;
+}
+@keyframes note-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+[data-motion="on"] .note-mark {
+  animation: note-mark 260ms var(--ease-out) backwards;
+}
+@keyframes note-mark {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Charges on their way. The dashes repeat every 28 units, so the loop has no seam. */
+[data-motion="on"] .note-flow {
+  animation: note-flow 900ms linear infinite;
+}
+.note-flow[data-paused="true"] {
+  animation-play-state: paused;
+}
+@keyframes note-flow {
+  from {
+    translate: -28px;
+  }
+}

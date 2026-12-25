@@ -98,11 +98,12 @@ export function Layout({ children, bare = false }: { children: ReactNode; bare?:
     if (!isFirst) void applyPageInfo(location);
     const id = window.location.hash.slice(1);
     if (id) {
-      // A lazy page may not have rendered its target yet, so try for about half a second.
+      // A lazy page may not have rendered its target yet, nor opened its tab, so try for about half a second.
       let tries = 0;
       let frame = 0;
       const tick = () => {
-        if (!scrollToId(id) && tries++ < 30) frame = requestAnimationFrame(tick);
+        // Another page opens at its section; only the page that is already there moves to it.
+        if (!(isFirst ? scrollToId(id) : scrollToId(id, false)) && tries++ < 30) frame = requestAnimationFrame(tick);
       };
       tick();
       return () => cancelAnimationFrame(frame);

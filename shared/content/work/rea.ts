@@ -7,6 +7,12 @@ export const rea: WorkStory = {
   topics: ["AI agents", "Reverse engineering", "Generative AI"],
   org: "MindSyncX Labs",
   role: "mindsyncx-cognisun",
+  card: {
+    kind: "Agent infrastructure",
+    year: 2026,
+    text: "A system that observes a web application, discovers the API behind its screens, and proves which operations an AI agent may safely use.",
+    mark: { value: "One discovery run", label: "First application mapped without app-specific code" },
+  },
   result: "Give it a login to a test copy of any web application. It drives the screens in real browsers, records every request behind them, and returns a documented API with a set of proven actions that an AI agent can run.",
   brief: [
     "Most business software was built for people. It has screens and forms, and often no API that a customer may use, so an AI agent has to guess its way through the pages.",

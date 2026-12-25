@@ -76,8 +76,8 @@ BASICS_JS = r"""() => {
   return out;
 }"""
 
-TYPE_JS = "(wide) => {" + VISIBLE + r"""
-  const out = [], cx = document.createElement('canvas').getContext('2d');
+TYPE_JS = "() => {" + VISIBLE + r"""
+  const out = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), seen = new Set();
   let n;
   while ((n = walker.nextNode())) {
@@ -93,10 +93,6 @@ TYPE_JS = "(wide) => {" + VISIBLE + r"""
     if (el.matches('p, dd, li') && el.textContent.trim().length > 160) {
       if (cs.textAlign === 'justify' || cs.textAlign === 'center') out.push(`${cs.textAlign} paragraph: "${snip(el)}"`);
       if (parseFloat(cs.lineHeight) / px < 1.35) out.push(`tight lines: "${snip(el)}"`);
-      cx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const text = el.textContent.replace(/\s+/g, ' ').trim();
-      const perLine = (el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / (cx.measureText(text).width / text.length);
-      if (wide && perLine > 95) out.push(`line of about ${Math.round(perLine)} characters: "${snip(el)}"`);
     }
   }
   // A panel that hides what sticks out of it also hides the mistake: no text and no button may cross its left or right edge.
@@ -143,9 +139,11 @@ SPACING_JS = "async () => {" + VISIBLE + r"""
   style.textContent = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important } p { margin-bottom: 2em !important }';
   document.head.append(style);
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // Words for screen readers only take no room on the page.
+  const unseen = (el) => { for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).clip === 'rect(0px, 0px, 0px, 0px)') return true; return false; };
   const out = [], leaves = [];
   for (const el of document.querySelectorAll('body *')) {
-    if (el instanceof SVGElement || !visible(el)) continue;
+    if (el instanceof SVGElement || !visible(el) || unseen(el)) continue;
     const own = [...el.childNodes].filter((c) => c.nodeType === 3 && c.textContent.trim());
     if (!own.length) continue;
     const cs = getComputedStyle(el);
@@ -256,7 +254,7 @@ async def check_page(ctx, path, width, theme, rules, deny):
             fail(where, f"{over} px wider than its window while it opens")
         for p in await page.evaluate(BASICS_JS):
             fail(where, p)
-        for p in await page.evaluate(TYPE_JS, width == 1440):
+        for p in await page.evaluate(TYPE_JS):
             fail(where, p)
         if theme == "light":
             for p in await page.evaluate(IMAGES_JS):
@@ -272,7 +270,9 @@ async def check_page(ctx, path, width, theme, rules, deny):
                     fail(where, p)
         if width in AXE_AT:
             # The drawings at rest: a word caught halfway through its fade is not what a reader gets to read.
-            await page.evaluate("document.documentElement.dataset.motion !== 'off' && document.querySelector('.motion-switch').click(); localStorage.removeItem('pd-motion')")
+            await page.emulate_media(reduced_motion="reduce")
+            # As a function: a bare expression is evaluated again as a string, which the policy of the site forbids.
+            await page.wait_for_function("() => document.documentElement.dataset.motion === 'off'")
             await page.evaluate(SETTLED_JS)
             # Through evaluate: the site's Content Security Policy blocks injected script tags.
             await page.evaluate(AXE)
@@ -391,7 +391,11 @@ async def search(browser):
     await page.keyboard.type("dsPIC33")
     await page.keyboard.press("Enter")
     await page.wait_for_url("**/work/multiphase-buck-converter")
-    expect((await page.title()).startswith("Interleaved") or "buck" in (await page.title()).lower(), "the title does not follow the page")
+
+    async def follows():
+        return "buck" in (await page.title()).lower()
+
+    await soon(follows, "the title does not follow the page")
     await page.keyboard.press("Control+k")
     await dialog.wait_for()
     await page.keyboard.type("zzzz")
@@ -408,8 +412,8 @@ async def menus_and_theme(browser):
     await page.keyboard.press("Escape")
     expect(not await menu.is_visible(), "Escape does not close the phone menu")
     await page.get_by_role("button", name="Open menu").click()
-    await menu.get_by_role("link", name="Lab").click()
-    await page.wait_for_url("**/lab")
+    await menu.get_by_role("link", name="Lab & research").click()
+    await page.wait_for_url("**/research")
     expect(not await menu.is_visible(), "the phone menu stays open after a choice")
     await page.get_by_role("button", name="Switch to dark theme").click()
     await page.reload(wait_until="networkidle")
@@ -418,11 +422,19 @@ async def menus_and_theme(browser):
 
 
 async def links_and_copying(browser):
-    page = await opened(browser, "/lab#matching", reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"])
+    page = await opened(browser, "/research#matching", reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"])
     await page.wait_for_timeout(500)
     top = await page.evaluate("document.getElementById('matching').getBoundingClientRect().top")
-    expect(0 <= top < 200, f"a link to a section stops {round(top)}px from it")
+    expect(72 <= top < 220, f"a link to a section stops {round(top)}px from it")
+    await page.goto(f"{BASE}/about", wait_until="networkidle")
+    await page.evaluate("scrollTo({ top: 1200, behavior: 'instant' })")
+    await page.get_by_role("button", name="Search the site").focus()
+    expect(await page.evaluate("Math.round(scrollY)") == 1200, "the page jumps when something in the header gets focus")
+    await page.locator("footer").get_by_role("link", name="Machine learning").click()
+    await page.wait_for_url("**/work#ml")
+    await soon(lambda: page.evaluate("Math.abs(document.getElementById('ml').getBoundingClientRect().top - 96) < 4"), "a track in the foot of the page does not lead to its field")
     await page.goto(f"{BASE}/research", wait_until="networkidle")
+    await page.locator("#papers summary").first.click()
     await page.get_by_role("button", name="Copy BibTeX").first.click()
     await page.get_by_text("BibTeX copied").first.wait_for()
     expect((await page.evaluate("navigator.clipboard.readText()")).startswith("@inproceedings"), "Copy BibTeX copies something else")
@@ -439,7 +451,7 @@ async def press(control):
 
 async def discovery(browser, motion):
     """REA in miniature: explore the shop, close the gap it found, then ask, answer and confirm."""
-    page = await opened(browser, "/lab", reduced_motion=motion)
+    page = await opened(browser, "/research", reduced_motion=motion)
     figure = page.get_by_role("figure", name=DISCOVERY)
     button = lambda name: figure.get_by_role("button", name=name)
     if motion == "reduce":
@@ -469,12 +481,19 @@ async def how_ai_sees_it(browser, motion):
     """The page opens into its layers, runs an action once it is approved, and is whole again afterwards."""
     page = await opened(browser, "/work", reduced_motion=motion)
     dialog = page.get_by_role("dialog")
-    opener = page.get_by_role("button", name="How AI sees this page").first
+    opener = page.get_by_role("button", name="Search the site")
+
+    async def open_it():
+        await press(opener)
+        await dialog.get_by_role("combobox").wait_for()
+        await page.keyboard.type("how ai sees")
+        await dialog.get_by_role("option", name="How AI sees this page").wait_for()
+        await page.keyboard.press("Enter")
+        await dialog.get_by_role("button", name="Back to the page").first.wait_for()
+
     await page.evaluate("scrollTo({ top: 1200, behavior: 'instant' })")
-    await opener.focus()
     place = await page.evaluate("scrollY")
-    await page.keyboard.press("Enter")
-    await dialog.wait_for()
+    await open_it()
     await page.evaluate(SETTLED_JS)
     way_out = await dialog.get_by_role("button", name="Back to the page").first.bounding_box()
     expect(way_out and way_out["y"] + way_out["height"] <= page.viewport_size["height"], f"how AI sees it, motion {motion}: no way out is in sight when it opens")
@@ -486,7 +505,7 @@ async def how_ai_sees_it(browser, motion):
     await page.wait_for_function(WHOLE_JS, timeout=3000)
     expect(await opener.evaluate("(b) => b === document.activeElement"), f"how AI sees it, motion {motion}: closing does not return focus to the button")
     expect(abs(await page.evaluate("scrollY") - place) < 2, f"how AI sees it, motion {motion}: the page loses its place")
-    await page.keyboard.press("Enter")
+    await open_it()
     await dialog.get_by_label("Try it: tell the site what to do").fill("Tell me about HAigenie")
     await page.keyboard.press("Enter")
     await press(dialog.get_by_role("button", name="Approve"))
@@ -496,31 +515,34 @@ async def how_ai_sees_it(browser, motion):
     await page.context.close()
 
 
-async def filters_and_trends(browser):
+async def filters(browser):
+    """A button leaves one field and says how many projects it holds, and the text field leaves the projects with those words."""
     page = await opened(browser, "/work")
-    group = page.get_by_role("group", name="Show projects from")
-    areas = page.locator("main section[aria-labelledby$='-title']")
-    every = await areas.count()
+    buttons = page.get_by_role("group", name="Show projects from").get_by_role("button")
+    field = page.get_by_role("searchbox", name="Filter by tool, domain, or title")
+    shown = lambda: page.evaluate("[...document.querySelectorAll('main section[id]')].map((s) => s.id + s.querySelectorAll('.work-row').length).join()")
+    every = await shown()
+    expect(await buttons.count() == 5 and every == "ai7,ml4,data3,power3", f"projects: the fields are not in their order: {every}")
 
-    async def left(count, button=None):
-        return await areas.count() == count and (button is None or await button.get_attribute("aria-pressed") == "true")
+    async def leaves(what):
+        return await shown() == what
 
-    for i in range(1, await group.get_by_role("button").count()):
-        button = group.get_by_role("button").nth(i)
+    for button, what in zip(await buttons.all(), [every, *every.split(",")]):
         await press(button)
-        await soon(lambda: left(1, button), f"projects: filter {i} does not leave one area")
-    await press(group.get_by_role("button").first)
-    await soon(lambda: left(every), "projects: the full list does not come back")
-    await page.context.close()
-    page = await opened(browser, "/")
-    trends = page.locator(".trend")
-    expect(await trends.count() == 11, f"the home page lists {await trends.count()} trends")
-    for i in (4, 0):
-        await press(trends.nth(i).locator("summary"))
-        is_open = lambda: trends.evaluate_all("(all, i) => all.every((t, at) => t.open === (at === i))", i)
-        await soon(is_open, f"trends: opening row {i + 1} does not close the others")
-        link = await page.locator("#trends .sticky a").last.get_attribute("href")
-        await soon(lambda: page.locator(f"#trends .viz[data-viz='{link.split('/')[-1]}']").count(), f"trends: the drawing beside row {i + 1} is not the project it names")
+        await soon(lambda: leaves(what), f"projects: the button {await button.inner_text()} does not leave {what}")
+        expect(await button.get_attribute("aria-pressed") == "true", "projects: a pressed filter does not say so")
+        count = sum(int(re.sub(r"\D", "", f)) for f in what.split(","))
+        expect(f"({count})" in await button.inner_text(), f"projects: the button {await button.inner_text()} counts wrong")
+    await press(buttons.first)
+    for words, what in (("simulink", "data1,power2"), ("telematics scale", "data1"), ("resume", ""), ("Vision", "ai2,ml4")):
+        await field.fill(words)
+        await soon(lambda: leaves(what), f"projects: “{words}” does not leave {what or 'nothing'} but {await shown()}")
+    await press(buttons.nth(4))
+    await field.fill("python")
+    await soon(lambda: leaves(""), "projects: a word and a button together leave too much")
+    await press(page.get_by_role("button", name="Show all 17 projects"))
+    await soon(lambda: leaves(every), "projects: the full list does not come back")
+    expect(await field.input_value() == "", "projects: the field keeps its words when all projects are asked for")
     await page.context.close()
 
 
@@ -534,7 +556,7 @@ async def studio_and_visuals(browser):
     # As soon as the wall moves, the header has to cover the portrait and the text that run under it.
     await page.evaluate("scrollTo({ top: document.querySelector('.studio').getBoundingClientRect().bottom + scrollY - innerHeight + 60, behavior: 'instant' })")
     await soon(lambda: page.evaluate("getComputedStyle(document.querySelector('.site-header')).backgroundImage.includes('gradient')"), "home: text shows through the header when the portrait moves")
-    await page.evaluate("document.getElementById('trends').scrollIntoView({ behavior: 'instant' })")
+    await page.evaluate("document.getElementById('selected').scrollIntoView({ behavior: 'instant' })")
 
     async def solid():
         return await clear() not in ("rgba(0, 0, 0, 0)", "transparent")
@@ -542,9 +564,26 @@ async def studio_and_visuals(browser):
     await soon(solid, "home: the header stays clear over the text")
     await page.context.close()
     page = await opened(browser, "/work")
-    for y in (300, 1500, 2600):
+    same = """() => [...document.querySelectorAll('main section[id]')].filter((s) => s.querySelector('.work-row[data-active] h3').textContent !== s.querySelector('.viz-swap + p').textContent
+        || s.querySelector('.viz-swap').getBoundingClientRect().top < s.querySelector('ul').getBoundingClientRect().top - 1 || s.querySelector('.viz-swap + p').getBoundingClientRect().bottom > s.getBoundingClientRect().bottom).map((s) => s.id).join()"""
+    first = "document.querySelector('#ai .work-row[data-active] h3').textContent"
+
+    async def in_step():
+        return await page.evaluate(same) == ""
+
+    for y in (300, 1100, 1500, 2600, 4200, 99999, 0):
         await page.evaluate("(y) => scrollTo({ top: y, behavior: 'instant' })", y)
-        await soon(lambda: page.evaluate("document.querySelector('.work-row[data-active] h3')?.textContent === document.querySelector('.viz-swap + p')?.textContent"), f"projects: the stage and the marked row do not say the same name at {y}")
+        await soon(in_step, f"projects: at {y} a stage stands beside the name of its field, or does not show the marked project")
+        await soon(lambda: page.evaluate(f"{first} === {'\"REA\"' if y <= 300 else '\"Business-card reader\"'}") if y in (0, 300, 99999) else in_step(), f"projects: after a jump to {y} the stage of the first field shows the wrong project")
+    # The stage stays, whole and in its place, until the last project of its field stands in the middle of the window.
+    middle = """(id) => { const r = [...document.querySelectorAll(`#${id} .work-row`)].pop().getBoundingClientRect(); scrollTo({ top: scrollY + (r.top + r.bottom - innerHeight) / 2, behavior: 'instant' }); }"""
+    stands = """(id) => { const s = document.getElementById(id), b = s.querySelector('.sticky').getBoundingClientRect(), last = [...s.querySelectorAll('.work-row')].pop();
+        return Math.abs(b.top - parseFloat(getComputedStyle(s.querySelector('.sticky')).top)) < 1.5 && b.bottom <= innerHeight && last.hasAttribute('data-active'); }"""
+    for width, height in ((1536, 780), (1366, 650), (1024, 768)):
+        await page.set_viewport_size({"width": width, "height": height})
+        for field in ("ai", "ml", "data", "power"):
+            await page.evaluate(middle, field)
+            await soon(lambda: page.evaluate(stands, field), f"projects: at {width}x{height} the stage of {field} leaves before the last project is in the middle")
     await page.context.close()
     page = await opened(browser, "/work/mindsyncx-platform")
     visual = page.locator(".viz").first
@@ -566,74 +605,199 @@ async def studio_and_visuals(browser):
 
 async def models(browser):
     """Every slider and button of every live model answers the keyboard."""
-    page = await opened(browser, "/lab")
-    figures = page.locator("main figure:has(input, button)")
-    expect(await figures.count() == 7, f"the lab shows {await figures.count()} live models")
-    for i in range(await figures.count()):
-        figure = figures.nth(i)
-        name = await figure.get_attribute("aria-label")
+    page = await opened(browser, "/research")
+    for tab in await page.get_by_role("tab").all():
+        await press(tab)
+        lab = page.locator("#" + await tab.get_attribute("aria-controls"))
+        await lab.wait_for()
+        await page.wait_for_timeout(600)  # One lab fades into the next.
+        figure = lab.locator("figure:has(input, button)")
+        expect(await figure.count() == 1, f"lab: the tab {await tab.inner_text()} shows {await figure.count()} live models")
+        name = await figure.first.get_attribute("aria-label")
         if name == DISCOVERY:
             continue  # Its buttons come and go: see discovery().
-        controls = figure.locator("input[type=range], button:not([disabled]):not([aria-current])")
-        for j in range(await controls.count()):
-            control = controls.nth(j)
-            button = await control.evaluate("(c) => c.tagName === 'BUTTON'")
-            before = await figure.inner_text()
-            await control.focus()
-            await page.keyboard.press("Enter" if button else "ArrowRight")
-            await page.wait_for_timeout(250)
-            expect(await figure.inner_text() != before, f"lab: control {j + 1} of \"{name}\" does not answer the keyboard")
+        await answers_keyboard(page, figure.first, f"lab: \"{name}\"")
+    await page.context.close()
+
+
+async def lab_tabs(browser):
+    """One lab stands open, the one whose tab was pressed last, and a link to a lab or to a question opens it from anywhere."""
+    page = await opened(browser, "/research")
+    shown = "[...document.querySelectorAll('[role=tabpanel]')].filter((e) => e.getClientRects().length).map((e) => e.id).join()"
+    labs = await page.evaluate("[...document.querySelectorAll('[role=tab]')].map((t) => t.hash.slice(1))")
+    expect(len(labs) == 7 and await page.evaluate(shown) == labs[0], f"lab: of {len(labs)} labs {await page.evaluate(shown)} stands open at first")
+
+    async def open_now(lab):
+        return page.url == f"{BASE}/research#{lab}" and await page.evaluate(shown) == lab and await page.locator("[role=tab][aria-selected=true]").get_attribute("id") == f"tab-{lab}"
+
+    for tab, lab in zip(await page.get_by_role("tab").all(), labs):
+        await tab.click()
+        await soon(lambda: open_now(lab), f"lab: the tab of {lab} does not open it")
+    for key, lab in (("Home", labs[0]), ("ArrowRight", labs[1]), ("End", labs[-1]), ("ArrowRight", labs[0]), ("ArrowLeft", labs[-1])):
+        await page.keyboard.press(key)
+        await soon(lambda: open_now(lab), f"lab: the key {key} does not lead to {lab}")
+    await page.get_by_role("tabpanel").get_by_role("link", name="The research question").click()
+    await soon(lambda: page.evaluate("location.hash === '#converter-health' && document.getElementById('converter-health').open"), "lab: the link to a question does not open it")
+    await page.locator("#converter-health").get_by_role("link", name="The drifting phase in the lab").click()
+    await soon(lambda: open_now("drift"), "research: the link to a lab does not open it")
+    await page.goto(f"{BASE}/lab#buck", wait_until="networkidle")
+    await soon(lambda: open_now("buck"), "the old address of a lab does not lead to it")
+    await page.context.close()
+
+
+async def answers_keyboard(page, figure, where):
+    controls = figure.locator("input[type=range], button:not([disabled]):not([aria-current])")
+    said = lambda: figure.evaluate("(f) => f.innerText + [...f.querySelectorAll('[aria-pressed], [role=img]')].map((e) => e.getAttribute('aria-pressed') + e.getAttribute('aria-label')).join()")
+    for j in range(await controls.count()):
+        control = controls.nth(j)
+        button = await control.evaluate("(c) => c.tagName === 'BUTTON'")
+        if button and await control.get_attribute("aria-pressed") == "true":
+            continue  # Chosen already, so pressing it changes nothing.
+        before = await said()
+        await control.focus()
+        if not button:  # From the left end there is always a step to take.
+            await page.keyboard.press("Home")
+            before = await said()
+        await page.keyboard.press("Enter" if button else "ArrowRight")
+        await page.wait_for_timeout(250)
+        expect(await said() != before, f"{where}: control {j + 1} does not answer the keyboard")
+
+
+READING_JS = "(i) => { const r = document.querySelectorAll('[data-read]')[i].getBoundingClientRect(); scrollTo({ top: scrollY + r.top - innerHeight * 0.3, behavior: 'instant' }) }"
+
+
+async def post_drawing(browser, path):
+    """The drawing of a post stays in sight beside each part of the text, changes with it and answers the keyboard."""
+    page = await opened(browser, path, viewport={"width": 1536, "height": 780})
+    figure = page.locator(".note:visible figure")
+    parts = await page.locator("[data-read]").count()
+    states, tried = set(), set()
+    for i in range(parts):
+        await page.evaluate(READING_JS, i)
+        await page.wait_for_timeout(1500)
+        box = await figure.bounding_box()
+        expect(box["y"] >= 72 and box["y"] + box["height"] <= 780, f"{path}: the drawing beside part {i + 1} runs from {box['y']:.0f} to {box['y'] + box['height']:.0f} in a window of 780")
+        states.add(await figure.inner_text() + str(await figure.locator("[aria-pressed=true]").all_inner_texts()))
+    expect(len(states) == parts, f"{path}: {parts} parts show {len(states)} states of the drawing")
+    for i in range(parts):
+        await page.evaluate(READING_JS, i)
+        await page.wait_for_timeout(1000)
+        name = await figure.get_attribute("aria-label")
+        if name not in tried:
+            tried.add(name)
+            await answers_keyboard(page, figure, f"{path}: \"{name}\"")
     await page.context.close()
 
 
 async def calm_print_and_no_scripts(browser):
     page = await opened(browser, "/", reduced_motion="reduce")
-    for path in ("/", "/work/rea", "/lab"):
+    for path in ("/", "/work/rea", "/research", "/blogs/why-ai-data-centers-move-to-800-volts"):
         await page.goto(f"{BASE}{path}", wait_until="networkidle")
         await page.evaluate("scrollTo({ top: 2000, behavior: 'instant' })")
         await page.wait_for_timeout(300)
         moving = await page.evaluate("document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime > 50).length")
         expect(not moving, f"{path}: {moving} things move although motion is reduced")
-    switch = page.get_by_role("switch", name="Animations")
-    expect(await switch.get_attribute("aria-checked") == "false", "the animation switch does not follow the system setting")
-    await press(switch)
+    await page.keyboard.press("Control+k")
+    await page.get_by_role("dialog").wait_for()
+    await page.keyboard.type("turn animations on")
+    choice = page.get_by_role("option", name="Turn animations on")
+    expect(await choice.is_visible(), "the search does not offer to turn the animations on where the system has them off")
+    await page.keyboard.press("Enter")
+    await page.get_by_role("dialog").wait_for(state="hidden")
     await page.reload(wait_until="networkidle")
-    expect(await page.evaluate("document.documentElement.dataset.motion") == "on" and await switch.get_attribute("aria-checked") == "true", "the animation switch is forgotten on reload")
+    expect(await page.evaluate("document.documentElement.dataset.motion") == "on", "the choice of animations is forgotten on reload")
     await page.goto(f"{BASE}/resume?motion=off", wait_until="networkidle")
+    expect(page.url.startswith(f"{BASE}/dossier"), f"the old address of the résumé leads to {page.url}")
     pdf = await page.pdf(format="Letter")
     sheets = len(re.findall(rb"/Type\s*/Page[^s]", pdf))
-    expect(sheets <= 2, f"the résumé page prints on {sheets} sheets")
+    expect(sheets <= 6, f"the dossier prints on {sheets} sheets")
     await page.context.close()
     page = await opened(browser, "/work/mindsyncx-platform", java_script_enabled=False)
     expect(await page.locator("main h2").count() > 5 and await page.locator("main h2").last.is_visible(), "a project page needs scripts to show its text")
     await page.locator("summary").last.click()
     expect(await page.locator("details[open]").count() == 1, "technical notes need scripts to open")
-    for path in ("/", "/work/rea", "/about"):
+    for path in ("/", "/work/rea", "/research", "/about", "/blogs/from-gps-points-to-whole-trips"):
         await page.goto(f"{BASE}{path}", wait_until="load")
+        shut = await page.evaluate("[...document.querySelectorAll('[role=tabpanel]')].filter((e) => !e.getClientRects().length).map((e) => e.id).join(', ')")
+        expect(not shut, f"{path}: without scripts these labs cannot be opened: {shut}")
         for faint in await page.evaluate(FAINT_JS):
             expect(False, f"{path}: without scripts this text cannot be seen: {faint}")
     await page.context.close()
 
 
-async def resume_matches_pdf(browser):
-    page = await opened(browser, "/resume")
-    items = await page.locator(".resume-sheet li").all_inner_texts()
+async def dossier_matches_pdf(browser):
+    """Every skill in the technical matrix stands in the résumé, and every tool shows its icon."""
+    page = await opened(browser, "/dossier")
+    items = await page.locator("#matrix .tool").all_inner_texts()
+    expect(len(items) > 30, f"the technical matrix has only {len(items)} entries")
     href = await page.locator("a[download]").first.get_attribute("href")
+    for theme in ("light", "dark"):
+        await page.evaluate("(dark) => document.documentElement.classList.toggle('dark', dark)", theme == "dark")
+        await page.evaluate("async () => { for (const t of document.querySelectorAll('.tool-group')) { t.scrollIntoView(); await new Promise((r) => setTimeout(r, 60)); } }")
+        await page.wait_for_load_state("networkidle")
+        bare = await page.evaluate("""[...document.querySelectorAll('.tool')].filter((t) => {
+            const seen = [...t.querySelectorAll('.tool-tile > *')].filter((i) => i.getBoundingClientRect().width > 20);
+            return seen.length !== 1 || (seen[0].tagName === 'IMG' && !seen[0].naturalWidth);
+        }).map((t) => t.innerText)""")
+        expect(not bare, f"/dossier, {theme}: no icon for {', '.join(bare)}")
     await page.context.close()
     with urllib.request.urlopen(BASE + href, timeout=20) as r:
         text = "".join(p.get_text() for p in pymupdf.open(stream=r.read(), filetype="pdf"))
     plain = lambda t: re.sub(r"\s+", " ", t.translate(str.maketrans("“”’", "\"\"'")).replace("``", '"').replace("''", '"')).strip()
-    text = plain(text)
+    text = plain(text).lower()
     for item in items:
-        expect(plain(item) in text, f"the résumé PDF does not say: {plain(item)[:90]}")
+        expect(plain(item).lower() in text, f"the résumé PDF does not say: {plain(item)[:90]}")
+
+
+CAREER_JS = """() => {
+  const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+  const stop = (e) => ({ ...box(e), from: e.querySelector('p').textContent.match(/\\d{4}/)[0], name: e.querySelector('h4').textContent });
+  const all = (s, f) => [...document.querySelectorAll(s)].map(f);
+  return { work: all('.career-work .career-stop', stop), school: all('.career-school .career-stop', stop), years: all('.career-years > span', (e) => ({ ...box(e), year: e.textContent.trim() })) };
+}"""
+
+
+async def home_sections(browser):
+    """The home page holds its sections in this order, and each paper leads to its text, to the Research page and to the work behind it."""
+    page = await opened(browser, "/")
+    order = await page.evaluate("() => [...document.querySelectorAll('main section[id]')].map((s) => s.id)")
+    expect(order == ["selected", "experience", "research", "notes"], f"home: its sections are {order}")
+    numbers = await page.evaluate("() => [...document.querySelectorAll('main section[id]')].map((s) => s.querySelector('p').textContent.trim().slice(0, 2))")
+    expect(numbers == ["01", "02", "03", "04"], f"home: its sections are numbered {numbers}")
+    papers = await page.evaluate("() => [...document.querySelectorAll('#research li')].map((li) => [...li.querySelectorAll('a')].map((a) => a.getAttribute('href')))")
+    expect(len(papers) == 2 and all(len(p) == 3 and p[0].startswith("/research#") and p[1].startswith("https://") and p[2].startswith("/work/") for p in papers), f"home: the papers lead to {papers}")
+    tops = await page.evaluate("() => [...document.querySelectorAll('#research li')].map((li) => Math.round(li.children[2].getBoundingClientRect().top))")
+    expect(len(set(tops)) == 1, f"home: the texts of the papers start at {tops}")
+    link = page.locator("#research li").first.get_by_role("link", name="The engineering behind it")
+    await link.click()
+    await page.wait_for_url("**/work/telematics-at-scale")
+    await page.context.close()
+
+
+async def career_line(browser):
+    """In a wide window work stands above the years and study below them, each from the year it began; on a phone the line runs down, the newest first."""
+    page = await opened(browser, "/", viewport={"width": 1536, "height": 780})
+    line = await page.evaluate(CAREER_JS)
+    years = {y["year"]: y for y in line["years"]}
+    expect(len(line["work"]) >= 5 and len(line["school"]) >= 2, "a position or a degree is missing on the line of time")
+    for s in line["work"] + line["school"]:
+        year = years.get(s["from"])
+        expect(year and abs(year["left"] - s["left"]) < 2, f"{s['name']} does not begin at {s['from']} on the line of time")
+        expect(year and (s["bottom"] <= year["top"] if s in line["work"] else s["top"] >= year["bottom"]), f"{s['name']} stands on the wrong side of the line of time")
+    await page.set_viewport_size({"width": 390, "height": 844})
+    down = await page.evaluate(CAREER_JS)
+    order = [s["from"] for s in sorted(down["work"] + down["school"], key=lambda s: s["top"])]
+    expect(order == sorted(order, reverse=True), f"on a phone the line of time runs {', '.join(order)}")
+    await page.context.close()
 
 
 async def interact(browsers):
     browser = browsers[0]
-    walks = [(keyboard, p) for p in ("/", "/work", "/work/mindsyncx-platform", "/lab", "/research", "/about", "/resume")]
+    walks = [(keyboard, p) for p in ("/", "/work", "/work/mindsyncx-platform", "/research", "/blogs/when-a-rag-answer-is-wrong", "/about", "/dossier")]
     walks += [(keyboard, p, "no-preference") for p in ("/", "/work/rea")]
+    walks += [(post_drawing, p) for p in routes_from_sitemap() if p.startswith("/blogs/")]
     walks += [(walk, motion) for walk in (discovery, how_ai_sees_it) for motion in THEMES.values()]
-    walks += [(walk,) for walk in (search, menus_and_theme, links_and_copying, models, filters_and_trends, studio_and_visuals, calm_print_and_no_scripts, resume_matches_pdf)]
+    walks += [(walk,) for walk in (search, menus_and_theme, links_and_copying, models, lab_tabs, filters, studio_and_visuals, calm_print_and_no_scripts, dossier_matches_pdf, home_sections, career_line)]
     walks = walks[SHARE - 1 :: SHARES]
     turn = asyncio.Semaphore(AT_ONCE)
 

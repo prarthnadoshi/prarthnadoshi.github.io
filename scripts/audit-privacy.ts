@@ -28,7 +28,8 @@ function* files(dir: string): Generator<string> {
   }
 }
 
-const clean = (s: string) => s.replace(/data:[^"')\s]+/g, " ").replace(/[A-Za-z0-9+/=]{200,}/g, " ");
+/** Without embedded files, and without the outlines of drawings, whose numbers look like addresses. */
+const clean = (s: string) => s.replace(/data:[^"')\s]+/g, " ").replace(/\sd="[MLHVCSQTAZ\d\s,.e+-]*"/gi, " ").replace(/[A-Za-z0-9+/=]{200,}/g, " ");
 
 const fails: string[] = [];
 const warns: string[] = [];

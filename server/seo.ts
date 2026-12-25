@@ -1,3 +1,4 @@
+import { blogs, postHeads } from "../shared/content/blogs";
 import { areaNames, type Area } from "../shared/content/model";
 import { labEntries } from "../shared/content/lab";
 import { papers } from "../shared/content/papers";
@@ -33,8 +34,9 @@ export function llmsTxt(base: string) {
     ),
     ...section("Papers", papers.map((p) => `- [${p.title}](https://doi.org/${p.doi}): ${p.venueShort}. ${p.finding} Contribution: ${p.mine}`)),
     ...section("Research questions", questions.map((q) => `- ${q.question} ${q.text}`)),
+    ...section(blogs.title, postHeads.map((p) => `- [${p.title}](${base}/blogs/${p.slug}): ${p.summary}`)),
     ...section("Experience", roles.map((r) => `- [${r.title}, ${r.org}](${base}/experience/${r.slug}): ${roleDates(r)}. ${r.result}`)),
-    ...section("Live models", labEntries.map((e) => `- [${e.title}](${base}/lab#${e.id}): ${e.text[0]}`)),
+    ...section("Live models", labEntries.map((e) => `- [${e.title}](${base}/research#${e.id}): ${e.text[0]}`)),
     ...section("Documents and profiles", [...Object.values(documents).map((d) => `- [${d.label}](${base}${d.href}): ${d.note}.`), ...person.links.map((l) => `- [${l.label}](${l.href})`)]),
     "",
   ].join("\n");

@@ -3,6 +3,7 @@ import type { DiagramLayouts } from "../diagram-types";
 import voiceAgent from "./voice-agent.layout.json";
 import workmate from "./workmate.layout.json";
 import mindsyncxPlatform from "./mindsyncx-platform.layout.json";
+import cameraAttendance from "./camera-attendance.layout.json";
 import visionPlatforms from "./vision-platforms.layout.json";
 import documentAi from "./document-ai.layout.json";
 import telematicsAtScale from "./telematics-at-scale.layout.json";
@@ -17,6 +18,7 @@ export const diagramLayouts: Record<string, DiagramLayouts> = {
   "voice-agent": voiceAgent as DiagramLayouts,
   "workmate": workmate as DiagramLayouts,
   "mindsyncx-platform": mindsyncxPlatform as DiagramLayouts,
+  "camera-attendance": cameraAttendance as DiagramLayouts,
   "vision-platforms": visionPlatforms as DiagramLayouts,
   "document-ai": documentAi as DiagramLayouts,
   "telematics-at-scale": telematicsAtScale as DiagramLayouts,

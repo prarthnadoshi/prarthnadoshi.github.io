@@ -12,14 +12,14 @@ export default function RolePage({ slug }: { slug: string }) {
   return (
     <article>
       <PageTop visual={<Viz slug={role.visual} noted />}>
-        <BackLink href="/#experience">Experience</BackLink>
+        <BackLink href="/dossier#experience">Experience</BackLink>
         <h1 className="text-h1">{role.title}</h1>
         <p className="mt-4 text-h3 font-semibold text-accent">{role.org}</p>
         <p className="mt-1 text-quiet">
           {roleDates(role)}, {role.location}
         </p>
-        <p className="mt-6 max-w-[40rem] text-lead">{role.result}</p>
-        <p className="mt-4 max-w-[40rem] text-quiet">{role.orgLine}</p>
+        <p className="mt-6 text-lead">{role.result}</p>
+        <p className="mt-4 text-quiet">{role.orgLine}</p>
       </PageTop>
 
       <Story brief={role.brief} results={role.results} />

@@ -11,7 +11,7 @@ export function Steps({ title, intro, items }: NonNullable<WorkStory["steps"]>) 
         <h2 id="how-title" className="text-h2">
           {title}
         </h2>
-        <p className="mt-4 max-w-text text-lead text-quiet">{intro}</p>
+        <p className="mt-4 text-lead text-quiet">{intro}</p>
         <ol className="steps mt-10 md:mt-16" style={{ "--count": items.length } as CSSProperties}>
           {items.map((s, i) => (
             <li key={s.title} className="step" style={{ "--i": i } as CSSProperties}>
@@ -20,7 +20,7 @@ export function Steps({ title, intro, items }: NonNullable<WorkStory["steps"]>) 
                   <span className="tabular mr-3 text-accent">{i + 1}</span>
                   {s.title}
                 </h3>
-                <p className="mt-4 max-w-text">{s.text}</p>
+                <p className="mt-4">{s.text}</p>
               </div>
               <div className="step-place">
                 <Scene id={s.scene} title={`Step ${i + 1} of ${items.length}`} className="step-scene" />

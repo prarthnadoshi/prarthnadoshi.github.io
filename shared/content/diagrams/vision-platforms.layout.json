@@ -2,93 +2,52 @@
  "id": "vision-platforms",
  "narrow": {
   "orientation": "narrow",
-  "width": 637,
-  "height": 506,
+  "width": 276,
+  "height": 498,
   "nodes": {
-   "setuCameras": {
-    "x": 93,
-    "y": 44,
+   "cameras": {
+    "x": 87,
+    "y": 4,
     "w": 184,
     "h": 64
    },
    "reader": {
-    "x": 96,
-    "y": 170,
+    "x": 90,
+    "y": 146,
     "w": 178,
     "h": 64
    },
    "correlator": {
-    "x": 93,
-    "y": 296,
+    "x": 87,
+    "y": 288,
     "w": 184,
     "h": 64
    },
    "routes": {
-    "x": 91.5,
-    "y": 422,
+    "x": 85,
+    "y": 430,
     "w": 187,
     "h": 64
-   },
-   "siteCameras": {
-    "x": 439.5,
-    "y": 44,
-    "w": 155,
-    "h": 64
-   },
-   "connector": {
-    "x": 419.5,
-    "y": 170,
-    "w": 195,
-    "h": 64
-   },
-   "engine": {
-    "x": 417.5,
-    "y": 296,
-    "w": 199,
-    "h": 64
-   },
-   "attendance": {
-    "x": 417,
-    "y": 422,
-    "w": 200,
-    "h": 64
    }
   },
-  "groups": {
-   "setu": {
-    "x": 4,
-    "y": 4,
-    "w": 290.5,
-    "h": 498,
-    "labelX": 20,
-    "labelY": 24
-   },
-   "vass": {
-    "x": 335,
-    "y": 4,
-    "w": 298,
-    "h": 498,
-    "labelX": 351,
-    "labelY": 24
-   }
-  },
+  "groups": {},
   "edges": [
    {
-    "from": "setuCameras",
+    "from": "cameras",
     "to": "reader",
     "points": [
      {
-      "x": 185,
-      "y": 108
+      "x": 179,
+      "y": 68
      },
      {
-      "x": 185,
-      "y": 170
+      "x": 179,
+      "y": 146
      }
     ],
     "labelAt": {
-     "x": 76,
-     "y": 128,
+     "x": 68,
+     "y": 96,
      "w": 107,
      "h": 22
     },
@@ -101,17 +60,17 @@
     "to": "correlator",
     "points": [
      {
-      "x": 185,
-      "y": 234
+      "x": 179,
+      "y": 210
      },
      {
-      "x": 185,
-      "y": 296
+      "x": 179,
+      "y": 288
      }
     ],
     "labelAt": {
-     "x": 12,
-     "y": 254,
+     "x": 4,
+     "y": 238,
      "w": 171,
      "h": 22
     },
@@ -124,91 +83,22 @@
     "to": "routes",
     "points": [
      {
-      "x": 185,
-      "y": 360
+      "x": 179,
+      "y": 352
      },
      {
-      "x": 185,
-      "y": 422
+      "x": 179,
+      "y": 430
      }
     ],
     "labelAt": {
-     "x": 55,
+     "x": 47,
      "y": 380,
      "w": 128,
      "h": 22
     },
     "labelLines": [
      "passes sightings to"
-    ]
-   },
-   {
-    "from": "siteCameras",
-    "to": "connector",
-    "points": [
-     {
-      "x": 517,
-      "y": 108
-     },
-     {
-      "x": 517,
-      "y": 170
-     }
-    ],
-    "labelAt": {
-     "x": 370,
-     "y": 128,
-     "w": 145,
-     "h": 22
-    },
-    "labelLines": [
-     "stream video through"
-    ]
-   },
-   {
-    "from": "connector",
-    "to": "engine",
-    "points": [
-     {
-      "x": 517,
-      "y": 234
-     },
-     {
-      "x": 517,
-      "y": 296
-     }
-    ],
-    "labelAt": {
-     "x": 399,
-     "y": 254,
-     "w": 116,
-     "h": 22
-    },
-    "labelLines": [
-     "relays streams to"
-    ]
-   },
-   {
-    "from": "engine",
-    "to": "attendance",
-    "points": [
-     {
-      "x": 517,
-      "y": 360
-     },
-     {
-      "x": 517,
-      "y": 422
-     }
-    ],
-    "labelAt": {
-     "x": 343,
-     "y": 380,
-     "w": 172,
-     "h": 22
-    },
-    "labelLines": [
-     "supplies matched faces to"
     ]
    }
   ]

@@ -1,9 +1,10 @@
 import { Suspense, useEffect } from "react";
-import { Route, Switch, useLocation } from "wouter";
+import { Redirect, Route, Switch, useLocation } from "wouter";
+import { moved } from "@shared/content/menu";
 import { initGA } from "@/lib/analytics";
 import { PrefsProvider } from "./providers";
 import { Layout } from "./Layout";
-import { AboutPage, ProjectPage, HomePage, LabPage, NotFoundPage, OgPage, ResearchPage, ResumePage, RolePage, WorkPage } from "./routes";
+import { AboutPage, BlogsPage, DossierPage, ProjectPage, HomePage, NotFoundPage, OgPage, PostPage, ResearchPage, RolePage, WorkPage } from "./routes";
 
 function Routes() {
   const [location] = useLocation();
@@ -17,11 +18,17 @@ function Routes() {
           <Route path="/" component={HomePage} />
           <Route path="/work" component={WorkPage} />
           <Route path="/work/:slug">{(p) => <ProjectPage slug={p.slug} />}</Route>
-          <Route path="/lab" component={LabPage} />
           <Route path="/research" component={ResearchPage} />
+          <Route path="/blogs" component={BlogsPage} />
+          <Route path="/blogs/:slug">{(p) => <PostPage slug={p.slug} />}</Route>
           <Route path="/about" component={AboutPage} />
           <Route path="/experience/:slug">{(p) => <RolePage slug={p.slug} />}</Route>
-          <Route path="/resume" component={ResumePage} />
+          <Route path="/dossier" component={DossierPage} />
+          {Object.entries(moved).map(([from, to]) => (
+            <Route key={from} path={from}>
+              {() => <Redirect to={to + window.location.hash} replace />}
+            </Route>
+          ))}
           <Route path="/og/:slug">{(p) => <OgPage slug={p.slug} />}</Route>
           <Route component={NotFoundPage} />
         </Switch>

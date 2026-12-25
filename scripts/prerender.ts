@@ -69,8 +69,10 @@ for (const page of [...publicPaths(), NOT_FOUND]) {
   // these links the page would show once before its styles arrive with the code.
   const sheets = styles.map((file) => `    <link rel="stylesheet" crossorigin href="/${file}">\n`).join("");
   // Replacer functions, so "$" in the page's text is inserted as written.
+  // The headline of the home page ends in italics, a font no other page opens with.
+  const italic = page === "/" ? '<link rel="preload" href="/fonts/site-serif-italic.woff2" as="font" type="font/woff2" crossorigin />\n    ' : "";
   const html = template
-    .replace("<!--app-head-->", () => `<!--app-head-->\n    ${preloads}`)
+    .replace("<!--app-head-->", () => `<!--app-head-->\n    ${italic}${preloads}`)
     .replace("</head>", () => `${sheets}  </head>`)
     .replace(ROOT, () => `<div id="root">${app}</div>`);
   const file = path.join(outDir, `${page === "/" ? "index" : page.slice(1)}.html`);

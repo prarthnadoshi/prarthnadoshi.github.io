@@ -37,7 +37,8 @@ export default {
         small: ["0.9375rem", { lineHeight: "1.5" }],
         reading: ["clamp(2rem, 3.4vw, 3rem)", { lineHeight: "1.05", letterSpacing: "-0.02em" }],
       },
-      maxWidth: { page: "1320px", text: "41rem" },
+      // The page takes half of the space that a wide window has left beside a column of 1320 px, up to 1800 px.
+      maxWidth: { page: "min(50vw + 43.25rem, 112.5rem)" },
     },
   },
   plugins: [require("tailwindcss-animate")],

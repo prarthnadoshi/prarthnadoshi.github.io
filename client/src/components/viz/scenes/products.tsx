@@ -64,15 +64,15 @@ export const rea: Scene = {
       <Cursor x={42.4} y={25} />
     </>
   ),
-  play: ({ tl, $, u }) => {
-    const go = (x: number, y: number) => ({ x: (x - 42.4) * u, y: (y - 25) * u });
+  play: ({ tl, $, u, ux }) => {
+    const go = (x: number, y: number) => ({ x: (x - 42.4) * ux, y: (y - 25) * u });
     const press = (name: string) => tl.to($(name), { scale: 0.88, duration: 0.09, repeat: 1, yoyo: true, ease: "none" });
     const move = (x: number, y: number, duration = 0.55) => tl.to($("cursor"), { ...go(x, y), duration, ease: "power2.inOut" });
     tl.set($("cursor"), go(11, 21), 0).set($("before"), { opacity: 1 }, 0).set([...$("after"), ...$("flash")], { opacity: 0 }, 0).addLabel("start", 0.35);
     bookings.forEach((b, i) => {
       tl.to($("cursor"), { ...go(17.2, b.y + 0.4), duration: i ? 0.42 : 0.7, ease: "power2.inOut" }, i ? ">" : "start");
       press(`key${i}`);
-      tl.from($(`line${i}`), { x: (14 - 23.2) * u, y: (b.y - 5.4 - i * 2.25) * u, opacity: 0, duration: 0.55 }, "<0.05");
+      tl.from($(`line${i}`), { x: (14 - 23.2) * ux, y: (b.y - 5.4 - i * 2.25) * u, opacity: 0, duration: 0.55 }, "<0.05");
     });
     tl.from($("id"), { backgroundColor: "rgb(156 192 255 / 0)", color: "#f0f2f6", duration: 0.35, ease: "none" }, "+=0.15")
       .from($("learned"), { x: 3 * u, opacity: 0, duration: 0.55 }, "<0.2")
@@ -103,11 +103,11 @@ export const syncx: Scene = {
     <>
       <B x={3.6} y={1.8} w={18} h={3.9} a="question" className="v-bubble bg k1 v-bold v-nowrap">Can I still cancel?</B>
       <B x={1.6} y={7.2} w={20} h={14.6} a="reply" className="v-panel" />
-      <B x={2.9} y={8.4} w={17.6} className="v-m">
+      <B x={2.9} y={8.4} w={18.5} className="v-m">
         <Words a="say1">Yes, up to 24 hours before pickup.</Words>
         <span className="v-id" data-a="cite1">1</span>
       </B>
-      <B x={2.9} y={14.9} w={17.6} className="v-m">
+      <B x={2.9} y={14.9} w={18.5} className="v-m">
         <Words a="say2">The money is back in 5 working days.</Words>
         <span className="v-id" data-a="cite2">2</span>
       </B>
@@ -195,7 +195,7 @@ export const voice: Scene = {
         </B>
       ))}
       <B x={19.6} y={9.7} a="route" className="tx kq v-nowrap">Routed in under 60 ms</B>
-      <B x={46.4} y={9.7} a="yield" className="tx kq v-nowrap" style={{ transform: "translateX(-100%)" }}>Gives way</B>
+      <B x={45.9} y={9.7} a="yield" className="tx kq v-nowrap" style={{ transform: "translateX(-100%)" }}>Gives way</B>
     </>
   ),
   play: ({ tl, $, u }) => {
@@ -308,12 +308,12 @@ export const documentAi: Scene = {
       ))}
     </>
   ),
-  play: ({ tl, $, u }) => {
+  play: ({ tl, $, u, ux }) => {
     const found = $("found");
     tl.fromTo($("scan"), { y: 0, opacity: 0.9 }, { y: 16.7 * u, duration: 1.9, ease: "power1.inOut" }, 0.5).to($("scan"), { opacity: 0, duration: 0.2, ease: "none" });
     fields.forEach((f, i) => tl.from(found[i], { opacity: 0, scale: 1.12, duration: 0.3 }, 0.5 + 1.9 * (0.16 + i * 0.22)));
     fields.forEach((f, i) => {
-      if (f.value) tl.from($(`value${i}`), { x: (f.at[0] - 27.4) * u, y: (f.at[1] - f.y - 1.45) * u, opacity: 0, duration: 0.8, ease: "power3.inOut" }, i ? "+=0.05" : "+=0.2");
+      if (f.value) tl.from($(`value${i}`), { x: (f.at[0] - 27.4) * ux, y: (f.at[1] - f.y - 1.45) * u, opacity: 0, duration: 0.8, ease: "power3.inOut" }, i ? "+=0.05" : "+=0.2");
       else tl.from($(`value${i}`), { opacity: 0, duration: 0.45, ease: "none" }, "+=0.2");
     });
   },

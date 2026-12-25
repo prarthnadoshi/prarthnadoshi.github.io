@@ -9,6 +9,7 @@ import { balancedLine, diagnose, lineAt, phaseLine, phaseVoltage, phaseVoltageRi
 import { uniform } from "../shared/lab/random.ts";
 import { asked, patterns, requestText, telling } from "../shared/lab/site.ts";
 import { siteTools } from "../shared/content/apart.ts";
+import { actFrom, amperes, arrival, calibration, cases, conversions, copperFor, costAt, everyTime, fixes, limitOf, lossAgainst800, rippleOf, startsOf, stillPossible, sumOf, swing, triesOf, tripsOf } from "../shared/lab/notes.ts";
 
 let passed = 0;
 const test = (name: string, fn: () => void) => {
@@ -354,5 +355,53 @@ test("agent: fusion, citation check and fingerprint", () => {
     assert.notEqual(requestText("a", { x: "1" }), requestText("a", { x: "2" }));
   });
 }
+
+test("posts: tries that all succeed get rarer, and a better agent breaks no run", () => {
+  const passed = [1, 2, 3, 5, 8].map((k) => triesOf(40, k, 0.9).filter((t) => t.every(Boolean)).length);
+  passed.forEach((n, i) => near(n, 40 * everyTime(0.9, [1, 2, 3, 5, 8][i]), 1, "tasks that always work"));
+  const [weak, strong] = [0.8, 0.95].map((once) => triesOf(40, 8, once).flat());
+  assert.ok(weak.every((ok, i) => !ok || strong[i]));
+  near(stillPossible(30), 0.095, 0.001);
+  near(stillPossible(300), 0.01, 0.0001);
+});
+test("posts: the same positions make six, four or two trips", () => {
+  const count = (limit: number) => Math.max(...tripsOf(limit)) + 1;
+  assert.deepEqual([1, 5, 10, 35].map(count), [6, 4, 2, 1]);
+  assert.equal(fixes.length, 141);
+  assert.deepEqual([...arrival].sort((a, b) => a - b), fixes.map((_, i) => i));
+});
+test("posts: phases on time cancel, and one that is 20 degrees late brings 30% back", () => {
+  for (const n of [1, 2, 3, 4, 6]) for (const d of [0.12, 0.25, 0.5, 0.8]) near(swing(sumOf(startsOf(n, 0), d, 3)), outputRipple(n, d), 1e-6, `n=${n} d=${d}`);
+  near(swing(sumOf(startsOf(4, 20), 0.25, 3)) / phaseRipple(0.25), 0.3, 0.01);
+});
+test("posts: a temperature mends the promise and not the accuracy, until the room changes", () => {
+  const at = (t: number, room = false) => calibration(t, room);
+  assert.equal(at(1).right, at(3).right);
+  assert.ok([1, 1.5, 2.5, 3, 4].every((t) => at(t).error > at(2).error) && at(2).error < 0.02);
+  assert.ok(at(2, true).error > 0.08 && at(2, true).said - at(2, true).right > 0.08);
+});
+test("posts: the cheapest limit follows from what a miss costs, and the dots agree with the averages", () => {
+  for (const miss of [1, 4, 9, 19]) for (let l = 0.02; l < 0.99; l += 0.02) assert.ok(costAt(actFrom(miss), miss).cost <= costAt(l, miss).cost + 1e-9);
+  near(actFrom(9), 0.1, 1e-12);
+  for (const l of [0.05, 0.1, 0.3, 0.5, 0.7]) {
+    near(cases.filter((c) => c.p >= l && !c.is).length / 2, costAt(l, 1).alarms, 0.5);
+    near(cases.filter((c) => c.p < l && c.is).length / 2, costAt(l, 1).misses, 0.5);
+  }
+});
+test("posts: a megawatt at 54 and at 800 volts, and what is left after every conversion", () => {
+  near(amperes(1000, 54), 18519, 1);
+  assert.equal(amperes(1000, 800), 1250);
+  near(Math.sqrt(copperFor(amperes(1000, 54))), 96.2, 0.1);
+  near(lossAgainst800(54), 219.5, 0.1);
+  assert.deepEqual([conversions["54"].length - 1, conversions["800"].length - 1], [5, 3]);
+  near(0.98 ** 5, 0.9, 0.005);
+  near(0.98 ** 3, 0.94, 0.005);
+});
+test("posts: a fixed limit fails in the cold, and the next converter needs its own", () => {
+  const alarm = (rule: "fixed" | "temperature" | "own", unit: "first" | "next", wear: number, celsius: number) => rippleOf(unit, wear, celsius) >= limitOf(rule, unit, celsius);
+  assert.deepEqual([alarm("fixed", "first", 100, 20), alarm("fixed", "first", 0, 20)], [true, false]);
+  assert.deepEqual([alarm("fixed", "first", 0, 0), alarm("temperature", "first", 0, 0)], [true, false]);
+  assert.deepEqual([alarm("temperature", "next", 100, 20), alarm("own", "next", 100, 20), alarm("own", "next", 0, 0)], [false, true, false]);
+});
 
 console.log(`\nlab: ${passed} tests passed.`);

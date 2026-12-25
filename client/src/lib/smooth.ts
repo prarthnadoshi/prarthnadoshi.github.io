@@ -8,12 +8,11 @@ let running: Lenis | null = null;
 export const setSmooth = (lenis: Lenis | null) => void (running = lenis);
 export const smooth = () => running;
 
-/** The height that the sticky header takes, plus a little air. */
-const CLEAR = 96;
-
-/** Scrolls to an element, or to the top without one. */
+/** Scrolls to an element, or to the top without one. The room for the sticky header is the scroll padding in index.css. */
 export function glideTo(el: Element | null, animated: boolean) {
-  if (running) return running.scrollTo(el ? (el as HTMLElement) : 0, { offset: el ? -CLEAR : 0, immediate: !animated, force: true });
+  // After a change of page the window stands somewhere else, on a page of another height, than Lenis remembers.
+  running?.resize();
+  if (running) return running.scrollTo(el ? (el as HTMLElement) : 0, { immediate: !animated, force: true });
   const behavior = animated ? "smooth" : "auto";
   if (el) el.scrollIntoView({ behavior, block: "start" });
   else window.scrollTo({ top: 0, behavior });

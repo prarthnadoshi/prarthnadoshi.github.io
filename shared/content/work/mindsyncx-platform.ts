@@ -7,6 +7,12 @@ export const mindsyncxPlatform: WorkStory = {
   topics: ["Generative AI", "AI agents", "Evaluation"],
   org: "MindSyncX Labs",
   role: "mindsyncx-cognisun",
+  card: {
+    kind: "Multi-tenant RAG platform",
+    year: 2026,
+    text: "A multi-tenant retrieval and agent platform that answers customer questions from an organization’s own documents, with citations checked in code.",
+    mark: { value: "In production", label: "Customer assistant for chat and phone" },
+  },
   result: "Answers customer questions from a company’s own documents, in chat and on the phone, and shows where each answer came from. The live version answers 86% of our test questions correctly, up from 72%, at about a quarter of a cent per answer.",
   brief: [
     "Support teams want an assistant they can put in front of customers. A general chatbot guesses when it does not know, cannot say where an answer came from, and has no idea which company’s data it is allowed to use.",

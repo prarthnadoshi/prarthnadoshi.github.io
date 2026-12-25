@@ -8,7 +8,7 @@ type Theme = "light" | "dark";
 interface Prefs {
   theme: Theme;
   toggleTheme: () => void;
-  /** Whether things move. Follows the system setting until the visitor uses the switch. */
+  /** Whether things move. Follows the system setting until the visitor changes it in the search. */
   motion: boolean;
   setMotion: (on: boolean) => void;
 }

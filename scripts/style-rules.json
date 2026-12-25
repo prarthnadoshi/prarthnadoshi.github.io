@@ -211,7 +211,9 @@
     "Paramvir Power Solutions",
     "EcoCAR EV Challenge",
     "EcoCAR Mobility Challenge",
-    "APISENSOR: Robust Discovery"
+    "APISENSOR: Robust Discovery",
+    "Test actions, not just answers.",
+    "The work may look different from project to project, but I keep returning to the same questions: what can fail, how will we know, and who has the right to approve the next step?"
   ],
   "maxSentenceWords": 30,
   "maxParagraphSentences": 5,
@@ -325,6 +327,11 @@
       "rule": "hedge",
       "text": "and kind of light",
       "reason": "Literal: a kind of thing, not a hedge."
+    },
+    {
+      "rule": "hedge",
+      "text": "how it actually works under the hood",
+      "reason": "The site owner's own sentence, used word for word."
     }
   ],
   "britishSpellings": {
@@ -489,7 +496,7 @@
       "cruising"
     ]
   },
-  "allowPhrasesNote": "Proper names stripped before the banned and review word checks. Paramvir Power Solutions: the legal name of the first employer today. APISENSOR: the title of a paper by others, quoted on the research page.",
+  "allowPhrasesNote": "Proper names stripped before the banned and review word checks. Paramvir Power Solutions: the legal name of the first employer today. APISENSOR: the title of a paper by others, quoted on the research page. The last sentence of the About page: the words of the owner of the site, kept whole.",
   "sentenceWarnWords": 26,
   "paragraphWarnSentences": 5,
   "maxParagraphWords": 150,

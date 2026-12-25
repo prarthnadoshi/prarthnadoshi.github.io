@@ -6,17 +6,17 @@
   .diagram[data-wide-at="240"] .diagram-wide, .diagram[data-wide-at="240"] .diagram-panel { display: block; }
   .diagram[data-wide-at="240"] .diagram-narrow, .diagram[data-wide-at="240"] .diagram-stack { display: none; }
 }
+@container diagram (min-width: 288px) {
+  .diagram[data-narrow-at="288"] .diagram-narrow, .diagram[data-narrow-at="288"] .diagram-panel { display: block; }
+  .diagram[data-narrow-at="288"] .diagram-stack { display: none; }
+  .diagram[data-wide-at="288"] .diagram-wide, .diagram[data-wide-at="288"] .diagram-panel { display: block; }
+  .diagram[data-wide-at="288"] .diagram-narrow, .diagram[data-wide-at="288"] .diagram-stack { display: none; }
+}
 @container diagram (min-width: 464px) {
   .diagram[data-narrow-at="464"] .diagram-narrow, .diagram[data-narrow-at="464"] .diagram-panel { display: block; }
   .diagram[data-narrow-at="464"] .diagram-stack { display: none; }
   .diagram[data-wide-at="464"] .diagram-wide, .diagram[data-wide-at="464"] .diagram-panel { display: block; }
   .diagram[data-wide-at="464"] .diagram-narrow, .diagram[data-wide-at="464"] .diagram-stack { display: none; }
-}
-@container diagram (min-width: 640px) {
-  .diagram[data-narrow-at="640"] .diagram-narrow, .diagram[data-narrow-at="640"] .diagram-panel { display: block; }
-  .diagram[data-narrow-at="640"] .diagram-stack { display: none; }
-  .diagram[data-wide-at="640"] .diagram-wide, .diagram[data-wide-at="640"] .diagram-panel { display: block; }
-  .diagram[data-wide-at="640"] .diagram-narrow, .diagram[data-wide-at="640"] .diagram-stack { display: none; }
 }
 @container diagram (min-width: 656px) {
   .diagram[data-narrow-at="656"] .diagram-narrow, .diagram[data-narrow-at="656"] .diagram-panel { display: block; }

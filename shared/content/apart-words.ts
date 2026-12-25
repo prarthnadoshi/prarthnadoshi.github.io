@@ -39,9 +39,4 @@ export const apartWords = {
   details: "Show the list",
   close: "Back to the page",
   more: "How REA does this to a whole application",
-  /** Where the home page and the REA page offer it. */
-  invite: {
-    title: "This website has the same four layers",
-    text: "Open the page you are reading and look underneath: what you see, what your browser asked for, how the site is organized and what an AI agent can do here. Then give the site a task and watch it ask for your approval.",
-  },
 };

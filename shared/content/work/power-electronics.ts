@@ -7,6 +7,12 @@ export const powerElectronics: WorkStory = {
   topics: ["Power electronics", "Embedded firmware", "Hardware testing"],
   org: "RAM Enterprise",
   role: "ram-enterprise",
+  card: {
+    kind: "Embedded control and protection",
+    year: 2022,
+    text: "Firmware and driver-board work for a grid-synchronized converter, including thyristor firing, protection logic, and production testing.",
+    mark: { value: "6 fault types", label: "Protection conditions handled by the controller" },
+  },
   result: "Firmware that fires a three-phase thyristor bridge in step with the grid and stops it on six kinds of fault. I also designed driver boards for 1,200 V transistors and wrote the tests each card has to pass.",
   brief: [
     "A thyristor converter is unforgiving. Fire too early into an empty DC link and the surge can destroy the bridge. Miss a fault and hardware is gone within a cycle.",
