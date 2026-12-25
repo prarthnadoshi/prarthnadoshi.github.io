@@ -1,0 +1,267 @@
+{
+ "id": "telematics-at-scale",
+ "narrow": {
+  "orientation": "narrow",
+  "width": 643,
+  "height": 822,
+  "nodes": {
+   "raw": {
+    "x": 73,
+    "y": 4,
+    "w": 169,
+    "h": 64
+   },
+   "numbering": {
+    "x": 29,
+    "y": 146,
+    "w": 257,
+    "h": 64
+   },
+   "partitions": {
+    "x": 59,
+    "y": 288,
+    "w": 198,
+    "h": 64
+   },
+   "matching": {
+    "x": 289,
+    "y": 288,
+    "w": 163,
+    "h": 64
+   },
+   "join": {
+    "x": 87,
+    "y": 450,
+    "w": 212,
+    "h": 64
+   },
+   "checks": {
+    "x": 76,
+    "y": 592,
+    "w": 234,
+    "h": 64
+   },
+   "events": {
+    "x": 366,
+    "y": 450,
+    "w": 173,
+    "h": 64
+   },
+   "eventPipeline": {
+    "x": 342,
+    "y": 592,
+    "w": 222,
+    "h": 64
+   },
+   "team": {
+    "x": 333,
+    "y": 754,
+    "w": 180,
+    "h": 64
+   }
+  },
+  "groups": {},
+  "edges": [
+   {
+    "from": "raw",
+    "to": "numbering",
+    "points": [
+     {
+      "x": 158,
+      "y": 68
+     },
+     {
+      "x": 158,
+      "y": 146
+     }
+    ],
+    "labelAt": {
+     "x": 25,
+     "y": 96,
+     "w": 129,
+     "h": 22
+    },
+    "labelLines": [
+     "are summarized by"
+    ]
+   },
+   {
+    "from": "numbering",
+    "to": "partitions",
+    "points": [
+     {
+      "x": 158,
+      "y": 210
+     },
+     {
+      "x": 158,
+      "y": 288
+     }
+    ],
+    "labelAt": {
+     "x": 4,
+     "y": 238,
+     "w": 150,
+     "h": 22
+    },
+    "labelLines": [
+     "writes whole trips into"
+    ]
+   },
+   {
+    "from": "partitions",
+    "to": "join",
+    "points": [
+     {
+      "x": 158,
+      "y": 352
+     },
+     {
+      "x": 158,
+      "y": 450
+     }
+    ],
+    "labelAt": {
+     "x": 44,
+     "y": 400,
+     "w": 110,
+     "h": 22
+    },
+    "labelLines": [
+     "supply points to"
+    ]
+   },
+   {
+    "from": "matching",
+    "to": "join",
+    "points": [
+     {
+      "x": 371,
+      "y": 352
+     },
+     {
+      "x": 371,
+      "y": 376
+     },
+     {
+      "x": 228,
+      "y": 376
+     },
+     {
+      "x": 228,
+      "y": 450
+     }
+    ],
+    "labelAt": {
+     "x": 233,
+     "y": 400,
+     "w": 175,
+     "h": 22
+    },
+    "labelLines": [
+     "supplies matched roads to"
+    ]
+   },
+   {
+    "from": "join",
+    "to": "checks",
+    "points": [
+     {
+      "x": 193,
+      "y": 514
+     },
+     {
+      "x": 193,
+      "y": 592
+     }
+    ],
+    "labelAt": {
+     "x": 47,
+     "y": 542,
+     "w": 142,
+     "h": 22
+    },
+    "labelLines": [
+     "passes joined trips to"
+    ]
+   },
+   {
+    "from": "checks",
+    "to": "team",
+    "points": [
+     {
+      "x": 193,
+      "y": 656
+     },
+     {
+      "x": 193,
+      "y": 730
+     },
+     {
+      "x": 393,
+      "y": 730
+     },
+     {
+      "x": 393,
+      "y": 754
+     }
+    ],
+    "labelAt": {
+     "x": 12,
+     "y": 684,
+     "w": 177,
+     "h": 22
+    },
+    "labelLines": [
+     "give lookups and counts to"
+    ]
+   },
+   {
+    "from": "events",
+    "to": "eventPipeline",
+    "points": [
+     {
+      "x": 453,
+      "y": 514
+     },
+     {
+      "x": 453,
+      "y": 592
+     }
+    ],
+    "labelAt": {
+     "x": 458,
+     "y": 542,
+     "w": 108,
+     "h": 22
+    },
+    "labelLines": [
+     "are flattened by"
+    ]
+   },
+   {
+    "from": "eventPipeline",
+    "to": "team",
+    "points": [
+     {
+      "x": 453,
+      "y": 656
+     },
+     {
+      "x": 453,
+      "y": 754
+     }
+    ],
+    "labelAt": {
+     "x": 458,
+     "y": 684,
+     "w": 181,
+     "h": 22
+    },
+    "labelLines": [
+     "gives road-tagged points to"
+    ]
+   }
+  ]
+ }
+}

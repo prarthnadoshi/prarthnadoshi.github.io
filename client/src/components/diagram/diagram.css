@@ -1,0 +1,327 @@
+/*
+ * Diagrams (DiagramFigure.tsx). Sizes come from shared/diagram-metrics.ts and the layouts are drawn at scale 1,
+ * so every text size here matches the metrics the layout script measured. Which view shows is decided by
+ * container queries in diagram-buckets.css: the left-to-right drawing, the top-to-bottom drawing, or the stack.
+ * Colours map to the theme tokens; lines and shapes keep 3:1 and text 4.5:1 in both themes (R60).
+ */
+.diagram {
+  container: diagram / inline-size;
+  --dg-ink: rgb(var(--c-ink));
+  --dg-muted: rgb(var(--c-quiet));
+  --dg-accent: rgb(var(--c-accent));
+  --dg-bg: rgb(var(--c-paper));
+  --dg-fill: rgb(var(--c-paper));
+  --dg-group: rgb(var(--c-bench));
+  --dg-model: rgb(var(--c-accent) / 0.1);
+  --dg-external: rgb(var(--c-quiet) / 0.14);
+  --dg-font: "Site Sans", "Site Sans Fallback", system-ui, sans-serif;
+}
+
+/* Hidden until diagram-buckets.css finds a layout that fits; the stack shows otherwise. */
+.diagram-wide,
+.diagram-narrow,
+.diagram-panel {
+  display: none;
+}
+
+.diagram-drawing {
+  overflow: hidden;
+}
+
+.diagram-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  font-family: var(--dg-font);
+}
+
+/* Boundaries */
+.diagram-group-box {
+  fill: var(--dg-group);
+  stroke: var(--dg-muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 6 4;
+}
+.diagram-group-label {
+  fill: var(--dg-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Edges: one line style per kind of relationship (brief 7.1.8) */
+.diagram-edge-line {
+  fill: none;
+  stroke: var(--dg-muted);
+  stroke-width: 1.5;
+}
+.diagram-edge-line[data-style="control"] {
+  stroke-dasharray: 7 4;
+}
+.diagram-edge-line[data-style="async"] {
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.diagram-edge-head {
+  fill: var(--dg-muted);
+}
+.diagram-edge-label rect {
+  fill: var(--dg-bg);
+}
+.diagram-edge-label text {
+  fill: var(--dg-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Nodes */
+.diagram-node-shape rect {
+  fill: var(--dg-fill);
+  stroke: var(--dg-ink);
+  stroke-width: 1.5;
+}
+.diagram-node-shape path {
+  fill: none;
+  stroke: var(--dg-ink);
+  stroke-width: 1.25;
+}
+.diagram-node-shape[data-kind="model"] rect {
+  fill: var(--dg-model);
+}
+.diagram-node-shape[data-kind="external"] rect {
+  fill: var(--dg-external);
+  stroke: var(--dg-muted);
+}
+.diagram-node-shape[data-kind="person"] rect {
+  stroke: var(--dg-muted);
+}
+.diagram-node-icon {
+  color: var(--dg-ink);
+  stroke-width: 1.75;
+}
+.diagram-node-label {
+  fill: var(--dg-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.diagram-node-sub {
+  fill: var(--dg-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.diagram-node-badge circle {
+  fill: var(--dg-ink);
+}
+.diagram-node-badge text {
+  fill: var(--dg-bg);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Highlight: a part chosen in the parts list, or a node under the pointer, and its edges. */
+.diagram-node[data-active] .diagram-node-shape rect {
+  stroke: var(--dg-accent);
+  stroke-width: 2.5;
+}
+.diagram-edge[data-linked] .diagram-edge-line {
+  stroke: var(--dg-accent);
+  stroke-width: 2.25;
+}
+.diagram-edge[data-linked] .diagram-edge-head {
+  fill: var(--dg-accent);
+}
+.diagram-edge[data-dim],
+.diagram-edge-label[data-dim] {
+  opacity: 0.35;
+}
+.diagram-edge,
+.diagram-edge-label {
+  transition: opacity 150ms ease-out;
+}
+
+/* The key sits under the drawing. The parts, each with its explanation, stand below, or beside a narrow drawing. */
+.diagram-panel {
+  font-family: var(--dg-font);
+}
+.diagram-view .diagram-panel {
+  margin-top: 1.25rem;
+}
+.diagram-parts {
+  display: grid;
+  column-gap: 3rem;
+  list-style: none;
+  margin: 2.25rem 0 0;
+  padding: 0;
+}
+@container diagram (min-width: 640px) {
+  .diagram-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container diagram (min-width: 960px) {
+  .diagram-parts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container diagram (min-width: 1088px) {
+  .diagram-body[data-beside] {
+    display: grid;
+    grid-template-columns: min-content minmax(0, 1fr);
+    column-gap: 3.5rem;
+    align-items: start;
+  }
+  /* The drawing keeps its size and sets the column's width; the key wraps to it. */
+  .diagram-body[data-beside] .diagram-svg {
+    max-width: none;
+  }
+  .diagram-body[data-beside] .diagram-parts {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+  }
+}
+.diagram-part {
+  padding: 0.875rem 0 1rem;
+  border-top: 1px solid rgb(var(--c-rule));
+}
+.diagram-part-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--dg-ink);
+}
+.diagram-part[data-active] .diagram-part-name {
+  color: var(--dg-accent);
+}
+.diagram-part-detail {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--dg-muted);
+}
+.diagram-part-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+.diagram-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  background: var(--dg-ink);
+  color: var(--dg-bg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.diagram-links {
+  list-style: none;
+  margin: 0.375rem 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--dg-muted);
+}
+.diagram-links li {
+  display: flex;
+  gap: 0.375rem;
+  align-items: baseline;
+}
+.diagram-links-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  transform: translateY(0.125rem);
+}
+
+/* Key */
+.diagram-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--dg-ink);
+}
+.diagram-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.diagram-key-swatch {
+  width: 1.875rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+/* The stack: the diagram as a list, in reading order, where no drawing fits (R63) */
+.diagram-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  font-family: var(--dg-font);
+}
+.diagram-stack-item details {
+  border: 1.5px solid var(--dg-ink);
+  border-radius: 0.5rem;
+  background: var(--dg-fill);
+}
+.diagram-stack-item[data-kind="person"] details {
+  border-radius: 1.5rem;
+}
+.diagram-stack-item[data-kind="external"] details,
+.diagram-stack-item[data-kind="person"] details {
+  border-color: var(--dg-muted);
+}
+.diagram-stack-item[data-kind="model"] details {
+  background: var(--dg-model);
+}
+.diagram-stack-item[data-kind="external"] details {
+  background: var(--dg-external);
+}
+.diagram-stack-item summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  cursor: pointer;
+  color: var(--dg-ink);
+}
+.diagram-stack-name {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.diagram-stack-sub {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--dg-muted);
+}
+.diagram-stack-detail {
+  margin: 0;
+  padding: 0 0.875rem 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--dg-ink);
+}
+.diagram-stack-item .diagram-links {
+  padding-left: 0.875rem;
+}
+
+.diagram-caption {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--dg-muted);
+}

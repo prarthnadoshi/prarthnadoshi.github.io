@@ -1,0 +1,291 @@
+/* REA in miniature (DiscoveryRun.tsx): the shop on the left, beside it what REA finds behind it, and an agent that uses that. */
+.disco {
+  display: grid;
+  /* Not wider than the screen, whatever the narrowest width of a field or a row of buttons is. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1rem;
+  background: rgb(var(--c-screen));
+  grid-template-areas: "app" "lists" "ask";
+}
+.disco-side {
+  grid-area: app;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-content: start;
+}
+.disco-app {
+  position: relative;
+  border-radius: 10px;
+  background: rgb(var(--c-sheet));
+  color: rgb(var(--c-ink));
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.disco-bar,
+.disco-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+.disco-bar {
+  border-bottom: 1px solid rgb(var(--c-rule));
+}
+.disco-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgb(var(--c-rule));
+  background: linear-gradient(90deg, rgb(var(--t-1) / 0.55), rgb(var(--t-1) / 0.55)) no-repeat 0 0 / 0% 100%;
+}
+.disco-row[data-changed] {
+  animation: disco-changed 1500ms var(--ease-swap);
+}
+@keyframes disco-changed {
+  0% {
+    background-size: 0% 100%;
+  }
+  30%,
+  60% {
+    background-size: 100% 100%;
+    background-position: 0 0;
+  }
+  61% {
+    background-size: 100% 100%;
+    background-position: 100% 0;
+  }
+  100% {
+    background-size: 0% 100%;
+    background-position: 100% 0;
+  }
+}
+.disco-who {
+  min-width: 8rem;
+}
+.disco-key {
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / 0.45);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+.disco-key:hover:not(:disabled) {
+  background: rgb(var(--c-bench));
+}
+.disco-key:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.disco-key:disabled {
+  opacity: 0.6;
+}
+.disco-key-dark {
+  box-shadow: inset 0 0 0 1px currentColor;
+  text-align: left;
+}
+.disco-key-dark:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.16);
+}
+.disco-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  fill: rgb(var(--c-ink));
+  color: rgb(var(--c-sheet));
+  stroke-width: 1.5;
+  pointer-events: none;
+  transition: transform 440ms var(--ease-swap);
+}
+.disco-cursor[data-down] {
+  scale: 0.8;
+}
+
+.disco-lists {
+  grid-area: lists;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+}
+.disco-panel {
+  border-radius: 10px;
+  background: rgb(var(--c-screen-panel));
+  color: rgb(var(--c-screen-ink));
+  padding: 0.75rem 1rem 0.875rem;
+  min-width: 0;
+}
+.disco-actions {
+  background: rgb(var(--t-4));
+  color: #fff;
+}
+.disco-panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.disco-panel-head > :last-child {
+  flex: none;
+}
+.disco-panel ul {
+  margin-top: 0.375rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.disco-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.disco-method {
+  min-width: 3.5rem;
+  font-weight: 600;
+}
+.disco-id {
+  border-radius: 3px;
+  background: rgb(var(--t-1));
+  color: #0e1424;
+  padding: 0 0.25em;
+  font-weight: 600;
+}
+.disco-note {
+  color: rgb(var(--c-screen-quiet));
+}
+.disco-actions .disco-note {
+  color: rgb(255 255 255 / 0.92);
+}
+.disco-why {
+  flex-basis: 100%;
+}
+.disco-line[data-off] > .font-semibold {
+  text-decoration: line-through;
+}
+/* A request starts at the control that sent it and flies into the list. */
+[data-motion="on"] .disco-new {
+  animation: disco-arrive 420ms var(--ease-out) backwards;
+}
+@keyframes disco-arrive {
+  from {
+    transform: translate(var(--fx, 0px), var(--fy, 10px));
+    opacity: 0.2;
+  }
+}
+
+.disco-ask {
+  grid-area: ask;
+  align-self: start;
+  border-radius: 10px;
+  background: rgb(var(--c-sheet));
+  color: rgb(var(--c-ink));
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.disco-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: 6px;
+  border: 1px solid rgb(var(--c-ink) / 0.55);
+  background: rgb(var(--c-paper));
+  color: rgb(var(--c-ink));
+}
+.disco-input::placeholder {
+  color: rgb(var(--c-quiet));
+  opacity: 1;
+}
+.disco-chip {
+  min-height: 2.5rem;
+  padding: 0.25rem 0.875rem;
+  border-radius: 6px;
+  background: rgb(var(--c-bench));
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: left;
+  transition:
+    background-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+.disco-chip:hover:not(:disabled) {
+  background: rgb(var(--c-rule));
+}
+.disco-chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.disco-chip:disabled {
+  opacity: 0.6;
+}
+.disco-answer {
+  min-height: 9.5rem;
+  padding: 1rem;
+}
+.disco-card {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1.5px rgb(var(--c-accent));
+  padding: 1rem;
+}
+.disco-card dl {
+  display: grid;
+  gap: 0.625rem;
+}
+.disco-card dl > div {
+  display: grid;
+  gap: 0 1rem;
+}
+.disco-card dt {
+  font-size: 0.9375rem;
+  color: rgb(var(--c-quiet));
+}
+.disco-card dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.disco-card .disco-id {
+  background: rgb(var(--c-accent-soft));
+  color: rgb(var(--c-ink));
+}
+@media (max-width: 359.98px) {
+  .disco {
+    padding: 0.75rem;
+  }
+}
+@media (min-width: 768px) {
+  .disco {
+    padding: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .disco {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "app lists" "ask lists";
+    gap: 1.5rem;
+  }
+}
+/* Side by side: the shop, what it turned into, and what an agent does with that. */
+@media (min-width: 1240px) {
+  .disco {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 12fr) minmax(0, 10fr);
+    grid-template-rows: auto;
+    grid-template-areas: "app lists ask";
+  }
+  .disco-lists {
+    min-height: 34rem;
+  }
+}

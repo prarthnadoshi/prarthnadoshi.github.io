@@ -1,0 +1,232 @@
+{
+ "id": "hand-hygiene-vision",
+ "narrow": {
+  "orientation": "narrow",
+  "width": 787,
+  "height": 772,
+  "nodes": {
+   "video": {
+    "x": 68,
+    "y": 62,
+    "w": 186,
+    "h": 64
+   },
+   "classifier": {
+    "x": 93,
+    "y": 269,
+    "w": 204,
+    "h": 64
+   },
+   "sequence": {
+    "x": 72.5,
+    "y": 395,
+    "w": 245,
+    "h": 64
+   },
+   "calibration": {
+    "x": 68,
+    "y": 521,
+    "w": 254,
+    "h": 64
+   },
+   "benchmark": {
+    "x": 125,
+    "y": 704,
+    "w": 209,
+    "h": 64
+   },
+   "labels": {
+    "x": 370,
+    "y": 537,
+    "w": 169,
+    "h": 64
+   },
+   "mining": {
+    "x": 286,
+    "y": 62,
+    "w": 228,
+    "h": 64
+   },
+   "mvit": {
+    "x": 562,
+    "y": 44,
+    "w": 205,
+    "h": 64
+   }
+  },
+  "groups": {
+   "pipeline": {
+    "x": 4,
+    "y": 253,
+    "w": 334,
+    "h": 372,
+    "labelX": 20,
+    "labelY": 605
+   },
+   "research": {
+    "x": 546,
+    "y": 4,
+    "w": 237,
+    "h": 120,
+    "labelX": 562,
+    "labelY": 24
+   }
+  },
+  "edges": [
+   {
+    "from": "video",
+    "to": "classifier",
+    "points": [
+     {
+      "x": 161,
+      "y": 126
+     },
+     {
+      "x": 161,
+      "y": 269
+     }
+    ],
+    "labelAt": {
+     "x": 65,
+     "y": 174,
+     "w": 92,
+     "h": 22
+    },
+    "labelLines": [
+     "goes through"
+    ]
+   },
+   {
+    "from": "classifier",
+    "to": "sequence",
+    "points": [
+     {
+      "x": 195,
+      "y": 333
+     },
+     {
+      "x": 195,
+      "y": 395
+     }
+    ],
+    "labelAt": {
+     "x": 42,
+     "y": 353,
+     "w": 151,
+     "h": 22
+    },
+    "labelLines": [
+     "passes frame scores to"
+    ]
+   },
+   {
+    "from": "sequence",
+    "to": "calibration",
+    "points": [
+     {
+      "x": 195,
+      "y": 459
+     },
+     {
+      "x": 195,
+      "y": 521
+     }
+    ],
+    "labelAt": {
+     "x": 12,
+     "y": 479,
+     "w": 181,
+     "h": 22
+    },
+    "labelLines": [
+     "passes step probabilities to"
+    ]
+   },
+   {
+    "from": "calibration",
+    "to": "benchmark",
+    "points": [
+     {
+      "x": 195,
+      "y": 585
+     },
+     {
+      "x": 195,
+      "y": 704
+     }
+    ],
+    "labelAt": {
+     "x": 64,
+     "y": 654,
+     "w": 127,
+     "h": 22
+    },
+    "labelLines": [
+     "gives detections to"
+    ]
+   },
+   {
+    "from": "labels",
+    "to": "benchmark",
+    "points": [
+     {
+      "x": 455,
+      "y": 601
+     },
+     {
+      "x": 455,
+      "y": 630
+     },
+     {
+      "x": 264,
+      "y": 630
+     },
+     {
+      "x": 264,
+      "y": 704
+     }
+    ],
+    "labelAt": {
+     "x": 269,
+     "y": 654,
+     "w": 135,
+     "h": 22
+    },
+    "labelLines": [
+     "give ground truth to"
+    ]
+   },
+   {
+    "from": "mining",
+    "to": "classifier",
+    "points": [
+     {
+      "x": 400,
+      "y": 126
+     },
+     {
+      "x": 400,
+      "y": 150
+     },
+     {
+      "x": 229,
+      "y": 150
+     },
+     {
+      "x": 229,
+      "y": 269
+     }
+    ],
+    "labelAt": {
+     "x": 234,
+     "y": 174,
+     "w": 171,
+     "h": 22
+    },
+    "labelLines": [
+     "feeds hard frames back to"
+    ]
+   }
+  ]
+ }
+}

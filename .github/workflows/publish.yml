@@ -1,0 +1,35 @@
+# Builds the site and puts it on GitHub Pages. It runs only when somebody starts it: Actions, Publish the site, Run workflow.
+name: Publish the site
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm run export
+        env:
+          SITE_URL: https://prarthnadoshi.github.io
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/site
+      - id: deploy
+        uses: actions/deploy-pages@v5

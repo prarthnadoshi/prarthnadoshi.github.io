@@ -1,0 +1,10 @@
+The three files here are reduced copies of two open typefaces, made in December 2026.
+
+site-serif.woff2        Source Serif 4 (https://github.com/adobe-fonts/source-serif), optical size 48, weights 400 to 600
+site-sans.woff2         Source Sans 3 (https://github.com/adobe-fonts/source-sans), weights 300 to 700
+site-sans-italic.woff2  its italic, weights 300 to 700
+
+- They keep only the characters and font features this site uses.
+- They are called Site Serif and Site Sans, because "Source" is a reserved font name for changed versions.
+
+Both stay under the SIL Open Font License 1.1 (Site-Serif-OFL.txt and Site-Sans-OFL.txt).

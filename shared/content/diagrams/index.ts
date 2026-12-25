@@ -1,0 +1,34 @@
+import type { DiagramSpec } from "../diagram-types";
+import voiceAgent from "./voice-agent";
+import workmate from "./workmate";
+import mindsyncxPlatform from "./mindsyncx-platform";
+import visionPlatforms from "./vision-platforms";
+import documentAi from "./document-ai";
+import telematicsAtScale from "./telematics-at-scale";
+import mapConflation from "./map-conflation";
+import handHygieneVision from "./hand-hygiene-vision";
+import autonomousEv from "./autonomous-ev";
+import powerElectronics from "./power-electronics";
+import multiphaseBuckConverter from "./multiphase-buck-converter";
+import pulsedPowerSupply from "./pulsed-power-supply";
+
+/**
+ * Every diagram spec. Layouts are computed from these by `npm run diagrams` and stored beside them as
+ * <id>.layout.json; `layouts.ts` pairs each spec with its layout for the client.
+ */
+export const diagramSpecs: DiagramSpec[] = [
+  voiceAgent,
+  workmate,
+  mindsyncxPlatform,
+  visionPlatforms,
+  documentAi,
+  telematicsAtScale,
+  mapConflation,
+  handHygieneVision,
+  autonomousEv,
+  powerElectronics,
+  multiphaseBuckConverter,
+  pulsedPowerSupply,
+];
+
+export const diagramSpecById = (id: string) => diagramSpecs.find((d) => d.id === id);

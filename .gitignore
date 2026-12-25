@@ -1,0 +1,12 @@
+node_modules
+dist
+.DS_Store
+server/public
+vite.config.ts.*
+*.tar.gz
+.local/
+
+# Machine-specific paths for scripts/images.ts
+*.local.json
+*.local.ts
+__pycache__/

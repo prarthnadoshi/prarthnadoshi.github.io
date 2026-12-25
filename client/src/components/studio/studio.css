@@ -1,0 +1,359 @@
+/*
+ * The portrait in its studio (Studio.tsx).
+ *
+ * The photo was taken in front of a gray wall with one round light on it. Measured on the photo, the light is an
+ * ellipse around the point at 48% of its width and 49% of its height, and the wall gets darker evenly in every
+ * direction. --studio-light carries that light on over the whole page, so the photo has no edge to be seen, and
+ * --studio-shade lies over the wall and the photo alike: darker under the text, and a little darker behind the menu.
+ * The header repeats both when it has to cover what scrolls up behind it.
+ */
+:root {
+  --photo: min(100svh - 4rem, 50vw, max(56rem, 70svh));
+  --photo-right: max(0rem, 50% - 41.5rem - var(--photo) * 0.16);
+  --stage: 100svh;
+  /* From the middle of the light to the dark of the wall. */
+  --studio-stops:
+    #96929a,
+    #8f8b91 20.8%,
+    #8a868c 25%,
+    #878288 28.3%,
+    #807c82 31.7%,
+    #78747a 35%,
+    #6f6b71 38.3%,
+    #686369 41.7%,
+    #605d61 45%,
+    #59575a 48.3%,
+    #535154 51.7%,
+    #4d4b4e 55%,
+    #474548 58.3%,
+    #403f41 63.3%,
+    #39383a 70%,
+    #333335 79.2%,
+    #2f2e31 91.7%,
+    #2e2d30;
+}
+/* The header reads its colors from the root, so the root has to know which of the two walls is behind it. */
+@media (min-width: 1024px), (min-width: 640px) and (max-height: 619.98px) {
+  :root:has(.studio:not(.studio-pinned)) {
+    --photo: min(100svh - 4rem, 32rem, 42vw);
+    --stage: 40rem;
+  }
+}
+.studio:not(.studio-pinned) {
+  --photo: min(100svh - 4rem, 32rem, 42vw);
+  --stage: 100%;
+}
+.card-wall {
+  --photo: 630px;
+  --photo-right: 0px;
+  --stage: 100%;
+}
+:root,
+.studio,
+.card-wall {
+  --light-x: calc(100% - var(--photo-right) - var(--photo) * 0.52);
+  --light-y: calc(var(--stage) - var(--photo) * 0.51);
+  --photo-left: calc(100% - var(--photo-right) - var(--photo));
+  --studio-light: radial-gradient(
+    calc(var(--photo) * 1.2) calc(var(--photo) * 1.247) at var(--light-x) var(--light-y),
+    var(--studio-stops)
+  );
+  --studio-shade:
+    linear-gradient(
+      90deg,
+      rgb(18 18 22 / 0.34),
+      rgb(18 18 22 / 0.44) calc(var(--photo-left) - var(--photo) * 0.3),
+      rgb(18 18 22 / 0.42) calc(var(--photo-left) + var(--photo) * 0.08),
+      rgb(18 18 22 / 0.28) calc(var(--photo-left) + var(--photo) * 0.18),
+      rgb(18 18 22 / 0.1) calc(var(--photo-left) + var(--photo) * 0.29),
+      rgb(18 18 22 / 0) calc(var(--photo-left) + var(--photo) * 0.4)
+    ),
+    linear-gradient(180deg, rgb(18 18 22 / 0.36), rgb(18 18 22 / 0.26) 4rem, rgb(18 18 22 / 0.1) 8rem, rgb(18 18 22 / 0) 12rem);
+}
+.studio {
+  position: relative;
+  display: grid;
+  margin-top: -4rem;
+  background: #38373a;
+  color: #fff;
+}
+.studio h1,
+.studio h2 {
+  color: inherit;
+}
+.studio > * {
+  grid-area: 1 / 1;
+}
+.studio-wall {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  width: 100%;
+  height: 100svh;
+  overflow: clip;
+  background: var(--studio-light);
+}
+.studio-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--studio-shade);
+  pointer-events: none;
+}
+.studio:not(.studio-pinned) .studio-wall {
+  position: absolute;
+  inset: 0;
+  align-self: stretch;
+  height: auto;
+}
+/* Its edges run into the wall. At the top there is only a hair's breadth for that: the head begins at 1.5%. */
+.studio-photo {
+  position: absolute;
+  right: var(--photo-right);
+  bottom: 0;
+  width: var(--photo);
+  aspect-ratio: 1;
+  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 1.2%);
+  mask-composite: intersect;
+}
+.studio-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A lamp that follows the mouse. */
+.studio-light {
+  position: absolute;
+  left: -30rem;
+  top: -30rem;
+  width: 60rem;
+  height: 60rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 246 235 / 0.17), rgb(255 246 235 / 0.06) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms ease-out;
+}
+.studio-light[data-on] {
+  opacity: 1;
+}
+.studio-dusk {
+  position: absolute;
+  inset: 0;
+  background: #0f0f12;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The part of the wall behind the header, in front of the text, so that lines fade out before they reach the menu. */
+.studio-curtain {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-self: start;
+  width: 100%;
+  height: 100svh;
+  background: var(--studio-shade), var(--studio-light);
+  pointer-events: none;
+  mask-image:
+    linear-gradient(180deg, #000 4rem, transparent 7rem),
+    linear-gradient(90deg, #000 calc(var(--photo-left) + var(--photo) * 0.2), transparent calc(var(--photo-left) + var(--photo) * 0.28));
+  mask-composite: intersect;
+}
+/*
+ * Where the portrait or the text runs under the header, it is painted like the top of the wall. It changes at once: at
+ * that moment the two look the same, and no text shows through on the way.
+ */
+body:has([data-under-header="wall"]) .site-header:not([data-open]) {
+  background: var(--studio-shade), var(--studio-light);
+}
+.studio-text {
+  position: relative;
+  z-index: 1;
+}
+/* The mouse reaches the wall behind the text, and the text keeps its links and its selection. */
+.studio-first {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 5.5rem 0 2.5rem;
+}
+.studio .word {
+  display: inline-block;
+  overflow: clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  vertical-align: top;
+}
+.studio .word > span {
+  display: inline-block;
+}
+
+/* Narrow windows: the portrait stands above the text, and the wall gets dark where the text begins. */
+@media (max-width: 1023.98px) and (min-height: 620px), (max-width: 639.98px) {
+  :root,
+  .studio,
+  .studio:not(.studio-pinned) {
+    --photo: min(100vw, 60svh, 34rem);
+    --light-x: calc(50% - var(--photo) * 0.02);
+    --light-y: calc(4.25rem + var(--photo) * 0.49);
+    --studio-shade: linear-gradient(180deg, rgb(18 18 22 / 0.36), rgb(18 18 22 / 0.26) 4rem, rgb(18 18 22 / 0.1) 7rem, rgb(18 18 22 / 0) 10rem);
+  }
+  .studio {
+    display: block;
+  }
+  .studio .studio-wall,
+  .studio:not(.studio-pinned) .studio-wall {
+    position: relative;
+    height: auto;
+    padding-top: 4.25rem;
+  }
+  /* The text begins 3.5rem above the lower edge of the portrait, whatever its size. */
+  .studio-wall::after {
+    background:
+      var(--studio-shade),
+      linear-gradient(
+        0deg,
+        #38373a 2%,
+        rgb(56 55 58 / 0.9) max(2.5rem, 10%),
+        rgb(56 55 58 / 0.82) max(3.6rem, 12.2%),
+        rgb(56 55 58 / 0.55) max(5.25rem, 19%),
+        rgb(56 55 58 / 0.22) max(7.5rem, 28%),
+        rgb(56 55 58 / 0) max(10rem, 38%)
+      );
+  }
+  .studio-photo {
+    position: relative;
+    right: auto;
+    margin: 0 auto;
+  }
+  .studio-first {
+    min-height: 0;
+    margin-top: -3.5rem;
+    padding: 0 0 3rem;
+  }
+  .studio-curtain,
+  .studio-light {
+    display: none;
+  }
+}
+/* A phone held sideways has the two side by side, like a desk. */
+@media (min-width: 640px) and (max-width: 1023.98px) and (max-height: 619.98px) {
+  .studio-text > * > * {
+    max-width: 50vw;
+  }
+  .studio:not(.studio-pinned) .studio-text {
+    padding-top: 5.5rem;
+  }
+  .studio-light {
+    display: none;
+  }
+}
+
+/* The page opens: the light comes up on the portrait, and the headline rises word by word. */
+@keyframes dusk {
+  from {
+    opacity: 0.62;
+  }
+}
+@keyframes photo-in {
+  from {
+    transform: scale(1.07);
+  }
+}
+@keyframes word-up {
+  from {
+    transform: translateY(112%);
+  }
+}
+@keyframes stand-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+[data-motion="on"] .studio-dusk {
+  animation: dusk 1000ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+[data-motion="on"] .studio-photo {
+  transform-origin: 50% 100%;
+  animation: photo-in 1500ms var(--ease-out) backwards;
+}
+[data-motion="on"] .studio .word > span {
+  animation: word-up 640ms var(--ease-out) calc(var(--i) * 32ms) backwards;
+}
+[data-motion="on"] .studio .after-title {
+  animation: stand-in 480ms var(--ease-out) 260ms backwards;
+}
+
+/* While the introduction is read: the portrait comes a little closer, and the light moves down each paragraph. */
+@supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
+  @media (min-width: 1024px) {
+    .studio-pinned {
+      view-timeline: --studio block;
+    }
+    [data-motion="on"] .studio-pinned .studio-photo img {
+      transform-origin: 50% 0;
+      animation: closer 1ms linear both;
+      animation-timeline: --studio;
+      animation-range: contain 0% contain 100%;
+    }
+    [data-motion="on"] .studio-pinned .lit {
+      color: transparent;
+      background: linear-gradient(180deg, #fff 47%, rgb(255 255 255 / 0.56) 55%) 0 100% / 100% 240% no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: lit 1ms linear both;
+      animation-timeline: view();
+      animation-range: cover 12% cover 58%;
+    }
+  }
+}
+@keyframes closer {
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes lit {
+  from {
+    background-position: 0 100%;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+/* The same wall without the portrait, for the end of the home page. */
+.wall-band {
+  background: linear-gradient(rgb(18 18 22 / 0.56), rgb(18 18 22 / 0.56)), radial-gradient(64rem 40rem at 50% 45%, var(--studio-stops));
+  color: #fff;
+}
+
+/* The share cards (OgPage.tsx). */
+.card-wall {
+  background: var(--studio-light);
+  color: #fff;
+}
+.card-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--studio-shade);
+}
+.card-photo {
+  mask-image: linear-gradient(90deg, transparent, #000 15%);
+}
+
+@media (forced-colors: active) {
+  .studio .lit {
+    color: CanvasText !important;
+    background: none !important;
+  }
+}
+@media print {
+  .studio,
+  .studio .lit {
+    color: #000 !important;
+    background: none !important;
+  }
+}

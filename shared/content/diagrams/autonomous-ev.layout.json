@@ -1,0 +1,257 @@
+{
+ "id": "autonomous-ev",
+ "narrow": {
+  "orientation": "narrow",
+  "width": 720,
+  "height": 745,
+  "nodes": {
+   "stock": {
+    "x": 65,
+    "y": 186,
+    "w": 246,
+    "h": 64
+   },
+   "added": {
+    "x": 392,
+    "y": 44,
+    "w": 258,
+    "h": 64
+   },
+   "detector": {
+    "x": 407,
+    "y": 170,
+    "w": 228,
+    "h": 64
+   },
+   "fusion": {
+    "x": 267,
+    "y": 373,
+    "w": 233,
+    "h": 64
+   },
+   "v2x": {
+    "x": 532,
+    "y": 373,
+    "w": 184,
+    "h": 64
+   },
+   "computer": {
+    "x": 280,
+    "y": 535,
+    "w": 207,
+    "h": 64
+   },
+   "features": {
+    "x": 269,
+    "y": 677,
+    "w": 230,
+    "h": 64
+   }
+  },
+  "groups": {
+   "planned": {
+    "x": 376,
+    "y": 4,
+    "w": 290,
+    "h": 246,
+    "labelX": 392,
+    "labelY": 24
+   }
+  },
+  "edges": [
+   {
+    "from": "stock",
+    "to": "fusion",
+    "points": [
+     {
+      "x": 229,
+      "y": 250
+     },
+     {
+      "x": 229,
+      "y": 279
+     },
+     {
+      "x": 345,
+      "y": 279
+     },
+     {
+      "x": 345,
+      "y": 373
+     }
+    ],
+    "labelAt": {
+     "x": 168,
+     "y": 303,
+     "w": 173,
+     "h": 22
+    },
+    "labelLines": [
+     "report detected objects to"
+    ]
+   },
+   {
+    "from": "added",
+    "to": "detector",
+    "points": [
+     {
+      "x": 521,
+      "y": 108
+     },
+     {
+      "x": 521,
+      "y": 170
+     }
+    ],
+    "labelAt": {
+     "x": 410,
+     "y": 128,
+     "w": 109,
+     "h": 22
+    },
+    "labelLines": [
+     "give raw data to"
+    ]
+   },
+   {
+    "from": "detector",
+    "to": "fusion",
+    "points": [
+     {
+      "x": 521,
+      "y": 234
+     },
+     {
+      "x": 521,
+      "y": 349
+     },
+     {
+      "x": 422,
+      "y": 349
+     },
+     {
+      "x": 422,
+      "y": 373
+     }
+    ],
+    "labelAt": {
+     "x": 362,
+     "y": 303,
+     "w": 155,
+     "h": 22
+    },
+    "labelLines": [
+     "passes its detections to"
+    ]
+   },
+   {
+    "from": "fusion",
+    "to": "computer",
+    "points": [
+     {
+      "x": 384,
+      "y": 437
+     },
+     {
+      "x": 384,
+      "y": 535
+     }
+    ],
+    "labelAt": {
+     "x": 218,
+     "y": 465,
+     "w": 162,
+     "h": 22
+    },
+    "labelLines": [
+     "sends tracked objects to"
+    ]
+   },
+   {
+    "from": "v2x",
+    "to": "computer",
+    "points": [
+     {
+      "x": 624,
+      "y": 437
+     },
+     {
+      "x": 624,
+      "y": 511
+     },
+     {
+      "x": 435,
+      "y": 511
+     },
+     {
+      "x": 435,
+      "y": 535
+     }
+    ],
+    "labelAt": {
+     "x": 474,
+     "y": 465,
+     "w": 146,
+     "h": 22
+    },
+    "labelLines": [
+     "pass MAP and SPaT to"
+    ]
+   },
+   {
+    "from": "stock",
+    "to": "computer",
+    "points": [
+     {
+      "x": 147,
+      "y": 250
+     },
+     {
+      "x": 147,
+      "y": 511
+     },
+     {
+      "x": 332,
+      "y": 511
+     },
+     {
+      "x": 332,
+      "y": 535
+     }
+    ],
+    "labelAt": {
+     "x": 4,
+     "y": 394,
+     "w": 139,
+     "h": 22
+    },
+    "labelLines": [
+     "report driver state to"
+    ]
+   },
+   {
+    "from": "computer",
+    "to": "features",
+    "points": [
+     {
+      "x": 384,
+      "y": 599
+     },
+     {
+      "x": 384,
+      "y": 677
+     }
+    ],
+    "labelAt": {
+     "x": 187,
+     "y": 627,
+     "w": 193,
+     "h": 22
+    },
+    "labelLines": [
+     "runs planning and control for"
+    ]
+   }
+  ]
+ }
+}

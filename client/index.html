@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101217" media="(prefers-color-scheme: dark)" />
+    <!--app-head-->
+    <link rel="preload" href="/fonts/site-serif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/site-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script>
+      (function () {
+        var el = document.documentElement;
+        var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        // A local preview always plays, also where the owner's own system has animations turned off.
+        var motion = location.hostname !== "localhost" && matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on";
+        var asked = /[?&]motion=(on|off)\b/.exec(location.search);
+        try {
+          if (asked) localStorage.setItem("pd-motion", asked[1]);
+          dark = (localStorage.getItem("pd-theme") || (dark ? "dark" : "light")) === "dark";
+          motion = localStorage.getItem("pd-motion") || motion;
+        } catch (e) {}
+        if (asked) motion = asked[1];
+        el.classList.add(dark ? "dark" : "light");
+        el.setAttribute("data-motion", motion);
+        // A plain visit shows the first screen before the browser works out the rest of the page (lib/opening.ts).
+        // A link to a section, a reload and the back button need every section at its real height from the start.
+        var visit = performance.getEntriesByType("navigation")[0];
+        if (!location.hash && visit && visit.type === "navigate") el.setAttribute("data-opening", "");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="font-family: system-ui, sans-serif; padding: 24px; max-width: 640px">
+        The live models on this site need JavaScript. Everything else can be read without it, and the résumé is a PDF at
+        <a href="/Prarthana-Doshi-Resume.pdf">/Prarthana-Doshi-Resume.pdf</a>.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

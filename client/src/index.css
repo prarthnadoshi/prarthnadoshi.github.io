@@ -1,0 +1,817 @@
+/*
+ * Two typefaces drawn as one family. Site Serif (Source Serif 4, display cut) sets headlines and large figures, and
+ * Site Sans (Source Sans 3) everything that is read or used. What was changed is in fonts/CHANGES.txt. The sans has
+ * small lowercase letters, so it is drawn 7% larger than its size says.
+ */
+@font-face {
+  font-family: "Site Sans";
+  font-display: swap;
+  font-weight: 300 700;
+  size-adjust: 107%;
+  src: url("/fonts/site-sans.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Site Sans";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 700;
+  size-adjust: 107%;
+  src: url("/fonts/site-sans-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Site Serif";
+  font-display: swap;
+  font-weight: 400 600;
+  src: url("/fonts/site-serif.woff2") format("woff2");
+}
+
+/* Arial and Times scaled to the same widths and line box, so nothing moves when the fonts arrive. */
+@font-face {
+  font-family: "Site Sans Fallback";
+  src: local("Arial");
+  size-adjust: 99.24%;
+  ascent-override: 110.4%;
+  descent-override: 43.13%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Site Serif Fallback";
+  src: local("Times New Roman");
+  size-adjust: 103.5%;
+  ascent-override: 100.1%;
+  descent-override: 32.37%;
+  line-gap-override: 0%;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * The look: a photographer's studio and the instruments of a lab. White pages, graphite screens, one cobalt blue. The
+ * warm amber appears inside screens only, for the one thing to look at: a sum, a person's decision, a limit. Values are
+ * space-separated RGB so Tailwind can add opacity. Text keeps at least 6:1, most of it more than 7:1.
+ */
+:root,
+.light {
+  --c-paper: 255 255 255;
+  --c-sheet: 255 255 255;
+  --c-bench: 243 245 248; /* #F3F5F8 */
+  --c-ink: 20 22 27; /* #14161B, 18.1:1 */
+  --c-quiet: 74 80 90; /* #4A505A, 8.1:1 on white, 7.4:1 on bench */
+  --c-rule: 219 223 230; /* #DBDFE6 */
+  --c-accent: 31 83 184; /* #1F53B8, 7:1 */
+  --c-accent-soft: 232 238 251; /* #E8EEFB */
+  --c-on-accent: 255 255 255;
+  --c-focus: 31 83 184;
+  --c-danger: 168 38 28;
+  color-scheme: light;
+}
+
+.dark {
+  --c-paper: 16 18 23; /* #101217 */
+  --c-sheet: 28 32 39; /* #1C2027 */
+  --c-bench: 24 27 33; /* #181B21 */
+  --c-ink: 240 242 246; /* #F0F2F6 */
+  --c-quiet: 170 177 189; /* #AAB1BD, 8.7:1 */
+  --c-rule: 48 53 63; /* #30353F */
+  --c-accent: 156 192 255; /* #9CC0FF, 10.2:1 */
+  --c-accent-soft: 30 42 66; /* #1E2A42 */
+  --c-on-accent: 14 20 36;
+  --c-focus: 156 192 255;
+  --c-danger: 253 162 155;
+  color-scheme: dark;
+}
+
+/* The screen every live model and every project visual is drawn on, the same in both themes. */
+:root {
+  --c-screen: 21 23 28; /* #15171C */
+  --c-screen-panel: 31 34 41; /* #1F2229 */
+  --c-screen-line: 46 51 61; /* #2E333D */
+  --c-screen-ink: 240 242 246; /* 16:1 */
+  --c-screen-quiet: 170 177 189; /* 8.3:1 */
+  /* Four steps of one blue for things of the same kind, amber for the one that matters, a red only for "refused". */
+  --t-1: 156 192 255;
+  --t-2: 111 159 245;
+  --t-3: 74 127 224;
+  --t-4: 52 99 196;
+  --t-warm: 243 181 98;
+  --t-alert: 255 143 133;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swap: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@layer base {
+  * {
+    @apply border-rule;
+  }
+
+  /* Keeps anchor targets and focused elements clear of the sticky header. */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+    -webkit-tap-highlight-color: rgb(var(--c-accent) / 0.18);
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    overflow-wrap: break-word;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-synthesis: none;
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      font-size: 1.125rem;
+    }
+  }
+
+  ::selection {
+    background: rgb(var(--c-accent) / 0.24);
+  }
+
+  :focus-visible {
+    outline: 3px solid rgb(var(--c-focus));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink;
+    font-weight: 600;
+  }
+  h1,
+  h2 {
+    @apply font-serif;
+    font-weight: 430;
+  }
+
+  /* Names and titles break into even lines, whatever element they are; text only avoids a last line of one word. */
+  h1,
+  h2,
+  h3,
+  h4,
+  dt,
+  th,
+  summary,
+  .viz-bar figcaption,
+  .title-link {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd,
+  figcaption {
+    text-wrap: pretty;
+  }
+
+  /* Without this, Chromium lays out the text of every drawing again in each frame in which something above it tilts. */
+  svg text {
+    text-rendering: geometricPrecision;
+  }
+
+  strong,
+  b {
+    font-weight: 600;
+  }
+
+  a,
+  button,
+  summary,
+  label,
+  input {
+    touch-action: manipulation;
+  }
+}
+
+@layer components {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Headlines of parts of a section, one step below its title. */
+  .text-title {
+    @apply font-serif;
+    font-weight: 450;
+  }
+
+  /* Links in text: underlined in blue, and the line grows under the words on hover. */
+  .link {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: rgb(var(--c-accent));
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    text-decoration-skip-ink: auto;
+    transition:
+      color 160ms ease-out,
+      text-underline-offset 160ms ease-out;
+  }
+  .link:hover {
+    color: rgb(var(--c-accent));
+    text-underline-offset: 0.14em;
+  }
+  .on-dark .link {
+    text-decoration-color: rgb(var(--t-1));
+  }
+  .on-dark .link:hover {
+    color: rgb(var(--t-1));
+  }
+
+  /* A title that is a link. */
+  .title-link {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+    transition: text-decoration-color 160ms ease-out;
+  }
+  .title-link:hover,
+  .group:hover .title-link {
+    text-decoration-color: rgb(var(--c-accent));
+  }
+
+  /* A row under a line. */
+  .ruled {
+    position: relative;
+  }
+  /* In a list beside a stage, the row whose drawing is on the stage. */
+  @media (min-width: 1024px) {
+    .work-row .title-link {
+      transition:
+        color 160ms ease-out,
+        text-decoration-color 160ms ease-out;
+    }
+    .work-row[data-active] .title-link {
+      color: rgb(var(--c-accent));
+    }
+  }
+  .ruled::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: rgb(var(--c-rule));
+    transform-origin: 0 0;
+  }
+  @media (min-width: 1024px) {
+    .work-row[data-active]::before {
+      height: 2px;
+      background: rgb(var(--c-accent));
+    }
+  }
+  .screen .ruled::before,
+  .on-dark .ruled::before {
+    background: rgb(var(--c-screen-line));
+  }
+
+  /* The menu: a line under the word, drawn from the left. It stays under the page you are on. */
+  .nav-link {
+    position: relative;
+    transition: color 160ms ease-out;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0.625rem 0.5rem;
+    height: 2px;
+    border-radius: 1px;
+    background: rgb(var(--c-accent));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 260ms var(--ease-out);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  /* The switch for all movement. */
+  .motion-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    font-weight: 500;
+  }
+  .motion-track {
+    position: relative;
+    width: 2.75rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: rgb(var(--c-quiet) / 0.75);
+    transition: background-color 160ms ease-out;
+  }
+  .motion-track::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: rgb(var(--c-paper));
+    transition: transform 200ms var(--ease-out);
+  }
+  [aria-checked="true"] > .motion-track {
+    background: rgb(var(--c-accent));
+  }
+  [aria-checked="true"] > .motion-track::after {
+    transform: translateX(1.25rem);
+  }
+
+  .btn {
+    transition:
+      background-color 160ms ease-out,
+      box-shadow 160ms ease-out,
+      color 160ms ease-out,
+      transform 140ms ease-out;
+  }
+  .btn-solid {
+    background-color: rgb(var(--c-accent));
+    color: rgb(var(--c-on-accent));
+  }
+  .btn-line {
+    background-color: transparent;
+    color: rgb(var(--c-ink));
+    box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / 0.42);
+  }
+  /* On the studio wall and on dark bands. */
+  .btn-light {
+    background-color: #fff;
+    color: #14161b;
+  }
+  .btn-glass {
+    background-color: rgb(20 22 27 / 0.28);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+  }
+  @media (hover: hover) {
+    .btn-solid:hover {
+      background-color: color-mix(in srgb, rgb(var(--c-accent)) 84%, #000);
+    }
+    .dark .btn-solid:hover {
+      background-color: #c3d8ff;
+    }
+    .btn-line:hover {
+      background-color: rgb(var(--c-ink) / 0.06);
+      box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / 0.8);
+    }
+    .btn-light:hover {
+      background-color: #dfe9ff;
+    }
+    .btn-glass:hover {
+      background-color: rgb(255 255 255 / 0.16);
+      box-shadow: inset 0 0 0 1px #fff;
+    }
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: 0.75rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    @apply rounded bg-ink px-4 py-2 font-semibold text-paper;
+  }
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  /* One conductor, as thick as its current (PowerPath.tsx). */
+  .power-line {
+    display: block;
+    width: 100%;
+    background: rgb(var(--t-warm));
+    transform-origin: 0 50%;
+  }
+
+  /* ---- Which projects are on the page ---- */
+  .filter-button {
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / 0.24);
+    font-weight: 500;
+    transition:
+      background-color 160ms ease-out,
+      box-shadow 160ms ease-out,
+      color 160ms ease-out;
+  }
+  .filter-button:hover {
+    box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / 0.7);
+  }
+  .filter-button[aria-pressed="true"] {
+    background: rgb(var(--c-accent));
+    box-shadow: none;
+    color: rgb(var(--c-on-accent));
+  }
+
+  /* ---- Positions and degrees on a line of time ---- */
+  .timeline {
+    --line: 0.4375rem;
+    position: relative;
+  }
+  .timeline::before,
+  .timeline::after {
+    content: "";
+    position: absolute;
+    left: var(--line);
+    top: 0.75rem;
+    bottom: 1.5rem;
+    width: 2px;
+    margin-left: -1px;
+    background: rgb(var(--c-rule));
+  }
+  .timeline::after {
+    background: rgb(var(--c-accent));
+    transform-origin: 50% 0;
+  }
+  .timeline > li {
+    position: relative;
+    padding: 0 0 2.75rem 2.25rem;
+  }
+  .timeline > li::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: var(--line);
+    top: 0.5rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-left: -0.4375rem;
+    border-radius: 50%;
+    background: rgb(var(--c-accent));
+    box-shadow: 0 0 0 4px rgb(var(--c-bench));
+  }
+  .timeline > li[data-degree]::before {
+    background: rgb(var(--c-bench));
+    border: 2.5px solid rgb(var(--c-accent));
+  }
+  .timeline-when {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+  @media (min-width: 768px) {
+    .timeline {
+      --line: 13.25rem;
+    }
+    .timeline > li {
+      display: grid;
+      grid-template-columns: 11.5rem minmax(0, 1fr);
+      gap: 0 3.5rem;
+      padding: 0 0 3.25rem;
+    }
+    .timeline-when {
+      margin: 0.125rem 0 0;
+      text-align: right;
+    }
+  }
+
+  /* ---- The screen of a live model ---- */
+  .screen {
+    background: rgb(var(--c-screen));
+    color: rgb(var(--c-screen-ink));
+    @apply overflow-hidden rounded-xl;
+  }
+  .screen :focus-visible,
+  .on-dark :focus-visible {
+    outline-color: rgb(var(--t-1));
+  }
+  /* Ten divisions across and eight down, as on a bench oscilloscope. */
+  .graticule {
+    background-image:
+      linear-gradient(to right, rgb(var(--c-screen-line) / 0.7) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--c-screen-line) / 0.7) 1px, transparent 1px);
+    background-size: 10% 12.5%;
+    background-position: -1px -1px;
+  }
+  .trace {
+    fill: none;
+    stroke-width: 2.25px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Sliders: a thin track and a thumb at least 24 px across. */
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgb(var(--c-quiet) / 0.5);
+  }
+  .slider::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgb(var(--c-quiet) / 0.5);
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 26px;
+    height: 26px;
+    margin-top: -11px;
+    border-radius: 50%;
+    border: 3px solid rgb(var(--c-sheet));
+    background: rgb(var(--c-accent));
+    box-shadow: 0 0 0 1.5px rgb(var(--c-accent));
+    transition: transform 150ms ease-out;
+  }
+  .slider:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+  .slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid rgb(var(--c-sheet));
+    background: rgb(var(--c-accent));
+    box-shadow: 0 0 0 1.5px rgb(var(--c-accent));
+  }
+  .slider:focus-visible {
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+
+  /* Disclosure marks for <details>: a plus that turns into a minus. */
+  .plus {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+  .plus::before,
+  .plus::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(50% - 1px);
+    width: 100%;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform 260ms var(--ease-out);
+  }
+  .plus::after {
+    transform: rotate(90deg);
+  }
+  details[open] > summary .plus::after {
+    transform: rotate(0deg);
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* The live scope: the waveform repeats every period, so moving it by whole periods loops cleanly. */
+@keyframes sweep {
+  to {
+    transform: translateX(var(--sweep));
+  }
+}
+.sweep {
+  animation: sweep 9s linear infinite;
+}
+.sweep[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+/* A screen writes itself from left to right when it first comes into view (components/lab/kit.tsx). */
+[data-motion="on"] .screen[data-on] svg[role="img"] {
+  transition: clip-path 1000ms var(--ease-swap);
+}
+[data-motion="on"] .screen[data-on="true"] svg[role="img"] {
+  clip-path: inset(0 -4% 0 0);
+}
+[data-motion="on"] .screen[data-on="false"] svg[role="img"] {
+  clip-path: inset(0 100% 0 0);
+}
+
+/* Where the browser can animate to a content's own height, notes open and close instead of jumping. */
+@supports (interpolate-size: allow-keywords) {
+  [data-motion="on"] {
+    interpolate-size: allow-keywords;
+  }
+  [data-motion="on"] details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 360ms var(--ease-out),
+      content-visibility 360ms allow-discrete;
+  }
+  [data-motion="on"] details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* A title that comes up line by line from behind an edge (components/motion/Lines.tsx splits it). */
+.line-mask {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+/*
+ * Tied to scrolling, where the browser can: the line above a row is drawn from left to right, and a conductor grows to
+ * its length. Only transforms, so the page never waits for them; everywhere else both simply stand there.
+ */
+@supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
+  [data-motion="on"] .ruled::before {
+    animation: ruled 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 110px;
+  }
+  [data-motion="on"] .arrive {
+    animation: arrive 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 420px;
+  }
+  [data-motion="on"] .timeline::after {
+    animation: grow-down 1ms linear both;
+    animation-timeline: view();
+    animation-range: cover 22% cover 72%;
+  }
+  [data-motion="on"] .power-line {
+    animation: ruled 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 60% cover 45%;
+  }
+}
+@keyframes ruled {
+  from {
+    transform: scaleX(0.02);
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateY(5.5rem) scale(0.94);
+  }
+}
+@keyframes grow-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/*
+ * Moving between pages: the old page dims, the new one comes up, and a project's visual travels from its place in a
+ * list to the top of its page. Switching the theme draws the new colors across from the left.
+ */
+@keyframes page-in {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes across {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgb(var(--c-paper));
+  box-shadow: 0 1px 0 rgb(var(--c-rule));
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out,
+    box-shadow 160ms ease-out;
+  view-transition-name: site-header;
+}
+.header-see {
+  box-shadow: inset 0 0 0 1px rgb(var(--c-accent) / 0.55);
+  color: rgb(var(--c-accent));
+}
+/* Over the studio wall it is only the words. */
+body:has([data-under-header]) .site-header:not([data-open]) {
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+}
+body:has([data-under-header]) .site-header:not([data-open]) button,
+body:has([data-under-header]) .site-header:not([data-open]) .header-see {
+  color: #fff;
+}
+body:has([data-under-header]) .site-header:not([data-open]) button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+body:has([data-under-header]) .site-header:not([data-open]) .header-see {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+}
+body:has([data-under-header]) .site-header:not([data-open]) .nav-link::after {
+  background: #fff;
+}
+body:has([data-under-header]) .site-header:not([data-open]) :focus-visible {
+  outline-color: #fff;
+}
+/* What it looks like as soon as the wall moves is in studio.css. */
+body:has([data-under-header]) .site-header {
+  transition: none;
+}
+@media print {
+  .site-header {
+    position: static;
+  }
+}
+::view-transition-old(root) {
+  animation: page-out 160ms ease-in both;
+}
+::view-transition-new(root) {
+  animation: page-in 420ms var(--ease-out) both;
+}
+::view-transition-group(*) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-out);
+}
+.theme-switch::view-transition-old(root) {
+  animation: none;
+}
+.theme-switch::view-transition-new(root) {
+  animation: across 520ms var(--ease-swap) both;
+}
+
+/* The colors change under the wipe, not after it, and nothing travels on its own. */
+.theme-switch,
+.theme-switch * {
+  transition: none !important;
+  view-transition-name: none !important;
+}
+.theme-switch {
+  view-transition-name: root !important;
+}
+
+/* On a plain visit, sections below the first screen wait until that has been shown (lib/opening.ts). */
+[data-opening] main section ~ section {
+  content-visibility: auto;
+  /* The height only: with a width of its own, a waiting section would be wider than a phone. */
+  contain-intrinsic-height: auto 60rem;
+}
+
+/* Motion off: everything stands in its last state. */
+[data-motion="off"],
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+}
+[data-motion="off"] .sweep {
+  animation: none !important;
+}
+
+@media print {
+  @page {
+    margin: 0.6in;
+  }
+  /* Everything is sized in rem, so this sets all type on paper: 9.75 pt for text. */
+  html {
+    font-size: 13px;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body {
+    font-size: 1rem;
+  }
+  .site-chrome,
+  .skip-link,
+  .no-print {
+    display: none !important;
+  }
+  /* Closed notes print open. */
+  details > *:not(summary) {
+    display: block !important;
+  }
+}
