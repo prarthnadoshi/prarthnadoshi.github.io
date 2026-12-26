@@ -15,6 +15,14 @@ const diagram: DiagramSpec = {
     "views   test      retrain",
     "clips   mvit      mvit",
   ],
+  views: {
+    input: ["basin phone phone", "decode decode catalog", "gate gate ."],
+    frames: ["retrain retrain .", "gate scores scores", "mobilenet mobilenet window"],
+    time: ["scores scores .", "window step step", "gru gru logistic"],
+    calibrate: ["overlap heldout step", "threshold threshold logistic"],
+    bench: ["labels labels .", "overlap sweep cases", "metrics metrics metrics", "stress . clips"],
+    mining: ["pool pool pool", "views hard joined", "test retrain retrain", "mobilenet mvit clips"],
+  },
   groups: [
     {
       id: "input",

@@ -2,13 +2,13 @@ import { person } from "@shared/content/person";
 import { AppLink } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-/** The two ways to reach me, as logos: small on the dark foot of the page, large on paper. The address itself is written nowhere on the site. */
-export function Reach({ large, className }: { large?: boolean; className?: string }) {
+/** The two ways to reach me, as logos on the dark foot of the page. The address itself is written nowhere on the site. */
+export function Reach({ className }: { className?: string }) {
   const [linkedin] = person.links;
-  const way = cn("grid place-items-center transition-colors duration-150", large ? "h-11 w-11 rounded-lg border border-rule bg-sheet text-accent hover:border-accent hover:text-ink" : "h-6 w-6 text-screen-ink hover:text-trace-1");
-  const mark = cn("fill-current", large ? "h-6 w-6" : "h-5 w-5");
+  const way = "grid h-6 w-6 place-items-center text-screen-ink transition-colors duration-150 hover:text-trace-1";
+  const mark = "h-5 w-5 fill-current";
   return (
-    <span className={cn("flex", large ? "gap-3" : "-ml-0.5 gap-2.5", className)}>
+    <span className={cn("-ml-0.5 flex gap-2.5", className)}>
       <AppLink href={`mailto:${person.email}`} className={way} title="Email" aria-label="Email Prarthana">
         <svg viewBox="0 0 24 24" className={mark} aria-hidden="true">
           <path d="M3.5 4h17A1.5 1.5 0 0 1 22 5.5v.9l-10 6.2L2 6.4v-.9A1.5 1.5 0 0 1 3.5 4ZM2 8.8l10 6.2 10-6.2v9.7a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5Z" />

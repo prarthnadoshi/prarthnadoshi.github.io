@@ -153,6 +153,16 @@
   main :where([id], a, button, input, summary, [tabindex]) {
     scroll-margin-top: 6rem;
   }
+  /*
+   * A drawing that stays beside its text begins close under the header, so its controls ask for the header's height only,
+   * and its frame clips without becoming an area to scroll. Otherwise the page jumps when the keyboard enters the drawing.
+   */
+  main .sticky :where(a, button, input) {
+    scroll-margin-top: var(--header);
+  }
+  main .sticky :is(.screen, .overflow-hidden) {
+    overflow: clip;
+  }
 
   html {
     -webkit-text-size-adjust: 100%;
@@ -414,6 +424,11 @@
     background-color: #fff;
     color: #14161b;
   }
+  .btn-glass {
+    background-color: rgb(255 255 255 / 0.1);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+  }
   @media (hover: hover) {
     .btn-solid:hover {
       background-color: color-mix(in srgb, rgb(var(--c-accent)) 84%, #000);
@@ -427,6 +442,10 @@
     }
     .btn-light:hover {
       background-color: #dfe9ff;
+    }
+    .btn-glass:hover {
+      background-color: rgb(255 255 255 / 0.2);
+      box-shadow: inset 0 0 0 1px #fff;
     }
   }
   .btn:active {

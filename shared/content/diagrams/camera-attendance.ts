@@ -17,6 +17,14 @@ const diagram: DiagramSpec = {
     "consent   retention leave",
     "rehearsal tests     release",
   ],
+  views: {
+    cameras: ["inside inside gate", "connector connector connector"],
+    link: ["gate gate inside", "connector connector connector", "reader mesh mesh"],
+    engine: ["mesh mesh mesh", "queue motion reader", "pad detect quality", "gallery match embed", "poses vote health"],
+    api: ["poll poll rules", "entry breaks presence", "records records records", "alerts dashboard reports"],
+    office: ["records records records", "alerts dashboard reports", "consent retention leave"],
+    checks: ["rehearsal rehearsal release", "tests tests tests"],
+  },
   groups: [
     {
       id: "cameras",

@@ -15,6 +15,16 @@ const diagram: DiagramSpec = {
     "open     closed   drivertest",
     "award    award    whole",
   ],
+  views: {
+    dcin: ["vin vin vin", "switches switches switches"],
+    pwm: ["timebase timebase timebase", "logic duty channels", "driver1 driver1 driver2"],
+    phases: ["channels channels channels", "logic driver1 driver2", "boards switches switches", "coils coils hall"],
+    outfilter: ["hall hall hall", "cap cap cap", "load adc adc"],
+    sampling: ["cap cap cap", "adc adc adc", "error error error"],
+    loop: ["pid pid pid", "duty . error", "timebase ref ref"],
+    consumer: ["cap cap cap", "load load load"],
+    bench: ["closed closed closed", "award drivertest open", "whole whole ."],
+  },
   groups: [
     {
       id: "dcin",

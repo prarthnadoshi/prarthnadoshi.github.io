@@ -17,6 +17,15 @@ const diagram: DiagramSpec = {
     "synthetic seeded   tests",
     "restore   faces    .",
   ],
+  views: {
+    feeds: ["cams decoder decoder", "gateway gateway motion", "console console ."],
+    reader: ["tracker tracker tracker", "plate motion vehicles", "ocr grammar bus", "laptop vote vote"],
+    correlator: ["bus bus .", "watchlist dedupe dedupe", "matcher matcher console"],
+    routes: ["operator operator .", "factor factor roles", "physics route purpose", "merge export audit"],
+    events: ["vote vote vote", "store store bus", "route matcher matcher"],
+    room: ["gateway dedupe dedupe", "console console operator", "factor factor factor"],
+    checks: ["tests seeded synthetic", "faces restore restore"],
+  },
   groups: [
     {
       id: "feeds",

@@ -18,6 +18,16 @@ const diagram: DiagramSpec = {
     "cards     pipelines scorer",
     "actions   tests     floors",
   ],
+  views: {
+    api: ["photo photo .", "key quota quota", "rate rate slot"],
+    ocr: ["quota quota quota", "busy slot slot", "english hindi gujarati", "text text text"],
+    extract: ["text repair .", "validator prompt schema", "model model model"],
+    validate: ["empty validator repair", "contact contact model", "usage usage usage"],
+    usage: ["contact contact contact", "usage tenants tenants", "admin admin admin"],
+    clients: ["key sales crm", "photo photo photo"],
+    azure: ["container identity identity", "alert telemetry vault", "bicep bicep bicep"],
+    gate: ["actions pipelines .", "tests cards scorer", "floors floors ."],
+  },
   groups: [
     {
       id: "clients",

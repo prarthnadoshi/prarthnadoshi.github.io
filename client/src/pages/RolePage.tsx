@@ -1,16 +1,16 @@
 import { Fragment } from "react";
-import { ArrowUpRight, CodeXml, UsersRound } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { RoleStory } from "@shared/content/model";
 import { ieeePages } from "@shared/content/paper-pages";
 import { fullDates, roleBySlug, roles } from "@shared/content/roles";
-import { Title } from "@/components/motion/Title";
-import { around, BackLink, Container, LinkList, Names, Neighbors, PageTop, Results, Section, unbroken } from "@/components/site/parts";
-import { ProjectCard } from "@/components/site/ProjectCard";
+import { Facts, Numbered, NumberedTop } from "@/components/site/Numbered";
+import { around, Container, LinkList, Names, Neighbors, unbroken } from "@/components/site/parts";
 import { Viz } from "@/components/viz/Viz";
+import { Blocks, Passages } from "@/components/work/blocks";
 import { AppLink } from "@/lib/nav";
-import { cn } from "@/lib/utils";
 import NotFoundPage from "./NotFoundPage";
 
+/** The page of a position, built like the page of a project: its name beside a drawing, a row of facts, and the same four sections for every one. */
 export default function RolePage({ slug }: { slug: string }) {
   const role = roleBySlug(slug);
   if (!role) return <NotFoundPage />;
@@ -19,143 +19,84 @@ export default function RolePage({ slug }: { slug: string }) {
     const { slug, title, titleShort, orgShort } = around(roles, i);
     return { href: `/experience/${slug}`, name: titleShort ?? title, rest: orgShort };
   };
-  const [lead, ...more] = role.brief;
   return (
     <article>
-      <PageTop visual={<Viz slug={role.visual} noted />}>
-        <BackLink href="/dossier#experience">Experience</BackLink>
-        <h1 className="text-h1">{role.title}</h1>
-        <p className="mt-4 text-h3 font-semibold text-accent">{role.org}</p>
-        <p className="mt-1 text-quiet">
-          {fullDates(role)} | {role.location}
-        </p>
-        <p className="mt-6 text-lead">{lead}</p>
-        {more.map((t) => (
-          <p key={t} className="mt-4">
-            {t}
-          </p>
-        ))}
-      </PageTop>
-
-      <section aria-label={role.resultsTitle ? undefined : "Results"} aria-labelledby={role.resultsTitle && "results-title"} className="bg-bench py-14 md:py-20">
-        <Container>
-          {role.resultsTitle && (
-            <Title id="results-title" className="mb-8 text-h2">
-              {role.resultsTitle}
-            </Title>
-          )}
-          <Results results={role.results} className={role.results.length > 3 ? "sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4" : undefined} />
-        </Container>
-      </section>
-
-      <Section id="contributions" title="Key contributions">
-        {role.strengths && <Strengths of={role.strengths} />}
-        <ul className={cn("grid gap-x-16 lg:grid-cols-2", role.contributions.length % 2 && "xl:grid-cols-3 xl:gap-x-12")}>
-          {role.contributions.map((c) => (
-            <li key={c.title} className="ruled py-7 md:py-8">
-              <h3 className="text-h3">
-                {c.project ? (
-                  <AppLink href={`/work/${c.project}`} className="group">
-                    <span className="title-link">{unbroken(c.title)}</span>
-                    <ArrowUpRight className="ml-1.5 inline-block h-5 w-5 align-[-0.15em] text-accent transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                  </AppLink>
-                ) : (
-                  c.title
-                )}
-              </h3>
-              <ul className="timeline-points">
-                {c.items.map((i) => {
-                  const text = typeof i === "string" ? i : i.key;
-                  return <li key={text}>{unbroken(text)}</li>;
-                })}
-              </ul>
-              {c.papers && (
-                <p className="labels mt-4 pl-5">
-                  <LinkList links={ieeePages} />
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section id="projects" title={role.worksTitle ?? (role.work.length > 1 ? "Projects from this role" : "The project from this role")} tint aside={role.work.length === 1}>
-        <ul className={cn("grid gap-x-10 gap-y-14", role.work.length > 1 && "md:grid-cols-2", role.work.length > 2 && "xl:grid-cols-3 xl:gap-x-8 xl:gap-y-12")}>
-          {role.work
-            .filter((s) => !role.pair?.slugs.includes(s))
-            .map((s) => (
-              <li key={s}>
-                <ProjectCard slug={s} heading="h3" large name={role.names?.[s]} line={role.lines?.[s]} />
-              </li>
-            ))}
-          {role.pair && (
-            <li className="xl:col-span-2">
-              <Pair {...role.pair} />
-            </li>
-          )}
-        </ul>
-      </Section>
-
-      <Section id="skills" title={role.skillsTitle ?? "Technical competencies"} aside>
-        <p className="text-lead">
-          <Names of={role.skills} />
-        </p>
-      </Section>
-
+      <Container className="pt-8 md:pt-12">
+        <NumberedTop back={{ label: "Experience", href: "/dossier#experience" }} name={role.title} long about={role.fact}>
+          <Viz slug={role.visual} top />
+        </NumberedTop>
+        <Facts
+          row={[
+            { name: "Organization", text: <>{role.org}</> },
+            { name: "Timeline", text: fullDates(role) },
+            { name: "Location", text: role.location },
+          ]}
+          className="of-3"
+        />
+      </Container>
+      <Numbered
+        label="In this position"
+        sections={[
+          { id: "overview", title: "Role overview", content: <Passages text={[role.brief]} /> },
+          { id: "results", title: "Results", content: <Blocks of={[{ kind: "results", results: role.results }]} /> },
+          { id: "contributions", title: "Key contributions", content: <Contributions of={role.contributions} /> },
+          {
+            id: "skills",
+            title: "Skills and technologies",
+            content: (
+              <p className="text-quiet">
+                <Names of={role.skills} />
+              </p>
+            ),
+          },
+        ]}
+      />
       <Neighbors label="More experience" previous={near(at - 1)} next={near(at + 1)} />
     </article>
   );
 }
 
-/** Two projects as one product: a drawing for each, side by side where there is room, and a sentence that leads to both. */
-function Pair({ name, slugs, text }: NonNullable<RoleStory["pair"]>) {
+function Contributions({ of }: { of: RoleStory["contributions"] }) {
   return (
-    <article>
-      <div className="grid gap-x-8 xl:grid-cols-2">
-        {slugs.map((s, i) => (
-          <Viz key={s} slug={s} className={cn("arrive", i > 0 && "max-xl:hidden")} />
-        ))}
-      </div>
-      <h3 className="mt-4 text-h3 font-semibold leading-snug">{name}</h3>
-      <p className="mt-1 text-[1rem] leading-normal text-quiet">
-        {slugs.map((s, i) => (
-          <Fragment key={s}>
-            {i > 0 && " and "}
-            <AppLink href={`/work/${s}`} className="link">
-              {unbroken(text[i])}
-            </AppLink>
-          </Fragment>
-        ))}
-        .
-      </p>
-    </article>
-  );
-}
-
-const signs = [UsersRound, CodeXml];
-
-/** Leading and building, the two sides of one position, next to each other. */
-function Strengths({ of }: { of: NonNullable<RoleStory["strengths"]> }) {
-  return (
-    <ul className="mb-12 grid gap-5 md:mb-14 md:grid-cols-2">
-      {of.map((s, i) => {
-        const Sign = signs[i];
-        return (
-          <li key={s.name} className="rounded-xl border border-rule bg-sheet p-6 md:p-8">
-            <h3 className="flex items-center gap-3 text-h3">
-              <Sign className="h-6 w-6 flex-none text-accent" strokeWidth={1.75} aria-hidden="true" />
-              {s.name}
-            </h3>
-            <ul className="mt-5 grid gap-x-10 xl:grid-cols-2">
-              {s.items.map((t) => (
-                <li key={t} className="ruled py-3 font-medium">
-                  {t}
+    <div className="space-y-9 md:space-y-11">
+      {of.map((c) => (
+        <div key={c.title}>
+          <h3 className="mb-5 text-title">
+            {c.project ? (
+              <AppLink href={`/work/${c.project}`} className="group">
+                <span className="title-link">{unbroken(c.title)}</span>
+                <ArrowUpRight className="ml-1.5 inline-block h-5 w-5 align-[-0.05em] text-accent transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+              </AppLink>
+            ) : (
+              c.title
+            )}
+          </h3>
+          {c.items && <Passages text={[c.items]} />}
+          {c.products && (
+            <ul className="timeline-points text-quiet">
+              {c.products.map((p) => (
+                <li key={p.name}>
+                  <strong className="font-semibold text-ink">{p.name}:</strong>{" "}
+                  {p.parts.map((t, i) => (
+                    <Fragment key={t.project}>
+                      {i > 0 && " and "}
+                      <AppLink href={`/work/${t.project}`} className="link">
+                        {unbroken(t.text)}
+                      </AppLink>
+                    </Fragment>
+                  ))}
+                  .
                 </li>
               ))}
             </ul>
-          </li>
-        );
-      })}
-    </ul>
+          )}
+          {c.papers && (
+            <p className="labels mt-4">
+              <LinkList links={ieeePages} />
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }

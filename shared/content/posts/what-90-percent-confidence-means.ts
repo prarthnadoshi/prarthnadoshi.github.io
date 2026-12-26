@@ -3,37 +3,42 @@ import type { PostBody } from "../model";
 export const ninetyPercentConfidence: PostBody = {
   parts: [
     {
-      title: "A promise you can check",
+      title: "Confidence is a promise that can be measured",
       text: [
-        "A model that says 90% should be right nine times in ten. So collect every answer it gave with about 90% confidence, and count. If only 75% of them were right, the number is decoration.",
-        "Do that for every level of confidence and you get a reliability diagram. A model that keeps its promise follows the diagonal. Large neural networks were found to sit below it: they are right less often than they say [1]. Some newer designs do better [2]. The only way to know is to look.",
+        "If a classifier assigns about 90% confidence to a group of predictions, roughly nine out of ten of those predictions should be correct. That is the idea behind calibration.",
+        "It does not mean that every individual prediction with a score of 0.90 has a 90% chance of being correct in isolation. Calibration is a property measured across a set of predictions. Collect the predictions, group them by confidence, and compare each group’s average confidence with its observed accuracy. Plot the results in a reliability diagram. A well-calibrated model stays close to the diagonal.",
+        "A model can have high accuracy and still be overconfident. It can also be well calibrated but not very accurate. Those are different properties, so measure both.",
       ],
       figure: "calibration",
       scene: { temperature: 10, room: "known" },
     },
     {
-      title: "One number can repair it",
+      title: "Temperature scaling can adjust confidence, not fix the model",
       text: [
-        "The cheapest repair is temperature scaling. Divide the model’s raw scores by one number before they become probabilities, and choose that number on data it was not trained on.",
-        "The ranking of the answers stays the same, so the model gets no smarter. It becomes honest. In the study that made the method popular, the average gap on one image test fell from 17% to 1% [1].",
+        "For a classifier that produces logits, temperature scaling divides the logits by a learned scalar before applying softmax. The temperature is fitted on a held-out calibration set.",
+        "Because the same scalar is applied to every logit, the predicted class ranking does not change. The model’s decisions do not become more accurate simply because the probabilities look better. The purpose is to make the confidence scores better match observed frequencies on a representative calibration set.",
+        "Temperature scaling is a useful baseline, not a universal repair. It should be evaluated with a reliability diagram and appropriate metrics such as Brier score or log loss. Expected calibration error can be useful too, but its value depends on how confidence bins are defined.",
       ],
       figure: "calibration",
       scene: { temperature: 20, room: "known" },
     },
     {
-      title: "Then the room changes",
+      title: "The environment can change the promise",
       text: [
-        "The repair fits the data it was made on. Move the camera to another room, or the model to another hospital, and the same number promises too much again.",
-        "A large comparison on images, text and ad clicks found that the confidence of every method got worse as the data moved away from the training data [3]. So check again at every new site, with labeled cases from that site. A few hundred show the problem.",
+        "A model calibrated in one hospital, factory, camera setup or operating condition may become miscalibrated somewhere else. Temperature, hardware, class prevalence, sensor placement and user behavior can all change the data distribution.",
+        "A 2026 study at ICML examined calibration under distribution shift in mixture-of-experts models. It found that calibrating individual experts does not automatically guarantee calibration of a soft-routed mixture. The broader lesson is practical: measure the complete deployed system, including its routing and decision logic, rather than assuming that calibration at one component transfers to the whole pipeline. Toward Calibrated Mixture-of-Experts Under Distribution Shift.",
       ],
       figure: "calibration",
       scene: { temperature: 20, room: "new" },
     },
     {
-      title: "Let the costs set the limit",
+      title: "Let the cost of an error set the decision threshold",
       text: [
-        "Once 90% means 90%, the limit for an alarm is arithmetic. If a right decision costs nothing, divide the cost of a false alarm by the cost of a false alarm plus the cost of a miss [4]. If both cost the same, act from 50%. If a miss costs nine times as much, act from 10%.",
-        "Around the limit lies a gray zone. Give those cases to a person. “I am not sure” can be the most useful thing a model says.",
+        "Calibration helps turn probabilities into decisions, but the threshold should reflect the cost of mistakes.",
+        "For a simple binary decision with no cost assigned to correct outcomes, let C_FP be the cost of a false positive and C_FN the cost of a false negative. Acting on the positive class is preferred when:",
+        { formula: { left: "p >", top: "C_FP", bottom: "C_FP + C_FN", says: "p is greater than C FP divided by the sum of C FP and C FN" } },
+        "If a missed positive is nine times as costly as a false alarm, the threshold is 10%, not 90%. In a real system, the costs may be uncertain and operational constraints matter, but the equation shows why a universal 0.5 threshold is not always sensible.",
+        "Cases near the decision boundary can be routed to a person. Decide in advance how many such cases the review team can handle and how the system behaves when that capacity is reached.",
       ],
       figure: "threshold",
       scene: { miss: 9, limit: 10 },
@@ -41,25 +46,32 @@ export const ninetyPercentConfidence: PostBody = {
     },
   ],
   check: {
-    title: "Before you trust a score",
+    title: "Before trusting a confidence score",
     rows: [
-      { name: "Fresh cases", text: "Measure on cases the model has not seen, from the place where it will work." },
-      { name: "The whole curve", text: "A small average gap can hide a large one near the limit, where the decisions are made." },
-      { name: "Every group", text: "Check each site, device and class by itself. An average hides the one that is wrong." },
-      { name: "The gray zone", text: "Decide who gets the unclear cases, and how many that person can handle in a day." },
+      { text: "Use a calibration set separate from the model-training data." },
+      { text: "Report accuracy and calibration separately." },
+      { text: "Inspect the full reliability curve, not only one average metric." },
+      { text: "Re-evaluate after a site, sensor, model, class distribution or routing change." },
+      { text: "Include an abstention or human-review path for uncertain cases." },
     ],
   },
   mine: {
-    text: "HAigenie watches a hand wash and names each step. Its raw scores could not be compared, because every step had a scale of its own. I fitted a curve for each step, and now the scores of all steps can be read on one scale.",
+    text: [
+      "In HAigenie, which recognizes individual steps in a hand-hygiene video, raw confidence scores were not directly comparable across steps. I fitted a calibration curve for each step so that the resulting probabilities could be interpreted against observed outcomes. The next question is whether that calibration remains valid when the camera, site or operating conditions change.",
+    ],
     links: [
       { label: "HAigenie", href: "/work/hand-hygiene-vision" },
-      { label: "a lab model that states its chances", href: "/research#drift" },
+      { label: "Calibration and model drift", href: "/research#drift" },
     ],
   },
+  refs: [
+    { label: "Toward Calibrated Mixture-of-Experts Under Distribution Shift", href: "https://arxiv.org/abs/2606.20544" },
+  ],
   sources: [
-    { label: "On calibration of modern neural networks", href: "https://arxiv.org/abs/1706.04599", note: "ICML 2017. Reliability diagrams and temperature scaling." },
-    { label: "Revisiting the calibration of modern neural networks", href: "https://arxiv.org/abs/2106.07998", note: "NeurIPS 2021. Newer image models are better calibrated." },
-    { label: "Can you trust your model’s uncertainty?", href: "https://arxiv.org/abs/1906.02530", note: "NeurIPS 2019. What happens when the data moves." },
-    { label: "The foundations of cost-sensitive learning", href: "https://cseweb.ucsd.edu/~elkan/rescale.pdf", note: "IJCAI 2001. Where the formula for the limit comes from." },
+    { label: "On Calibration of Modern Neural Networks", href: "https://arxiv.org/abs/1706.04599", note: "ICML 2017." },
+    { label: "Revisiting the Calibration of Modern Neural Networks", href: "https://arxiv.org/abs/2106.07998", note: "NeurIPS 2021." },
+    { label: "Can You Trust Your Model’s Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift", href: "https://arxiv.org/abs/1906.02530", note: "NeurIPS 2019." },
+    { label: "Toward Calibrated Mixture-of-Experts Under Distribution Shift", href: "https://arxiv.org/abs/2606.20544", note: "ICML 2026." },
+    { label: "The Foundations of Cost-Sensitive Learning", href: "https://cseweb.ucsd.edu/~elkan/rescale.pdf", note: "IJCAI 2001." },
   ],
 };

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { education } from "@shared/content/education";
-import type { RoleStory } from "@shared/content/model";
 import { fullDates, roles } from "@shared/content/roles";
 import { AppLink } from "@/lib/nav";
+import { unbroken } from "./parts";
 
 /** One stop on a line of time: when and where, what and with whom, and what came of it. */
 function Stop({ when, where, name, href, org, now, children }: { when: string; where: string; name: string; href?: string; org: string; now?: boolean; children: ReactNode }) {
@@ -30,23 +30,17 @@ function Stop({ when, where, name, href, org, now, children }: { when: string; w
   );
 }
 
-/** The lines of a position that stand here too, with the name of what they are about before the first of each. */
-const achievements = (of: RoleStory) =>
-  of.contributions.flatMap((c) =>
-    c.items.flatMap((i) => (typeof i === "string" ? [] : [i.key])).map((text, at) => ({ name: at === 0 ? c.short : undefined, text })),
-  );
-
-/** The positions, newest first, each with what it was and what it came to. */
+/** The positions, newest first, each with what it was and what it came to. The whole description stands on its own page. */
 export function Positions({ labelledBy }: { labelledBy: string }) {
   return (
     <ol aria-labelledby={labelledBy} className="timeline">
       {roles.map((r) => (
         <Stop key={r.slug} when={fullDates(r)} where={r.location} name={r.title} href={`/experience/${r.slug}`} org={r.org} now={!r.endIso}>
-          <p className="mt-2.5">{r.brief[0]}</p>
+          <p className="mt-2.5">{unbroken(r.dossier.text)}</p>
           <ul className="timeline-points">
-            {achievements(r).map((a) => (
-              <li key={a.text}>
-                {a.name && <strong>{a.name}.</strong>} {a.text}
+            {r.dossier.points.map((p) => (
+              <li key={p.name}>
+                <strong>{p.name}.</strong> {unbroken(p.text)}
               </li>
             ))}
           </ul>

@@ -5,13 +5,13 @@ import { Container } from "@/components/site/parts";
 import { Viz } from "@/components/viz/Viz";
 import { Blocks } from "./blocks";
 
-/** The page of a project: its name and what it is beside its drawing, a row of facts, and the nine sections of every project. */
+/** The page of a project: its name and what it is beside its drawing, a row of facts, and the eight sections of every project. */
 export function CasePage({ project }: { project: WorkStory }) {
   const { facts, sections } = project.page;
   const [lead, ...more] = project.brief;
   const [name, about] = splitTitle(project.title);
   const row = facts.slice(0, -1);
-  const blocks = (id: CaseSection) => (id === "overview" ? [{ kind: "text" as const, text: more }] : sections[id]);
+  const blocks = (id: CaseSection) => (id === "overview" ? [{ kind: "text" as const, text: [more] }] : sections[id]);
   return (
     <>
       <Container className="pt-8 md:pt-12">

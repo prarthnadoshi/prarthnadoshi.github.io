@@ -15,6 +15,15 @@ const diagram: DiagramSpec = {
     "monitoring faults   faults",
     "review     recorder toolchains",
   ],
+  views: {
+    factory: ["match dms dms", "radars camera monitoring", "lists lists lists"],
+    added: ["auxiliary lidar thermal", "detector detector detector", "match match match"],
+    fusion: ["lists lists .", "tracks above kalman", ". match match", "video highway detector"],
+    v2x: ["radio radio radio", "map map spat", ". central central"],
+    compute: ["map auxiliary detector", "central central battery", "crossing lane lane"],
+    functions: ["central central central", "crossing lane cruise", "monitoring faults faults"],
+    work: ["review recorder toolchains"],
+  },
   groups: [
     {
       id: "factory",

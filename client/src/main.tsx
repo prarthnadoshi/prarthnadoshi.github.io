@@ -4,6 +4,7 @@ import { preloadRoute } from "./app/routes";
 import { showRest } from "./lib/opening";
 import "./index.css";
 // Global so prerendered case study pages are styled before their page chunk loads.
+import "./components/site/way-on.css";
 import "./components/diagram/diagram.css";
 
 const root = document.getElementById("root")!;

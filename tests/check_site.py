@@ -490,6 +490,13 @@ async def press(control):
     await control.press("Enter")
 
 
+ROWS_JS = """() => [...document.querySelectorAll('.disco-line')].filter((l) => {
+  const words = document.createRange();
+  words.selectNodeContents(l);
+  return words.getBoundingClientRect().bottom > Math.min(l.getBoundingClientRect().bottom, l.parentElement.getBoundingClientRect().bottom) + 1;
+}).map((l) => l.innerText)"""
+
+
 async def discovery(browser, motion):
     """ActionBridge in miniature: explore the shop, close the gap it found, then ask, answer and confirm."""
     page = await opened(browser, "/research", reduced_motion=motion)
@@ -501,6 +508,16 @@ async def discovery(browser, motion):
         await figure.evaluate("(f) => f.scrollIntoView({ block: 'center' })")  # It starts by itself when it comes into view.
         await button("Stop exploring").wait_for()
     await button("Explore again").wait_for(timeout=12000)
+    # A note on a second line makes its row taller. On the project page the lists are narrower than here.
+    if motion == "reduce":
+        narrow = await opened(browser, "/work/actionbridge", reduced_motion=motion)
+        await press(narrow.get_by_role("button", name="Let it explore"))
+        await narrow.get_by_role("button", name="Explore again").wait_for(timeout=12000)
+        for width in (1700, 1366, 1240, 390):
+            await narrow.set_viewport_size({"width": width, "height": 850})
+            over = await narrow.evaluate(ROWS_JS)
+            expect(not over, f"discovery at {width}: {over} runs over its row")
+        await narrow.context.close()
     said = figure.locator(".disco-answer")
     answer = said.get_by_role("group", name="Answer")
     confirm = button("Confirm this request")
@@ -720,8 +737,11 @@ async def answers_keyboard(page, figure, where):
         button = await control.evaluate("(c) => c.tagName === 'BUTTON'")
         if button and await control.get_attribute("aria-pressed") == "true":
             continue  # Chosen already, so pressing it changes nothing.
-        before = await said()
+        before, top = await said(), await page.evaluate("scrollY")
         await control.focus()
+        if await control.evaluate("(c) => !!c.closest('.sticky')"):
+            moved = await page.evaluate("scrollY") - top
+            expect(abs(moved) < 2, f"{where}: the page moves by {moved:.0f} pixels when the keyboard reaches control {j + 1}")
         if not button:  # From the left end there is always a step to take.
             await page.keyboard.press("Home")
             before = await said()
@@ -747,7 +767,7 @@ async def post_drawing(browser, path):
         await page.wait_for_timeout(1500)
         box = await figure.bounding_box()
         expect(box["y"] >= 72 and box["y"] + box["height"] <= 780, f"{path}: the drawing beside part {i + 1} runs from {box['y']:.0f} to {box['y'] + box['height']:.0f} in a window of 780")
-        states.add(await figure.inner_text() + str(await figure.locator("[aria-pressed=true]").all_inner_texts()))
+        states.add(await figure.inner_text() + str(await figure.evaluate("(f) => [...f.querySelectorAll('[aria-pressed=true], [aria-checked=true], input:checked')].map((e) => (e.closest('label') ?? e).textContent)")))
     expect(len(states) == parts, f"{path}: {parts} parts show {len(states)} states of the drawing")
     for i in range(parts):
         await page.evaluate(READING_JS, i)
@@ -784,8 +804,8 @@ async def calm_print_and_no_scripts(browser):
     await page.context.close()
     page = await opened(browser, "/work/mindsyncx-platform", java_script_enabled=False)
     expect(await page.locator("main h2").count() > 5 and await page.locator("main h2").last.is_visible(), "a project page needs scripts to show its text")
-    hidden = await page.evaluate("[...document.querySelectorAll('.diagram-part')].filter((p) => p.getBoundingClientRect().width < 40).length")
-    expect(await page.locator(".diagram-part").count() > 20 and not hidden, f"without scripts {hidden} parts of a drawing are not explained")
+    hidden = await page.evaluate("[...document.querySelectorAll('.diagram-whole .diagram-part')].filter((p) => p.getBoundingClientRect().width < 40).length")
+    expect(await page.locator(".diagram-whole .diagram-part").count() > 20 and not hidden, f"without scripts {hidden} parts of a drawing are not explained")
     for path in ("/", "/work/actionbridge", "/research", "/about", "/blogs/from-gps-points-to-whole-trips"):
         await page.goto(f"{BASE}{path}", wait_until="load")
         shut = await page.evaluate("[...document.querySelectorAll('[role=tabpanel]')].filter((e) => !e.getClientRects().length).map((e) => e.id).join(', ')")
@@ -816,7 +836,8 @@ async def dossier_tools_and_pdf(browser):
     expect("prarthana doshi" in text.lower(), f"{href}: the résumé does not open as a PDF with text")
 
 
-SECTIONS = ["Project overview", "The problem", "Results", "Technical work", "System architecture", "Evaluation and release", "Decisions", "Security and controls", "Status and next steps"]
+SECTIONS = ["Project overview", "The problem", "Results", "Technical work", "System architecture", "Evaluation and release", "Decisions", "Security and controls"]
+ROLE_SECTIONS = ["Role overview", "Results", "Key contributions", "Skills and technologies"]
 # What the list beside the text says, what stands over the sections, and the sections that hold nothing.
 SECTIONS_JS = """() => {
   const words = (e) => e.textContent.trim(), parts = [...document.querySelectorAll('[data-chapter]')];
@@ -825,7 +846,7 @@ SECTIONS_JS = """() => {
 
 
 async def project_pages(browser):
-    """Every project has the same nine sections, and its drawing with the words to its right among them. The list of sections follows the reading, and the six stages have their card beside them."""
+    """Every project has the same eight sections, and its drawing with the words to its right among them. The list of sections follows the reading, and the six stages have their card beside them."""
     page = await opened(browser, "/work/actionbridge#decisions", viewport={"width": 1536, "height": 780})
     at = "(id) => { const t = document.getElementById(id).getBoundingClientRect().top; return t > 60 && t < 200; }"
     marked = "document.querySelector('.case-list [aria-current]')?.hash.slice(1)"
@@ -839,9 +860,9 @@ async def project_pages(browser):
     for chapter in reach[1:]:
         await page.locator(f".case-list a[href='#{chapter}']").click()
         await soon(lambda: page.evaluate(f"({at})('{chapter}') && {marked} === '{chapter}'"), f"the list of chapters does not lead to {chapter} and mark it")
-    # The card beside the stages stays whole in the window and acts out the one being read.
-    stage = """(i) => { const row = document.querySelectorAll('.field-list .work-row')[i], card = document.querySelector('.field-list + div .sticky'), b = card.getBoundingClientRect();
-        return row.hasAttribute('data-active') && card.querySelector('.viz-swap + p').textContent === row.querySelector('h3').textContent && b.top > 60 && b.bottom <= innerHeight + 1; }"""
+    # The card beside the stages stays whole in the window and acts out the one being read. Beside the first one, in a low window, its words may still be below.
+    stage = """(i) => { const row = document.querySelectorAll('.field-list .work-row')[i], card = document.querySelector('.field-list + div .sticky'), b = card.getBoundingClientRect(), v = card.querySelector('.viz-swap').getBoundingClientRect(), end = i ? b.bottom : v.bottom - v.height / 20;
+        return row.hasAttribute('data-active') && card.querySelector('.viz-swap + p').textContent === row.querySelector('h3').textContent && b.top > 60 && end <= innerHeight + 1; }"""
     middle = "(i) => { const r = document.querySelectorAll('.field-list .work-row')[i].getBoundingClientRect(); scrollTo({ top: scrollY + (r.top + r.bottom - innerHeight) / 2, behavior: 'instant' }); }"
     stages = await page.locator(".field-list .work-row").count()
 
@@ -852,6 +873,8 @@ async def project_pages(browser):
 
     await soon(still, "the page goes on gliding after a click in the list of chapters", 8)
     expect(stages == 6, f"ActionBridge has {stages} stages")
+    # The pointer rests where the last click was. Over a stage it would choose that one.
+    await page.mouse.move(1, 1)
     for width, height in ((1700, 850), (1366, 650), (1024, 768)):
         await page.set_viewport_size({"width": width, "height": height})
         for i in range(stages):
@@ -863,14 +886,39 @@ async def project_pages(browser):
         what = await page.evaluate("""() => {
           const svg = document.querySelector('.diagram-svg'), list = document.querySelector('.diagram-list');
           if (!svg || !list) return 'has no drawing of how it works';
-          const d = svg.getBoundingClientRect(), parts = [...list.querySelectorAll('.diagram-part')];
-          if (parts.length !== svg.querySelectorAll('.diagram-node').length) return 'explains ' + parts.length + ' parts of ' + svg.querySelectorAll('.diagram-node').length;
+          const d = svg.getBoundingClientRect(), parts = [...list.querySelectorAll('.diagram-part')], drawn = svg.querySelectorAll('.diagram-node:not([data-guest])').length;
+          if (parts.length !== drawn) return 'explains ' + parts.length + ' parts of ' + drawn;
           return parts.some((p) => p.getBoundingClientRect().left < d.right || p.getBoundingClientRect().width < 200) ? 'has words of its drawing elsewhere than on the right' : '';
         }""")
         expect(not what, f"{path} {what}")
         has = await page.evaluate(SECTIONS_JS)
         expect(has["named"] == SECTIONS and has["listed"] == SECTIONS, f"{path} has the sections {has['named']}, its list says {has['listed']}")
         expect(not has["empty"] and has["drawn"] == "architecture", f"{path}: {has['empty']} hold nothing, and the drawing stands in {has['drawn']}")
+        beside = await page.evaluate("[...document.querySelectorAll('#architecture li, #architecture p')].filter((e) => !e.closest('#diagram')).map((e) => e.textContent)")
+        expect(not beside, f"{path}: the drawing already says what stands beside it: {beside}")
+    # Every position is told in the same four sections, and each of its projects is named once.
+    for path in (p for p in routes_from_sitemap() if p.startswith("/experience/")):
+        await page.goto(f"{BASE}{path}", wait_until="domcontentloaded")
+        has = await page.evaluate(SECTIONS_JS)
+        expect(has["named"] == ROLE_SECTIONS and has["listed"] == ROLE_SECTIONS and not has["empty"], f"{path} has the sections {has['named']}, its list says {has['listed']}, {has['empty']} hold nothing")
+        led = await page.evaluate("[...document.querySelectorAll('[data-chapter] a[href^=\"/work/\"]')].map((a) => a.getAttribute('href'))")
+        expect(led and len(led) == len(set(led)), f"{path} leads to a project twice or to none: {led}")
+    # A drawing shows one stage at a time, each within a window, and all stages together explain what the whole one does.
+    for path in (p for p in routes_from_sitemap() if p.startswith("/work/")):
+        await page.goto(f"{BASE}{path}", wait_until="networkidle")
+        whole = await page.evaluate("[...document.querySelectorAll('.diagram-whole .diagram-part button')].map((b) => b.textContent)")
+        told = []
+        for i in range(await page.locator(".diagram-stops li").count()):
+            if i:
+                await page.locator(".diagram-chosen .lab-step").click()
+            told += await page.evaluate("[...document.querySelectorAll('.diagram-chosen .diagram-part button')].map((b) => b.textContent)")
+            tall = await page.evaluate("document.querySelector('.diagram-chosen').offsetHeight")
+            expect(tall < 740, f"{path}: stage {i + 1} of the drawing is {tall}px high")
+            wide = await page.evaluate("(() => { const n = document.querySelector('.diagram-chosen .lab-step'); return n.getBoundingClientRect().right - n.parentElement.getBoundingClientRect().right })()")
+            expect(wide < 1, f"{path}: the button to stage {i + 2} is {wide}px too wide")
+        expect(sorted(told) == sorted(whole) and len(whole) > 15, f"{path}: the stages explain {len(told)} parts, the whole drawing {len(whole)}")
+        await page.locator(".diagram-switch").click()
+        expect(await page.locator(".diagram-whole .diagram-svg").is_visible(), f"{path}: the whole drawing does not open")
     # The former addresses of two projects lead on, also to a chapter.
     for was, now in (("rea", "actionbridge"), ("om365-hrms", "om365")):
         await page.goto(f"{BASE}/work/{was}#decisions", wait_until="networkidle")
@@ -897,6 +945,8 @@ async def home_sections(browser):
     expect(len(papers) == 2 and all(len(p) == 4 and p[0].startswith("/research#") and p[1].startswith("https://ieeexplore.ieee.org/") and p[2].startswith("https://arxiv.org/") and p[3].startswith("/work/") for p in papers), f"home: the papers lead to {papers}")
     tops = await page.evaluate("() => [...document.querySelectorAll('#research li')].map((li) => Math.round(li.children[2].getBoundingClientRect().top))")
     expect(len(set(tops)) == 1, f"home: the texts of the papers start at {tops}")
+    await page.get_by_role("link", name="Connect with me").click()
+    await soon(lambda: page.evaluate("(() => { const r = document.querySelector('#contact').getBoundingClientRect(); return r.top > 60 && r.bottom <= innerHeight + 1 })()"), "home: Connect with me does not lead to the ending")
     link = page.locator("#research li").first.get_by_role("link", name="The engineering behind it")
     await link.click()
     await page.wait_for_url("**/work/telematics-at-scale")

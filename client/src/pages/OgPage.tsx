@@ -77,7 +77,7 @@ export default function OgPage({ slug }: { slug: string }) {
           {card.title}
           {card.accent && <em> {card.accent}</em>}
         </h1>
-        <p className="mt-6 line-clamp-4 text-[27px] leading-[1.3]">{unbroken(card.line)}</p>
+        <p className="mt-6 line-clamp-5 text-[27px] leading-[1.3]">{unbroken(card.line)}</p>
         <p className="mb-auto mt-6 text-[23px] font-medium text-white/75">{card.foot}</p>
       </div>
     </div>

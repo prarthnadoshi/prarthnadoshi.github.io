@@ -19,6 +19,17 @@ const diagram: DiagramSpec = {
     "contracts ci        qa",
     "rollback  release   review",
   ],
+  views: {
+    apps: ["field field manager", "mobile sync web", "api api roles"],
+    backend: ["mobile sync web", "api api roles", "leads leads leads"],
+    leadcare: [". cards itinerary", "leads leads leads", "api . imports"],
+    quotation: ["transport itinerary itinerary", "hotels quote limits", "versions versions leads", "proposal proposal proposal", "views views statefn"],
+    states: ["proposal proposal proposal", "statefn statefn trip", "repair bookings trigger", "reactions reactions events"],
+    money: ["desk desk reactions", "bookings . postgres", "payments reports expenses", "accounts accounts accounts"],
+    dbjobs: ["scheduler scheduler scheduler", "postgres postgres postgres", "accounts compat compat"],
+    people: ["field manager office", "mobile web web"],
+    shipping: ["contracts contracts ci", "rollback qa qa", "release release review"],
+  },
   groups: [
     {
       id: "people",

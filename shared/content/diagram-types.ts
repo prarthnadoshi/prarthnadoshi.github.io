@@ -114,6 +114,11 @@ export interface DiagramSpec {
    * part that is two or three columns wide (or two rows high), and "." for an empty place.
    */
   grid: string[];
+  /**
+   * For a drawing too long to scroll through: a small grid for each group, by its id, in the order they are read. A grid
+   * names all parts of its group and may name parts of others that it leads to. The page then shows one group at a time.
+   */
+  views?: Record<string, string[]>;
   /** In the order of the list. */
   groups: DiagramGroup[];
   edges: DiagramEdge[];

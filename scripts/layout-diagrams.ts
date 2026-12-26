@@ -17,6 +17,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DiagramLayout, DiagramSpec } from "../shared/content/diagram-types.ts";
+import { viewsOf } from "../shared/content/diagram-views.ts";
 import { DIAGRAM_FONT, DIAGRAM_METRICS as M } from "../shared/diagram-metrics.ts";
 import { layOut, type Measure, verify, words } from "./lib/diagram-layout.ts";
 
@@ -78,9 +79,11 @@ function measureMissing(cache: Cache, items: Item[]) {
 
 // ---------- run ----------
 
-const specs: DiagramSpec[] = only.length
+const whole: DiagramSpec[] = only.length
   ? await Promise.all(only.map(async (id) => (await import(`../${DIR}/${id}.ts`)).default as DiagramSpec))
   : (await import("../shared/content/diagrams/index.ts")).diagramSpecs;
+// A long drawing also has one for each of its stages.
+const specs = whole.flatMap((s) => [s, ...viewsOf(s)]);
 
 const cache = readCache(sha(readFileSync(DIAGRAM_FONT.file)));
 measureMissing(cache, specs.flatMap(itemsOf));

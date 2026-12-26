@@ -15,6 +15,16 @@ const diagram: DiagramSpec = {
     "finished finished   .",
     "app      papers     tools",
   ],
+  views: {
+    raw: ["movement movement events", "summary flatten flatten"],
+    number: ["movement movement movement", "summary sort ranges", "numbers numbers rewrite"],
+    rewrite: [". valhalla rewrite", "partitions partitions ranges", ". join join"],
+    match: ["partitions osm osm", "valhalla valhalla outputs", "join join join"],
+    join: ["outputs partitions partitions", "join join onerow", "slurm slurm matched", ". duplicates compare"],
+    check: ["tools checks duplicates", "finished finished finished", "app . papers"],
+    events: ["flatten flatten flatten", "eventtrips events .", "kdtree osm .", "attributes compare compare"],
+    use: ["finished finished finished", "app papers tools"],
+  },
   groups: [
     {
       id: "raw",

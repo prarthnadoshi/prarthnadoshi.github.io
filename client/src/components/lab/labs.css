@@ -87,64 +87,11 @@
 .lab-stage.back .lab-way {
   justify-content: flex-start;
 }
-.lab-step {
-  position: relative;
-  display: flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 999px;
-  background: rgb(var(--c-accent));
-  padding: 0.5rem 1.25rem;
-  color: rgb(var(--c-on-accent));
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.15;
-  white-space: nowrap;
-}
 .lab-stage:not(.back) .lab-step {
   flex-direction: row-reverse;
 }
-.lab-step svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex: none;
-  animation: lab-nudge 800ms ease-in-out infinite alternate;
-}
 .lab-stage.back .lab-step svg {
   --nudge: -0.25rem;
-}
-.lab-step::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    0 0 0 0.25rem rgb(var(--t-1) / 0.45),
-    0 0 1.5rem 0.375rem rgb(var(--t-1) / 0.85);
-  opacity: 0.8;
-  animation: lab-glow 800ms ease-in-out infinite alternate;
-}
-.lab-step:hover::before,
-.lab-step:focus-visible::before {
-  opacity: 1;
-  animation: none;
-}
-@keyframes lab-glow {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes lab-nudge {
-  from {
-    transform: none;
-  }
-  to {
-    transform: translateX(var(--nudge, 0.25rem));
-  }
 }
 @media (min-width: 1024px) {
   .lab-stage {

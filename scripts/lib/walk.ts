@@ -32,5 +32,5 @@ export function* stringLists(value: unknown, path = ""): Generator<{ path: strin
   else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) if (!NOT_PROSE.has(k)) yield* stringLists(v, path ? `${path}.${k}` : k);
 }
 
-/** A project's "role" is the slug of a role page; the "role" among its facts is a sentence. A "scene" sets the drawing of a post. */
-export const isProse = (h: StringHit) => !NOT_PROSE.has(h.key) && !h.path.includes(".scene.") && !(h.key === "role" && !h.path.includes(".facts."));
+/** A project's "role" is the slug of a role page; the "role" among its facts is a sentence. A "scene" sets the drawing of a post, "views" the parts in each step of a diagram. */
+export const isProse = (h: StringHit) => !NOT_PROSE.has(h.key) && !/\.(scene|views)\./.test(h.path) && !(h.key === "role" && !h.path.includes(".facts."));

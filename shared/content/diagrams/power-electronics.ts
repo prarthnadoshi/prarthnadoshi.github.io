@@ -17,6 +17,17 @@ const diagram: DiagramSpec = {
     "nocore   outputs    ramp",
     "released released   faults",
   ],
+  views: {
+    sense: ["mains mains mains", "capture sync sync", ". square ."],
+    reference: ["setpoint setpoint setpoint", "angle angle angle"],
+    mcu: ["square setpoint setpoint", "capture timer timer", "trains pairs angle", "mic . softstart"],
+    drivers: ["trains trains .", "mic ptrans ptrans", "opto opto bridge"],
+    stage: ["mains mains ptrans", "link bridge bridge", "lv20 ct ct"],
+    protect: ["link link bridge", "comparator lv20 ct", "trips trips trips", "relay trains ."],
+    supply: ["mains mains mains", "sync sync bridge"],
+    cards: ["isolation isolation isolation", "clamp levels deadtime", "module module ."],
+    tests: ["outputs outputs outputs", "released ramp nocore", "faults faults ."],
+  },
   groups: [
     {
       id: "supply",

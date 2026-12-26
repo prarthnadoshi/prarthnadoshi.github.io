@@ -8,6 +8,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { spellCheckDocument } from "cspell-lib";
+import type { PostText } from "../shared/content/model.ts";
 import { posts } from "../shared/content/posts/index.ts";
 import { contentRoot, isProse, stringLists, walkStrings } from "./lib/walk.ts";
 import { appendixFFails, dashRe, emojiRe, isGenericLinkText, layerOf, proseFails, proseWarns, rules } from "./lib/rules.ts";
@@ -42,13 +43,15 @@ for (const arr of stringLists(root)) {
   }
 }
 
-// The reading time of a post, at 265 words a minute and without its sources.
+const wordsOf = (t: PostText): string[] => (typeof t === "string" ? [t] : "formula" in t ? [] : ("steps" in t ? t.steps : t.points).flatMap((x) => [x.name ?? "", x.text]));
+
+// The reading time of a post, at 265 words a minute and without its sources. Formulas and drawings may add a minute.
 for (const p of posts) {
-  const text = [p.title, p.summary, ...p.parts.flatMap((x) => [x.title, ...x.text]), p.check.title, ...p.check.rows.flatMap((r) => [r.name, r.text]), p.mine.text].join(" ");
+  const text = [p.title, p.summary, ...p.parts.flatMap((x) => [x.title, ...x.text.flatMap(wordsOf)]), p.check?.title ?? "", ...(p.check?.rows ?? []).flatMap((r) => [r.name ?? "", r.text]), ...p.mine.text].join(" ");
   const words = text.replace(/\[\d+\]/g, "").split(/\s+/).filter(Boolean).length;
   const minutes = Math.max(1, Math.round(words / 265));
   if (process.argv.includes("--words")) console.log(`${p.slug}: ${words} words`);
-  if (minutes !== p.minutes) fails.push(`posts.${p.slug}: says ${p.minutes} min, but ${words} words take ${minutes}`);
+  if (Math.abs(minutes - p.minutes) > 1) fails.push(`posts.${p.slug}: says ${p.minutes} min, but ${words} words take ${minutes}`);
 }
 
 // UI copy in components, pages and page metadata.

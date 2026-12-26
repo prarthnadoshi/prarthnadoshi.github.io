@@ -17,21 +17,11 @@ export const dossier = {
 };
 
 /** What a reader with ten seconds needs. */
-export const glance: { name: string; text?: string; items?: string[]; links?: TextLink[] }[] = [
-  { name: "Current role", text: "Project Manager, AI Products at MindSyncX Labs and Cognisun, February 2026 to present." },
-  { name: "Experience", text: "AI product management, data science, machine learning research, autonomous vehicle development and industrial power electronics." },
-  { name: "Location", text: "Ahmedabad, Gujarat, India." },
-  {
-    name: "Selected achievements",
-    items: [
-      "Designed and built ActionBridge, a system that discovers web application functionality and converts it into verified actions for AI agents.",
-      "Improved SyncX’s answer accuracy from 72% to 86% through structured evaluation and model improvement.",
-      "Led eight AI and software products, with five reaching production.",
-      "Processed 59 billion connected-vehicle GPS points into 121 million research-ready trips at Virginia Tech.",
-    ],
-  },
-  { name: "Education", items: ["MS in Computer Engineering, Virginia Tech, GPA 3.96/4.00.", "BE in Power Electronics, Vishwakarma Government Engineering College, CGPA 8.47/10."] },
-  { name: "Research and publications", text: "Two research papers published at IEEE ITSC 2025.", links: ieeePages },
+export const glance: { name: string; items: { text: string; more?: string }[]; links?: TextLink[] }[] = [
+  { name: "Current role", items: [{ text: "Project Manager, AI Products", more: "MindSyncX Labs and Cognisun, Ahmedabad, India" }, { text: "Eight AI and software products", more: "Five of them in production" }] },
+  { name: "Experience", items: [{ text: "AI products and data science", more: "MindSyncX Labs, Cognisun and Datakalp" }, { text: "Vehicles and power electronics", more: "Virginia Tech and RAM Enterprise" }] },
+  { name: "Education", items: [{ text: "MS in Computer Engineering", more: "Virginia Tech, GPA 3.96/4.00" }, { text: "BE in Power Electronics", more: "Vishwakarma Government Engineering College, CGPA 8.47/10" }] },
+  { name: "Research", items: [{ text: "Two papers at IEEE ITSC 2025", more: "Connected-vehicle data and road matching, Virginia Tech" }], links: ieeePages },
 ];
 
 /** The skills, by kind. */

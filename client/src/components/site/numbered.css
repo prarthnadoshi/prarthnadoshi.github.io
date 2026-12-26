@@ -16,6 +16,9 @@
   .case-facts.of-4 {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 0.8fr) minmax(0, 1.5fr);
   }
+  .case-facts.of-3 {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+  }
   .case-facts.of-post {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 1.8fr);
   }

@@ -19,6 +19,16 @@ const diagram: DiagramSpec = {
     "compare   compare  pipelines",
     "synthetic datasets .",
   ],
+  views: {
+    signal: ["sensor sensor .", "buffer highpass block", "fft fourth fourth"],
+    time: ["buffer buffer buffer", "stats hjorth entropy", "features features features"],
+    spectrum: ["cepstrum fft .", "buffer shape welch", "octaves octaves speckurt"],
+    bearing: ["parts rectify .", "envspec geometry .", "rates rates bandpass"],
+    shaft: ["measured mesh search", "rates . orders", "speed speed speed"],
+    health: ["velocity hum noise"],
+    result: ["entropy speckurt parts", "features features features"],
+    builds: ["arm python x86", "compare compare pipelines", "datasets synthetic synthetic"],
+  },
   groups: [
     {
       id: "signal",

@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, type LucideIcon } from "lucide-react";
-import type { Result, Row, TextLink } from "@shared/content/model";
+import type { Row, TextLink } from "@shared/content/model";
 import { Title } from "@/components/motion/Title";
 import { Button } from "@/components/ui/button";
 import { AppLink } from "@/lib/nav";
@@ -11,18 +11,17 @@ export function Container({ children, className }: { children: ReactNode; classN
 }
 
 /**
- * A titled part of a page. With `aside`, the title stays in the left column while the content passes beside it. With
- * `columns`, the two paragraphs of the introduction stand next to each other.
+ * A titled part of a page. With `columns`, the two paragraphs of the introduction stand next to each other.
  */
-export function Section({ id, title, intro, children, aside = false, columns = false, tint = false, className }: { id: string; title: string; intro?: ReactNode; children: ReactNode; aside?: boolean; columns?: boolean; tint?: boolean; className?: string }) {
+export function Section({ id, title, intro, children, columns = false, tint = false, className }: { id: string; title: string; intro?: ReactNode; children: ReactNode; columns?: boolean; tint?: boolean; className?: string }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn("py-16 md:py-24", tint && "bg-bench", className)}>
-      <Container className={cn(aside && "grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]")}>
-        <div className={aside ? "self-start lg:sticky lg:top-28" : "mb-9 md:mb-11"}>
+      <Container>
+        <div className="mb-9 md:mb-11">
           <Title id={`${id}-title`} className="text-h2">
             {title}
           </Title>
-          {intro && <div className={cn("mt-4 text-quiet", !aside && "text-lead", columns ? "grid gap-x-16 gap-y-3 lg:grid-cols-2" : "space-y-3")}>{intro}</div>}
+          {intro && <div className={cn("mt-4 text-lead text-quiet", columns ? "grid gap-x-16 gap-y-3 lg:grid-cols-2" : "space-y-3")}>{intro}</div>}
         </div>
         <div className="min-w-0">{children}</div>
       </Container>
@@ -40,15 +39,6 @@ export function PageTop({ children, visual, below }: { children: ReactNode; visu
       </div>
       {below}
     </Container>
-  );
-}
-
-/** The way back to the list a page belongs to, above its title. */
-export function BackLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <AppLink href={href} className="link mb-4 inline-flex min-h-[2.5rem] items-center text-[1rem] font-medium text-quiet">
-      {children}
-    </AppLink>
   );
 }
 
@@ -92,21 +82,6 @@ export function Names({ of }: { of: string[] }) {
         </Fragment>
       ))}
     </>
-  );
-}
-
-/** Measured results: the number first, then what it counts and where it comes from. */
-export function Results({ results, className }: { results: Result[]; className?: string }) {
-  return (
-    <dl className={cn("labels grid gap-x-12 md:grid-cols-3", className)}>
-      {results.map((r) => (
-        <div key={r.label} className="ruled flex flex-col py-5 md:py-6">
-          <dt className="order-2 mt-1.5 font-semibold leading-snug">{r.label}</dt>
-          <dd className="order-1 font-serif text-[clamp(2.375rem,3.6vw,3.25rem)] leading-none tracking-[-0.02em] text-accent">{r.value}</dd>
-          <dd className="order-3 mt-2 text-small text-quiet">{r.context}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 

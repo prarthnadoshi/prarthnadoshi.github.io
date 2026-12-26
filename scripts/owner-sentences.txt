@@ -16,7 +16,7 @@ Produce the request the application would actually receive.
 For generated actions, evaluation tests whether the selected operation and its parameters match the application’s observed behaviour.
 Another planned direction is to introduce signed execution tokens so that approved actions can also be triggered through channels such as phone-based agents and automated workflows, without depending on the user’s active browser.
 How much context does a model actually need to select the correct operation from hundreds of available actions?
-Since taking ownership of its evaluation and improvement program, we have increased answer accuracy on our test set from 72% to 86%, and improved the retrieval of relevant passages from 73% to 91%.
+Since taking ownership of its evaluation and improvement program, we have increased answer accuracy on our test set from 72% to 92%, and improved the retrieval of relevant passages from 73% to 91%.
 I introduced a structured evaluation program to understand where the system was failing and which improvements were actually worth implementing.
 This prevents the model from establishing its own evidence simply by generating a plausible citation.
 These decisions were important because improving an AI product is not simply about adding more models.
@@ -72,3 +72,30 @@ Observation of output-voltage regulation and phase-current behaviour.
 Processors require low-voltage power at very high currents.
 I enjoy working across these areas, understanding not just how a technology works, but how it can be applied to solve meaningful problems.
 For me, building a good product means bringing together sound engineering, practical thinking and a clear understanding of what users actually need.
+The challenge was to discover what an application can actually do without guessing its API structure or inventing required values.
+Preserved image proportions with padding instead of simply increasing model input size.
+A video-based system that identifies individual hand-washing steps and measures their timing, not just whether a wash occurred.
+A compliance system needs reliable timing and duration, not simply a predicted step label.
+Used fixed evaluation conditions to compare model versions fairly.
+Led delivery of AtithiOne, a travel CRM covering the customer journey from enquiry and quotation to booking, payment and trip operations.
+Added server-side citation checks so that a model cannot establish its own evidence simply by generating a plausible reference.
+Uses fixed static buffers and does not depend on dynamic memory allocation.
+What probability calibration means, how to check whether 90% confidence is really correct nine times in ten, why temperature scaling helps, and what changes under distribution shift.
+A 2026 study evaluated agents on 507 stateful business workflows with 20 attempts per task. It distinguishes two useful measures: pass@20, where at least one of 20 attempts succeeds, and all-20 success, where every attempt succeeds. For GPT-5.4 in that benchmark, pass@1 was 65.36%, pass@20 was 91.12%, but the all-20 measure was 30.62%. Finding one successful path is very different from reproducing it consistently. These are benchmark results, not universal production failure rates, but they show why repeated trials matter. Thinkingbox, 2026.
+That is a statistical guide, not a release certificate. It assumes the tests represent the conditions in which the agent will operate. A test set made of easy, repeated examples cannot establish reliability on rare or high-impact workflows.
+Log the request, proposed action, approval, parameters actually executed, outcome and any retry.
+The useful question is about the journey
+A vehicle stopping at a traffic signal has not necessarily ended its trip. The same is true of a railway crossing or a short pickup. A long stop at a shop may be the end of one journey and the start of another.
+A fixed dwell-time threshold makes this decision simple, but not necessarily correct. A short threshold can split one journey into several trips. A long threshold can merge separate journeys. The right rule depends on sampling frequency, the purpose of the analysis, the available vehicle signals and the definition of a trip used by the study.
+Match the route, not just the nearest point
+Once trips are reconstructed, the storage layout should support the questions analysts actually ask. Keep trip identifiers and timestamps consistent, organize data into manageable partitions, and sort within those partitions by useful keys such as vehicle, time or trip identifier.
+I led the student team that built a four-phase interleaved buck converter and developed its firmware. The four switching signals were generated from a common clock with fixed 90-degree offsets. That project made the distinction between a clean timing diagram and measured hardware behavior very concrete.
+Does each citation point to a passage that actually supports the sentence beside it?
+Weak citations need source-level validation, not just citation formatting.
+A model can have high accuracy and still be overconfident. It can also be well calibrated but not very accurate. Those are different properties, so measure both.
+Because the same scalar is applied to every logit, the predicted class ranking does not change. The model’s decisions do not become more accurate simply because the probabilities look better. The purpose is to make the confidence scores better match observed frequencies on a representative calibration set.
+The value of 800 V DC is therefore not just a higher bus voltage. It is the opportunity to reconsider where conversion happens, how power is distributed across rows and racks, and how the whole system is monitored.
+The standards picture is still developing. A December 2026 Schneider Electric guide notes that no single standard currently covers an entire 800 VDC data center. It also notes that IEEE 1584-2018 covers AC arc-flash calculations, while a separate DC arcing-fault guide is in development. Solid-state breakers can be useful, but they are not automatically required for every architecture; protection must be selected from the system-level fault and energy analysis. 800 VDC standards and safety.
+Schneider Electric, December 15, 2026.
+Recent research is moving in this direction. A 2025 preprint, PE-TSFM, uses 141 million unlabeled timestamps from an operating converter to pre-train a power-electronics time-series model and reports 92% accuracy under unseen operating conditions in its experiments. A June 2026 study in Measurement: Energy reports more than 95% detection accuracy and fewer than 4% false alarms for an online capacitor-aging method evaluated on simulated ripple-voltage data under varying operating conditions. A separate 2026 IEEE study uses physics-informed simulation-to-hardware alignment on a three-phase traction inverter and reports 98.9% classification accuracy in its test setup. Both results are encouraging, but neither is a guarantee of performance on a different converter or field installation. PE-TSFM, the 2026 HTM study and the IEEE simulation-to-hardware study.
+I have worked on streaming vibration-feature extraction for ARM hardware, where the goal was to preserve useful machine-condition information while reducing the data that needs to be stored or transmitted. That work leads to a research question I want to explore further in power electronics: can phase-level electrical signatures reveal which part of a converter is degrading, using measurements the converter already produces?

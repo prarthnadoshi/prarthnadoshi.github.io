@@ -78,10 +78,10 @@
 }
 /*
  * Where the column is narrow, it holds what each stage does, and a part is explained level with its card while it is marked.
- * Without scripts nothing can be marked, so all of it stands there.
+ * Without scripts nothing can be marked, so all of it stands there. A single stage has room for all of it too.
  */
 @container diagram (min-width: 60rem) and (max-width: 63.99rem) {
-  [data-motion] .diagram-part {
+  [data-motion] .diagram-part:not(.diagram-chosen *) {
     position: absolute;
     z-index: 1;
     top: calc(var(--card) + 0.375rem);
@@ -92,11 +92,11 @@
     padding: 0.625rem 0.75rem 0.625rem 2.375rem;
     box-shadow: 0 0 0 0.375rem var(--dg-fill);
   }
-  [data-motion] .diagram-part > .diagram-icon {
+  [data-motion] .diagram-part:not(.diagram-chosen *) > .diagram-icon {
     left: 0.875rem;
     top: 0.75rem;
   }
-  [data-motion] .diagram-part:not([data-active]) {
+  [data-motion] .diagram-part:not([data-active], .diagram-chosen *) {
     right: auto;
     width: 1px;
     height: 1px;
@@ -105,7 +105,7 @@
     clip-path: inset(50%);
   }
   /* It may cover some of the column, which steps back like the rest of the drawing. */
-  .diagram-list:has([data-active]) :is(.diagram-stage-name, .diagram-stage-text) {
+  .diagram-list:not(.diagram-chosen *):has([data-active]) :is(.diagram-stage-name, .diagram-stage-text) {
     opacity: 0.4;
   }
 }
@@ -193,6 +193,13 @@
 .diagram-node-sub {
   fill: var(--dg-muted);
   font-size: 14px;
+}
+
+/* In the drawing of one stage: parts of others, which lead to their stage. */
+.diagram-node[data-guest] .diagram-shape rect {
+  fill: var(--dg-frame);
+  stroke: var(--dg-muted);
+  stroke-dasharray: 6 4;
 }
 
 /* The part pointed at or picked, its lines and what they lead to; the rest steps back. */
@@ -337,6 +344,23 @@
   line-height: 1;
 }
 
+.diagram-links b {
+  color: var(--dg-ink);
+  font-weight: 500;
+}
+.diagram-links li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+.diagram-links svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  transform: translateY(0.125rem);
+}
+
 /* The list on its own */
 @container diagram (max-width: 59.99rem) {
   .diagram-part {
@@ -351,22 +375,6 @@
   }
   .diagram-part-sub {
     color: var(--dg-ink);
-  }
-  .diagram-links b {
-    color: var(--dg-ink);
-    font-weight: 500;
-  }
-  .diagram-links li {
-    display: flex;
-    align-items: baseline;
-    gap: 0.375rem;
-    margin-top: 0.25rem;
-  }
-  .diagram-links svg {
-    flex: none;
-    width: 0.875rem;
-    height: 0.875rem;
-    transform: translateY(0.125rem);
   }
 }
 
@@ -402,5 +410,129 @@
   .diagram-list {
     --wrap: wrap;
     text-align: justify;
+  }
+}
+
+/*
+ * A long drawing, one stage at a time (Stages in DiagramFigure.tsx): the steps on a line, what stands beside them below,
+ * and the chosen one. Without scripts and on paper the whole drawing stands here instead.
+ */
+.diagram-stages {
+  container: stages / inline-size;
+  --dg-ink: rgb(var(--c-ink));
+  --dg-muted: rgb(var(--c-quiet));
+  --dg-accent: rgb(var(--c-accent));
+  --dg-fill: rgb(var(--c-paper));
+}
+html:not([data-motion]) :is(.diagram-stops, .diagram-chosen),
+[data-motion] .diagram-stages:not([data-all]) > .diagram-whole {
+  display: none;
+}
+.diagram-stops {
+  scroll-margin-top: calc(var(--header) + 1.5rem);
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+.diagram-stops :is(ol, ul) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.diagram-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.diagram-stops ul.diagram-row {
+  justify-content: flex-start;
+  gap: 0.625rem;
+}
+.diagram-chosen .lab-step {
+  margin-top: 0.75rem;
+}
+.diagram-stops ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+.diagram-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border: 1px solid rgb(var(--c-rule));
+  border-radius: 6px;
+  background: var(--dg-fill);
+  padding: 0.375rem 0.875rem;
+  color: var(--dg-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.diagram-stops ol .diagram-stop {
+  width: 100%;
+  height: 100%;
+  padding-inline: 0.625rem;
+}
+.diagram-stop .diagram-icon {
+  color: inherit;
+}
+.diagram-stop:hover {
+  border-color: var(--dg-accent);
+  color: var(--dg-accent);
+}
+.diagram-stop:hover .diagram-badge {
+  background: var(--dg-accent);
+}
+.diagram-stop[aria-pressed="true"] {
+  border-color: var(--dg-accent);
+  background: var(--dg-accent);
+  color: rgb(var(--c-on-accent));
+}
+.diagram-stop[aria-pressed="true"] .diagram-badge {
+  background: rgb(var(--c-on-accent));
+  color: var(--dg-accent);
+}
+@container stages (min-width: 48rem) {
+  .diagram-stops ol {
+    grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .diagram-stops ol > li {
+    position: relative;
+  }
+  /* The line from one step to the next. */
+  .diagram-stops ol > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 1rem;
+    height: 2px;
+    background: var(--dg-accent);
+  }
+  .diagram-stops ol .diagram-stop {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.625rem 0.25rem;
+    text-align: center;
+  }
+}
+@media print {
+  .diagram-stops,
+  .diagram-chosen {
+    display: none !important;
+  }
+  .diagram-whole {
+    display: block !important;
   }
 }

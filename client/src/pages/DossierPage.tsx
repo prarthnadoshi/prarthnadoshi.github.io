@@ -5,11 +5,9 @@ import { menu } from "@shared/content/menu";
 import { documents } from "@shared/content/person";
 import { Title } from "@/components/motion/Title";
 import { Contact } from "@/components/site/Contact";
-import { Reach } from "@/components/site/Reach";
 import { Degrees, Positions } from "@/components/site/Timeline";
 import { Toolkit } from "@/components/site/Toolkit";
 import { Container, LinkList, Section, unbroken } from "@/components/site/parts";
-import { cn } from "@/lib/utils";
 import "@/components/site/selected.css";
 
 /** Everything a résumé holds, with the résumés and the academic CV as files. No phone number: the site never shows it. */
@@ -21,7 +19,6 @@ export default function DossierPage() {
         <h1 className="mt-3 text-h1">{dossier.title}</h1>
         <p className="mt-4 text-h3 font-semibold text-accent">{dossier.line}</p>
         <p className="mt-5 text-lead">{dossier.text}</p>
-        <Reach large className="mt-6" />
         <ul className="mt-10 grid gap-5 md:grid-cols-3">
           {Object.values(documents).map((d) => (
             <li key={d.href} className="picked group p-6">
@@ -45,23 +42,19 @@ export default function DossierPage() {
           <Title id="scan-title" className="text-h2">
             10-second overview
           </Title>
-          <dl className="mt-8 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
-            {glance.map((g) => (
-              <div key={g.name} className={cn("ruled py-6", g.items && (g.items.length > 2 ? "sm:col-span-full" : "lg:col-span-2"))}>
-                <dt className="text-small text-quiet">{g.name}</dt>
-                {g.text && <dd className="mt-1.5 text-[1.1875rem] font-semibold leading-[1.4]">{g.text}</dd>}
-                {g.links && (
-                  <dd className="mt-1.5">
-                    <LinkList links={g.links} />
+          <dl className="labels mt-8 grid gap-x-12 sm:grid-cols-2 xl:grid-cols-4">
+            {glance.map((f) => (
+              <div key={f.name} className="ruled py-5 md:py-6">
+                <dt className="text-small text-quiet">{f.name}</dt>
+                {f.items.map((i) => (
+                  <dd key={i.text} className="mt-1.5 [&+&]:mt-4">
+                    <span className="block text-[1.1875rem] font-semibold leading-[1.4]">{i.text}</span>
+                    {i.more && <span className="mt-1 block text-small text-quiet">{unbroken(i.more)}</span>}
                   </dd>
-                )}
-                {g.items && (
-                  <dd>
-                    <ul className={cn("mt-1.5 grid gap-x-12 gap-y-4 text-[1.1875rem] font-semibold leading-[1.4] sm:grid-cols-2", g.items.length > 2 && "xl:grid-cols-4")}>
-                      {g.items.map((t) => (
-                        <li key={t}>{unbroken(t)}</li>
-                      ))}
-                    </ul>
+                ))}
+                {f.links && (
+                  <dd className="mt-4 text-small">
+                    <LinkList links={f.links} />
                   </dd>
                 )}
               </div>

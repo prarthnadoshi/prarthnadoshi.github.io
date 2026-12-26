@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { postHeads } from "@shared/content/blogs";
-import type { Post } from "@shared/content/model";
+import type { Formula, Post, PostPoint, PostText, TextLink } from "@shared/content/model";
 import { postBySlug } from "@shared/content/posts";
 import { splitTitle, workBySlug } from "@shared/content/work";
 import { NoteFigure } from "@/components/notes";
@@ -30,7 +30,8 @@ function Article({ post }: { post: Post }) {
     const project = workBySlug(href.replace("/work/", ""));
     return project ? [{ label: splitTitle(project.title)[0], href }] : [];
   });
-  const rows = post.check.rows;
+  const { check, refs } = post;
+  const rows = check?.rows ?? [];
   return (
     <article>
       <Container className="pt-8 md:pt-12">
@@ -57,41 +58,47 @@ function Article({ post }: { post: Post }) {
             content: (
               <>
                 <div className="space-y-4 text-quiet">
-                  {part.text.map((t) => (
-                    <p key={t}>
-                      <Cited text={t} />
-                    </p>
+                  {part.text.map((t, k) => (
+                    <Piece key={k} of={t} refs={refs} />
                   ))}
                 </div>
                 <NoteFigure of={part} className="mt-8 lg:hidden" />
               </>
             ),
           })),
-          {
+          ...(check ? [{
             id: "check",
-            title: post.check.title,
+            title: check.title,
             content: (
               <ul className="cells lg:grid-cols-2">
                 {rows.map((r, i) => (
-                  <li key={r.name} className={cn(rows.length % 2 === 1 && i === rows.length - 1 && "lg:col-span-2")}>
-                    <h3 className="text-h3">{r.name}</h3>
-                    <p className="mt-3 text-quiet">
-                      <Cited text={r.text} />
+                  <li key={r.text} className={cn(rows.length % 2 === 1 && i === rows.length - 1 && "lg:col-span-2")}>
+                    {r.name && <h3 className="mb-3 text-h3">{r.name}</h3>}
+                    <p className="text-quiet">
+                      <Linked text={r.text} refs={refs} />
                     </p>
                   </li>
                 ))}
               </ul>
             ),
-          },
+          }] : []),
           {
             id: "own-work",
             title: "From my own work",
             content: (
               <div className="space-y-4 text-quiet">
-                <p>{post.mine.text}</p>
-                <p>
-                  See <LinkList links={post.mine.links} />.
-                </p>
+                {post.mine.text.map((t) => (
+                  <p key={t}>{unbroken(t)}</p>
+                ))}
+                <ul className="list-disc space-y-1.5 pl-5 marker:text-accent">
+                  {post.mine.links.map((l) => (
+                    <li key={l.href}>
+                      <AppLink href={l.href} className="link">
+                        {l.label}
+                      </AppLink>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ),
           },
@@ -121,20 +128,54 @@ function Article({ post }: { post: Post }) {
   );
 }
 
-/** A text in which "[2]" leads to the second source. */
-function Cited({ text }: { text: string }) {
+/** One piece of the text of a part. */
+function Piece({ of, refs }: { of: PostText; refs: TextLink[] }) {
+  if (typeof of === "string") return <p><Linked text={of} refs={refs} /></p>;
+  if ("formula" in of) return <Shown {...of.formula} />;
+  const steps = "steps" in of;
+  const List = steps ? "ol" : "ul";
+  const points: PostPoint[] = steps ? of.steps : of.points;
+  return (
+    <List className={cn("space-y-2 marker:text-accent", steps ? "list-decimal pl-6" : "list-disc pl-5")}>
+      {points.map((p) => (
+        <li key={p.text}>
+          {p.name && <strong className="font-semibold text-ink">{p.name}: </strong>}
+          <Linked text={p.text} refs={refs} />
+        </li>
+      ))}
+    </List>
+  );
+}
+
+function Shown({ left, top, bottom, says }: Formula) {
+  return (
+    <p role="img" aria-label={says} data-loose className="flex items-center justify-center gap-3 py-2 font-serif text-title text-ink">
+      <span>{small(left)}</span>
+      {top && bottom && (
+        <span className="text-center text-h3 font-normal">
+          <span className="block border-b border-current px-3 pb-1.5">{small(top)}</span>
+          <span className="block px-3 pt-1.5">{small(bottom)}</span>
+        </span>
+      )}
+    </p>
+  );
+}
+
+/** "C_FP" with a small FP below. */
+const small = (text: string) => text.split(/_([A-Z]+)/).map((part, i) => (i % 2 ? <sub key={i} className="text-[max(0.65em,0.875rem)]">{part}</sub> : part));
+
+/** A text in which the names of sources lead to them. A number stays with its unit. */
+function Linked({ text, refs }: { text: string; refs: TextLink[] }) {
+  const names = refs.map((r) => r.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
   return (
     <>
-      {text.split(/ ?\[(\d+)\]/).map((piece, i, all) =>
+      {text.split(new RegExp(`(${names})`)).map((piece, i) =>
         i % 2 ? (
-          <sup key={i} className="pl-0.5 text-[0.9375rem]">
-            {i > 1 && !all[i - 1] && ", "}
-            <AppLink href={`#source-${piece}`} className="link" aria-label={`Source ${piece}`}>
-              {piece}
-            </AppLink>
-          </sup>
+          <AppLink key={i} href={refs.find((r) => r.label === piece)!.href} className="link">
+            {piece}
+          </AppLink>
         ) : (
-          unbroken(piece)
+          <span key={i}>{piece.replace(/(\d) (V|A|MW)\b/g, "$1\u00a0$2").split(/\b(C_[A-Z]+)/).map((s, k) => (k % 2 ? <span key={k}>{small(s)}</span> : unbroken(s)))}</span>
         ),
       )}
     </>

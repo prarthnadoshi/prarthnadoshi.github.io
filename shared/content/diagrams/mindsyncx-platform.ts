@@ -29,6 +29,19 @@ const diagram: DiagramSpec = {
     "questions  judge     bootstrap",
     "flags      images    gate",
   ],
+  views: {
+    interface: ["visitor visitor caller", "widget widget twilio", "gateway gateway call"],
+    entrance: ["widget widget widget", "gateway gateway gateway", "origin origin origin"],
+    chat: ["origin quota consent", "graph intent moderation", "search answer citation", "best cleaning reply"],
+    retrieval: ["intent search search", "keyword vector pointer", "fusion fusion .", "best best answer"],
+    vectors: ["vector passages passages", "pointer current next"],
+    providers: ["answer answer choice", "models models models", "embedding embedding embedding", "passages passages passages"],
+    orchestrator: ["twilio call speech", "intent graph early", "search choice card", "application application execution"],
+    customer: ["execution execution execution", "application application application"],
+    ingestion: ["documents stream worker", "embedding embedding passages", ". current next"],
+    shared: ["mongo redis celery", "admin keys kernel"],
+    release: ["questions judge bootstrap", "flags images gate"],
+  },
   groups: [
     {
       id: "interface",

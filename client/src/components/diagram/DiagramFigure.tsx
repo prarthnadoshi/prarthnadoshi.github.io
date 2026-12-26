@@ -1,6 +1,7 @@
-import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
-import { CornerDownRight } from "lucide-react";
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, CornerDownRight, Workflow } from "lucide-react";
 import type { DiagramEdge, DiagramIcon, DiagramLayout, DiagramNode, DiagramSpec, NodeKind } from "@shared/content/diagram-types";
+import { AROUND, viewsOf } from "@shared/content/diagram-views";
 import { DIAGRAM_METRICS as M } from "@shared/diagram-metrics";
 import { diagramIcons } from "./icons";
 import { unbroken } from "@/components/site/parts";
@@ -32,6 +33,8 @@ type Point = { x: number; y: number };
 type Marks = {
   active: string | null;
   near: Set<string>;
+  /** Parts from outside of the stage that is drawn. */
+  guests: Set<string>;
   point: (id: string | null) => void;
   pick: (id: string) => void;
 };
@@ -41,16 +44,82 @@ type Marks = {
  * on the right one column with every stage and every part of it. Pointing at a part, in either place, marks it, its lines
  * and what it is connected to. A container without room for both (diagram.css) shows the column alone, with everything the
  * drawing says.
+ *
+ * A drawing with `views` is too long to scroll through: its stages stand in a row, and the chosen one is drawn below.
  */
-export const DiagramFigure = (props: { spec: DiagramSpec; layout: DiagramLayout }) => <Figure key={props.spec.id} {...props} />;
+export function DiagramFigure({ spec, layouts }: { spec: DiagramSpec; layouts: Record<string, DiagramLayout> }) {
+  const whole = <Figure key={spec.id} spec={spec} layout={layouts[spec.id]} />;
+  return spec.views ? <Stages key={spec.id} spec={spec} layouts={layouts} whole={whole} /> : whole;
+}
 
-function Figure({ spec, layout }: { spec: DiagramSpec; layout: DiagramLayout }) {
+/** The stages as buttons, and the chosen one with its explanations. Without scripts and on paper the whole drawing stands here. */
+function Stages({ spec, layouts, whole }: { spec: DiagramSpec; layouts: Record<string, DiagramLayout>; whole: ReactNode }) {
+  const views = useMemo(() => viewsOf(spec), [spec]);
+  const [at, setAt] = useState(0);
+  const [all, setAll] = useState(false);
+  const view = views[at];
+  const after = (at + 1) % views.length;
+  const go = (i: number) => (setAt(i), setAll(false));
+  const top = useRef<HTMLDivElement>(null);
+  // The button is a new one in every stage: the keyboard stays on it.
+  const onward = useRef(false);
+  const next = () => {
+    onward.current = true;
+    go(after);
+    // From the end of a long stage to the beginning of the next one.
+    if (top.current!.getBoundingClientRect().bottom < 120) top.current!.scrollIntoView();
+  };
+  const open = (part: string) => go(views.findIndex((v) => v.stage.parts.some((n) => n.id === part)));
+  const stops = (steps: boolean) =>
+    views.map(
+      ({ stage: g }, i) =>
+        (g.step !== undefined) === steps && (
+          <li key={g.id}>
+            <button type="button" className="diagram-stop" aria-pressed={!all && at === i} onClick={() => go(i)}>
+              {steps ? <span className="diagram-badge">{g.step}</span> : <PartIcon icon={g.icon ?? g.parts[0].icon} />}
+              {steps ? (g.short ?? g.label) : g.label}
+            </button>
+          </li>
+        ),
+    );
+  const steps = views.filter((v) => v.stage.step !== undefined).length;
+  return (
+    <div className="diagram-stages" data-all={all || undefined}>
+      <div ref={top} className="diagram-stops" role="group" aria-label="Stages of the drawing">
+        <div className="diagram-row">
+          <p>Click a {steps ? "step" : "part"} to look inside.</p>
+          <button type="button" className="diagram-stop diagram-switch" aria-pressed={all} onClick={() => setAll(!all)}>
+            <Workflow className="diagram-icon" aria-hidden="true" />
+            Whole diagram
+          </button>
+        </div>
+        {steps > 0 && <ol style={{ "--steps": steps } as CSSProperties}>{stops(true)}</ol>}
+        {steps < views.length && <ul className="diagram-row">{stops(false)}</ul>}
+      </div>
+      {!all && (
+        <div className="diagram-chosen">
+          <Figure key={view.id} spec={view} layout={layouts[view.id]} of={spec} open={open}>
+            <button type="button" className="lab-step" ref={(el) => onward.current && el && (el.focus({ preventScroll: true }), (onward.current = false))} onClick={next}>
+              {after ? `Next: ${views[after].stage.short ?? views[after].stage.label}` : steps ? "Back to step 1" : "Back to the start"}
+              <ArrowRight aria-hidden="true" />
+            </button>
+          </Figure>
+        </div>
+      )}
+      <div className="diagram-whole">{whole}</div>
+    </div>
+  );
+}
+
+/** `of`: the whole drawing, where this one is a stage of it. `open` leads to the stage of a part from outside. */
+function Figure({ spec, layout, of = spec, open, children }: { spec: DiagramSpec; layout: DiagramLayout; of?: DiagramSpec; open?: (part: string) => void; children?: ReactNode }) {
   const [pointed, setPointed] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const active = pointed ?? picked;
   const nodes = useMemo(() => new Map(spec.groups.flatMap((g) => g.parts.map((n) => [n.id, n] as const))), [spec]);
   const near = useMemo(() => new Set(spec.edges.flatMap((e) => (e.from === active ? [e.to] : e.to === active ? [e.from] : []))), [spec, active]);
-  const marks: Marks = { active, near, point: setPointed, pick: (id) => setPicked((p) => (p === id ? null : id)) };
+  const guests = useMemo(() => new Set(spec.groups.find((g) => g.id === AROUND)?.parts.map((n) => n.id)), [spec]);
+  const marks: Marks = { active, near, guests, point: setPointed, pick: (id) => (guests.has(id) ? open!(id) : setPicked((p) => (p === id ? null : id))) };
   return (
     <figure className="diagram" aria-label={spec.title}>
       <div className="diagram-body">
@@ -58,7 +127,10 @@ function Figure({ spec, layout }: { spec: DiagramSpec; layout: DiagramLayout }) 
           <Drawing spec={spec} layout={layout} nodes={nodes} marks={marks} />
           <Key spec={spec} />
         </div>
-        <Explanations spec={spec} layout={layout} nodes={nodes} marks={marks} picked={picked} />
+        <div>
+          <Explanations spec={spec} layout={layout} of={of} marks={marks} picked={picked} />
+          {children}
+        </div>
       </div>
       {spec.caption && <figcaption className="diagram-caption">{spec.caption}</figcaption>}
     </figure>
@@ -80,8 +152,12 @@ function stackedTops(spec: DiagramSpec, layout: DiagramLayout): number[] | null 
 }
 
 /** The column on the right. The parts are one stop for the Tab key, and the arrow keys go from part to part. */
-function Explanations({ spec, layout, nodes, marks, picked }: { spec: DiagramSpec; layout: DiagramLayout; nodes: Map<string, DiagramNode>; marks: Marks; picked: string | null }) {
-  const tops = useMemo(() => stackedTops(spec, layout), [spec, layout]);
+function Explanations({ spec, layout, of, marks, picked }: { spec: DiagramSpec; layout: DiagramLayout; of: DiagramSpec; marks: Marks; picked: string | null }) {
+  const stage = of !== spec;
+  const nodes = useMemo(() => new Map(of.groups.flatMap((g) => g.parts.map((n) => [n.id, n] as const))), [of]);
+  const tops = useMemo(() => (stage ? null : stackedTops(spec, layout)), [stage, spec, layout]);
+  // Where a part leads outside of the drawing of its stage, the column says so.
+  const said = useMemo(() => new Set(layout.edges.map((e) => `${e.from} ${e.to}`)), [layout]);
   const list = useRef<HTMLOListElement>(null);
   const [stop, setStop] = useState(spec.groups[0].parts[0].id);
   // Each explanation starts level with its frame, or after the one above it where that one is longer.
@@ -112,7 +188,7 @@ function Explanations({ spec, layout, nodes, marks, picked }: { spec: DiagramSpe
   };
   return (
     <ol ref={list} className="diagram-list" data-stacked={tops !== null || undefined} onKeyDown={move}>
-      {spec.groups.map((g) => (
+      {spec.groups.filter((g) => g.id !== AROUND).map((g) => (
         <li key={g.id} className="diagram-stage">
           <p className="diagram-stage-name">
             {g.step !== undefined && <span className="diagram-badge">{g.step}</span>}
@@ -139,7 +215,8 @@ function Explanations({ spec, layout, nodes, marks, picked }: { spec: DiagramSpe
                   </button>
                   {n.sub && <span className="diagram-more diagram-part-sub"> {n.sub}</span>} <span className="diagram-part-text">{n.detail && unbroken(n.detail)}</span>
                 </p>
-                <Links edges={spec.edges.filter((e) => e.from === n.id)} nodes={nodes} />
+                <Links edges={of.edges.filter((e) => e.from === n.id && said.has(`${e.from} ${e.to}`))} nodes={nodes} drawn />
+                <Links edges={of.edges.filter((e) => e.from === n.id && !said.has(`${e.from} ${e.to}`))} nodes={nodes} />
               </li>
             ))}
           </ul>
@@ -149,10 +226,10 @@ function Explanations({ spec, layout, nodes, marks, picked }: { spec: DiagramSpe
   );
 }
 
-function Links({ edges, nodes }: { edges: DiagramEdge[]; nodes: Map<string, DiagramNode> }) {
+function Links({ edges, nodes, drawn = false }: { edges: DiagramEdge[]; nodes: Map<string, DiagramNode>; drawn?: boolean }) {
   if (!edges.length) return null;
   return (
-    <ul className="diagram-more diagram-links">
+    <ul className={drawn ? "diagram-more diagram-links" : "diagram-links"}>
       {edges.map((e) => (
         <li key={e.to}>
           <CornerDownRight aria-hidden="true" />
@@ -291,6 +368,7 @@ function Drawing({ spec, layout, nodes, marks }: { spec: DiagramSpec; layout: Di
             className="diagram-node"
             data-active={active === n.id || undefined}
             data-near={near.has(n.id) || undefined}
+            data-guest={marks.guests.has(n.id) || undefined}
             onPointerEnter={(e) => e.pointerType === "mouse" && marks.point(n.id)}
             onPointerLeave={() => marks.point(null)}
             onClick={() => marks.pick(n.id)}

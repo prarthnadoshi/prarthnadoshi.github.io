@@ -43,8 +43,6 @@ export type Block =
   | { kind: "facts"; rows: Row[] }
   /** Things done one after the other. */
   | { kind: "order"; items: string[] }
-  /** Stages in a line, each one leading to the next. */
-  | { kind: "flow"; steps: string[] }
   /** A list in two columns. */
   | { kind: "points"; points: string[] }
   /** `numbers`: the columns after the first hold measurements, and an empty one was not measured. */
@@ -64,7 +62,7 @@ export type Block =
   /** Two groups next to each other. */
   | { kind: "beside"; title?: string; sides: { title?: string; blocks: Block[] }[] };
 
-/** The sections of a project page: the same nine on every one, in this order and under these names. */
+/** The sections of a project page: the same eight on every one, in this order and under these names. */
 export const caseSections = {
   overview: "Project overview",
   problem: "The problem",
@@ -74,7 +72,6 @@ export const caseSections = {
   evaluation: "Evaluation and release",
   decisions: "Decisions",
   security: "Security and controls",
-  next: "Status and next steps",
 } as const;
 
 export type CaseSection = keyof typeof caseSections;
@@ -116,7 +113,7 @@ export interface WorkStory {
   card: Card;
   /** What it is or what came out of it, in one or two sentences. */
   result: string;
-  /** What it is and my part in it. The first paragraph stands at the top of the page. */
+  /** What it is and my part in it. The first line stands at the top of the page, the others are the points of its overview. */
   brief: string[];
   page: CasePage;
   tools: string[];
@@ -153,26 +150,18 @@ export interface RoleStory {
   startIso: string;
   endIso?: string;
   location: string;
-  /** What the position was. The first paragraph also stands in the dossier and in search results. */
+  /** What the position was. The first paragraph also stands in search results. */
   brief: string[];
-  resultsTitle?: string;
   results: Result[];
-  /** Two sides of one position, next to each other. */
-  strengths?: { name: string; items: string[] }[];
-  /** What I did, by subject. A subject that is one of the projects leads to its page. */
-  contributions: { title: string; /** Its name in the dossier. */ short?: string; project?: string; /** The papers stand below it. */ papers?: boolean; /** The dossier has the lines marked as key too. */ items: (string | { key: string })[] }[];
+  /**
+   * What I did, by subject. A subject that is one of the projects leads to its page. `products` are projects that need one
+   * line each: a name, and words that lead to the project.
+   */
+  contributions: { title: string; project?: string; /** The papers stand below it. */ papers?: boolean; items?: string[]; products?: { name: string; parts: { text: string; project: string }[] }[] }[];
+  /** The same in short, for the dossier. */
+  dossier: { text: string; points: { name: string; text: string }[] };
   /** The project whose visual opens the page. */
   visual: string;
-  /** Project slugs. */
-  worksTitle?: string;
-  work: string[];
-  /** Sentences for the projects, where the position has its own. */
-  lines?: Record<string, string>;
-  /** Names for the projects, where the position has its own. */
-  names?: Record<string, string>;
-  /** Two of the projects as one product. The sentence is its two parts with "and" between them, and each part leads to a project. */
-  pair?: { name: string; slugs: [string, string]; text: [string, string] };
-  skillsTitle?: string;
   skills: string[];
   description: string;
 }
@@ -254,18 +243,34 @@ export interface PostHead {
   summary: string;
   /** For search results and share cards. */
   description: string;
-  /** At 265 words a minute. The content audit counts them. */
+  /** At about 265 words a minute, with up to one more for formulas and drawings. The content audit counts them. */
   minutes: number;
 }
 
 /** The live drawings beside the posts (client/src/components/notes). */
 export type FigureId = "record" | "runs" | "clean" | "trips" | "interleave" | "trace" | "calibration" | "threshold" | "busbar" | "stages" | "ripple";
 
+/** A formula in one line, or with a fraction at its end. "V_OUT" is a V with a small OUT below. */
+export interface Formula {
+  left: string;
+  top?: string;
+  bottom?: string;
+  /** For a screen reader. */
+  says: string;
+}
+
+export interface PostPoint {
+  name?: string;
+  text: string;
+}
+
+/** A paragraph, a formula, a list, or steps in their order. */
+export type PostText = string | { formula: Formula } | { points: PostPoint[] } | { steps: PostPoint[] };
+
 /** One part of a post, with the drawing beside it and what that drawing is set to while the part is read. */
 export interface PostPart {
   title: string;
-  /** Paragraphs. "[2]" leads to the second source. */
-  text: string[];
+  text: PostText[];
   figure: FigureId;
   scene: Record<string, number | string>;
   /** Where the drawing starts from when it comes into view, before it moves to the scene. */
@@ -274,9 +279,11 @@ export interface PostPart {
 
 export interface PostBody {
   parts: PostPart[];
-  check: { title: string; rows: Row[] };
+  check?: { title: string; rows: PostPoint[] };
   /** Where the subject comes up in my own work. */
-  mine: { text: string; links: TextLink[] };
+  mine: { text: string[]; links: TextLink[] };
+  /** Words in the text that lead to a source. */
+  refs: TextLink[];
   sources: (TextLink & { note: string })[];
 }
 

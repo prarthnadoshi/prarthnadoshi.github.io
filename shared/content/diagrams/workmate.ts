@@ -19,6 +19,17 @@ const diagram: DiagramSpec = {
     "license   snapshot  images",
     "golden    scoring   build",
   ],
+  views: {
+    add: ["team files .", "upload upload scan", "jobs jobs jobs"],
+    pipe: ["sheets jobs jobs", "tables files chunks", "embeddings embeddings embeddings"],
+    stores: ["qlimits sheets keyword", "tables tables nearest", "volume volume vectors"],
+    tools: ["qlimits keyword nearest", "sqlguard fusion fusion", "sqltool rerank diversity"],
+    loop: ["sqltool rerank .", "loop loop planner", "chat protocol appdb", "local local local"],
+    models: ["appliance protocol protocol", "local local hosted", ". . fallback"],
+    editions: ["appliance installer aws", "license snapshot images"],
+    people: ["team team team", "upload chat chat"],
+    evaluation: ["golden build build", "scoring scoring images"],
+  },
   groups: [
     {
       id: "people",

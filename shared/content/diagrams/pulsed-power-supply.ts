@@ -14,6 +14,17 @@ const diagram: DiagramSpec = {
     "check   plots   plots",
     "review  review  review",
   ],
+  views: {
+    acin: ["twelve twelve twelve", "ac ac ac", "diodes diodes diodes"],
+    rectifier: ["ac ac ac", "diodes diodes diodes", "linkcoil linkcoil linkcoil"],
+    dclink: ["diodes diodes .", "linkcoil linkcap switch1", "link link link"],
+    igbt1: ["link link start", "switch1 switch1 switch1", "coil2 coil2 coil2"],
+    midfilter: [". switch2 coil2", "cap2 cap2 switch1", ". peak peak"],
+    igbt2: ["cap2 cap2 cap2", "switch2 switch2 switch2", "load load load"],
+    output: ["switch2 pulse pulse", "load load load"],
+    surge: ["dcrise dcrise dcrise", "peak peak start", "cap2 rating rating"],
+    model: ["review review stages", ". check step", "plots plots tool"],
+  },
   groups: [
     {
       id: "acin",

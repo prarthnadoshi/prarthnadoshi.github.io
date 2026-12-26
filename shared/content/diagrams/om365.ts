@@ -20,6 +20,18 @@ const diagram: DiagramSpec = {
     "cutover    cutover    cutover",
     "migrations ci         gate",
   ],
+  views: {
+    apps: ["record manager manager", "mobile web web", "punch signin signin"],
+    face: ["encodings punch .", "facecheck geofence .", "record shiftcheck ."],
+    access: ["api signin signin", ". web orgctx", "roles roles roles"],
+    rules: ["shiftcheck known known", "rulelib rulelib rulelib", "api api api"],
+    modules: ["rulelib roles roles", "api api api", "projects staff payroll", "reports timesheets salary", "procs procs procs"],
+    data: ["record record record", "mysql procs procs", "cutover timesheets outbox"],
+    notify: ["outbox outbox outbox", "fanout fanout fanout", "inapp mail push"],
+    people: ["employee manager manager", "mobile web web"],
+    move: ["old old copy", "mysql gate compare", ". cutover cutover"],
+    release: ["migrations gate gate", "ci ci cutover"],
+  },
   groups: [
     {
       id: "people",

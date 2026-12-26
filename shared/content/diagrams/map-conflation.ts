@@ -16,6 +16,16 @@ const diagram: DiagramSpec = {
     "eye       eye       compareids",
     "tomtom    drives    here",
   ],
+  views: {
+    state: ["segments segments segments", "routes routes batches", "fill fill fill"],
+    osm: ["extracts extracts extracts", "spatial spatial valhalla", "osmtables osmtables osmtables"],
+    vehicles: ["events wayjoin points", "nearest . trips"],
+    routes: ["fill fill .", "batches . foldbacks", "jobs valhalla mileways"],
+    points: ["wayjoin wayjoin wayjoin", "trips rerun rerun", "valhalla matched matched"],
+    key: ["mileways mileways matched", "key key key", "conftable conftable exchange"],
+    checks: ["conftable events events", "distance types nearest", "eye compareids compareids"],
+    commercial: ["tomtom tomtom here", "drives drives drives"],
+  },
   groups: [
     {
       id: "state",

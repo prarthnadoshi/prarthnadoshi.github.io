@@ -12,6 +12,7 @@ export const hero = {
   ],
   work: { label: "Explore my work", href: "/work" } satisfies TextLink,
   blogs: { label: "Read the blogs", href: "/blogs" } satisfies TextLink,
+  connect: { label: "Connect with me", href: "#contact" } satisfies TextLink,
 };
 
 /** The strip under the first screen. */

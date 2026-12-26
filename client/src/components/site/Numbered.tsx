@@ -9,8 +9,8 @@ import "./numbered.css";
 
 export const two = (n: number) => String(n).padStart(2, "0");
 
-/** The top of a project page and of a post: the list it belongs to, its name with what it is about, and its drawing. A `long` name is a sentence. */
-export function NumberedTop({ back, name, long, about, lead, children }: { back: TextLink; name: string; long?: boolean; about: string; lead: string; children: ReactNode }) {
+/** The top of a project page, of a position and of a post: the list it belongs to, its name with what it is about, and its drawing. A `long` name is a sentence. */
+export function NumberedTop({ back, name, long, about, lead, children }: { back: TextLink; name: string; long?: boolean; about: string; lead?: string; children: ReactNode }) {
   return (
     <>
       <AppLink href={back.href} className="link inline-flex min-h-[2.5rem] items-center text-small font-semibold text-accent">
@@ -30,7 +30,7 @@ export function NumberedTop({ back, name, long, about, lead, children }: { back:
             <span className="sr-only">: </span>
             <span className="mt-5 block text-title font-normal italic text-accent">{unbroken(about)}</span>
           </h1>
-          <p className="mt-6 text-lead text-quiet">{unbroken(lead)}</p>
+          {lead && <p className="mt-6 text-lead text-quiet">{unbroken(lead)}</p>}
         </div>
         {children}
       </div>
@@ -74,7 +74,7 @@ export function Numbered({ label, sections, follow }: { label: string; sections:
   const reading = useReading(body, "", "[data-chapter]") ?? 0;
   const beside = follow?.count ?? 0;
   const drawn = sections.map((s, i) => (
-    <section key={s.id} id={s.id} data-chapter="" data-read={i < beside ? "" : undefined} aria-labelledby={`${s.id}-title`} className={cn("ruled pb-14 pt-7 md:pb-20 md:pt-9", i === beside - 1 && "lg:min-h-[36rem]")}>
+    <section key={s.id} id={s.id} data-chapter="" data-read={i < beside ? "" : undefined} aria-labelledby={`${s.id}-title`} className={cn("ruled pb-14 pt-7 md:pb-20 md:pt-9", i === beside - 1 && "lg:min-h-[39rem]")}>
       <div className={cn("flex items-baseline gap-x-4", follow ? "mb-4 md:mb-5" : "mb-6 md:mb-8")}>
         <span className="tabular flex-none whitespace-nowrap text-small font-semibold text-accent" aria-hidden="true">
           {two(i + 1)} /

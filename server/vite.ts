@@ -133,7 +133,7 @@ export function serveStatic(app: Express) {
       index: false,
       maxAge: "7d",
       setHeaders: (res, file) => {
-        if (file.endsWith(".html")) res.setHeader("Cache-Control", "no-cache");
+        if (/\.(html|pdf)$/.test(file)) res.setHeader("Cache-Control", "no-cache");
       },
     }),
   );

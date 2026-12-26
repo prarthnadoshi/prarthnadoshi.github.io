@@ -18,6 +18,17 @@ const diagram: DiagramSpec = {
     ".         staff     .",
     "stacks    digest    testcalls",
   ],
+  views: {
+    phone: ["transfer pace caller", "twilio twilio signature", "pipeline pipeline pipeline"],
+    pipe: ["pipeline pipeline pipeline", "pace pace interrupt", "transfer transfer memory", "twilio twilio ."],
+    hear: ["pipeline turn records", "deepgram deepgram terms"],
+    clinic: ["emergency clinical records", "router identity booking", "playbook audit guards"],
+    models: ["grok grok haiku", "sentences playbook rules", ". guards guards"],
+    speak: ["grok grok grok", "sentences turnlog limits", "inworld dashboard transcripts", "pace staff staff"],
+    people: ["caller caller caller", "twilio twilio twilio"],
+    team: ["dashboard dashboard dashboard", "staff staff staff"],
+    release: ["stacks stacks testcalls", "digest digest digest"],
+  },
   groups: [
     {
       id: "people",

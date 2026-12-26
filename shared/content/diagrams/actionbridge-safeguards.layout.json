@@ -1,0 +1,1 @@
+{"id":"actionbridge-safeguards","width":638,"height":65,"nodes":{"switches":{"x":1,"y":1,"w":188,"h":63,"label":["Switches"],"sub":["One for each action"]},"limits":{"x":225,"y":1,"w":188,"h":63,"label":["Limits"],"sub":["Per user and per hour"]},"alerts":{"x":449,"y":1,"w":188,"h":63,"label":["Change alerts"],"sub":["Seen by three visitors"]}},"groups":{},"edges":[]}

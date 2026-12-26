@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { ArrowRight } from "lucide-react";
 import { diagramSpecById } from "@shared/content/diagrams";
 import { diagramLayouts } from "@shared/content/diagrams/layouts";
 import { labEntry } from "@shared/content/lab";
@@ -153,19 +152,6 @@ function Order({ items }: Of<"order">) {
   );
 }
 
-function Flow({ steps }: Of<"flow">) {
-  return (
-    <ol className="flex flex-wrap items-center gap-x-2 gap-y-2.5">
-      {steps.map((s, i) => (
-        <li key={s} className="flex items-center gap-2">
-          <span className="rounded-full border border-rule bg-bench px-3.5 py-1.5 font-semibold leading-snug">{s}</span>
-          {i < steps.length - 1 && <ArrowRight className="h-4 w-4 flex-none text-accent" aria-hidden="true" />}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 /**
  * A table in a box. On narrow windows a row of sentences becomes a block. A row of numbers stays a row, and on a phone one
  * with more than two numbers holds them under its name, each over what it counts.
@@ -245,7 +231,8 @@ function Changes({ changes }: Of<"changes">) {
 
 /**
  * The stages of a process beside a card that stays in sight and acts out the one being read or pointed at, as on the Work
- * page. Phones show each drawing above its own stage.
+ * page. Phones show each drawing above its own stage. A row is tall enough to be the one being read while it is in the middle
+ * of the window (use-reading.ts).
  */
 function Stages({ steps }: Of<"steps">) {
   const list = useRef<HTMLOListElement>(null);
@@ -256,13 +243,13 @@ function Stages({ steps }: Of<"steps">) {
     <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
       <ol ref={list} className="field-list" onPointerLeave={() => setPointed(null)}>
         {steps.map((s, i) => (
-          <li key={s.title} data-read="" data-active={i === at || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(i)} className="work-row ruled relative py-7">
+          <li key={s.title} data-read="" data-active={i === at || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && setPointed(i)} className="work-row ruled relative py-7 lg:min-h-[max(7.5rem,15svh)]">
             <Viz slug={s.scene} className="mb-5 lg:hidden" />
             <h3 className="stage-name flex items-baseline gap-3 text-h3">
               <span className="tabular flex-none text-accent">{i + 1}</span>
               <span>{unbroken(s.title)}</span>
             </h3>
-            <Passages text={s.text} className="mt-3" />
+            {s.text.length > 0 && <Passages text={s.text} className="mt-3" />}
           </li>
         ))}
       </ol>
@@ -352,8 +339,6 @@ function Piece({ block: b, narrow }: { block: Block; narrow?: boolean }) {
       return <Facts {...b} />;
     case "order":
       return <Order {...b} />;
-    case "flow":
-      return <Flow {...b} />;
     case "points":
       return <Points of={b.points} className="gap-x-14 space-y-2.5 text-quiet md:columns-2 [&>li]:break-inside-avoid" />;
     case "table":
@@ -370,7 +355,7 @@ function Piece({ block: b, narrow }: { block: Block; narrow?: boolean }) {
       return (
         <div id="diagram">
           {b.title && <Group>{b.title}</Group>}
-          <DiagramFigure spec={diagramSpecById(b.diagram)!} layout={diagramLayouts[b.diagram]} />
+          <DiagramFigure spec={diagramSpecById(b.diagram)!} layouts={diagramLayouts} />
         </div>
       );
     case "figures":

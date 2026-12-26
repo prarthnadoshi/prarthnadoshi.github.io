@@ -32,7 +32,7 @@ export default function AboutPage() {
             </em>
           </h1>
           <div className="studio-says after-title">
-            <p className="text-lead">{about.lead}</p>
+            <p>{about.lead}</p>
             {about.text.map((t) => (
               <p key={t} className="mt-3.5">
                 {t}

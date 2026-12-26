@@ -27,6 +27,17 @@ const diagram: DiagramSpec = {
     "tables     masking     revisions",
     "switches   limits      alerts",
   ],
+  views: {
+    discover: ["accounts . .", "chromium handoffs roles", "playwright plan container"],
+    capture: ["chromium chromium .", "session proxy recordings", "app noise noise"],
+    identify: ["evidence patterns .", "params draft .", "openapi openapi merged"],
+    map: ["openapi openapi openapi", "fieldmap tags tracing", "catalog catalog lookups"],
+    evaluate: ["pack . .", "fresh fresh fresh", "check approval approval", "retired publishing search"],
+    execute: ["approval approval approval", "search planner user", "audit engine card", "pause application browser"],
+    environment: ["admin traefik live", "service container container", "hosts hosts roles"],
+    data: ["mongo react results", "tables masking revisions"],
+    safeguards: ["switches limits alerts"],
+  },
   groups: [
     {
       id: "environment",

@@ -1,0 +1,1 @@
+{"id":"vibration-feature-library-health","width":638,"height":65,"nodes":{"velocity":{"x":1,"y":1,"w":188,"h":63,"label":["Velocity RMS"],"sub":["10 to 1,000 Hz"]},"hum":{"x":225,"y":1,"w":188,"h":63,"label":["Power-line hum"],"sub":["Its harmonics"]},"noise":{"x":449,"y":1,"w":188,"h":63,"label":["Signal quality"],"sub":["Clipping flag, noise floor"]}},"groups":{},"edges":[]}

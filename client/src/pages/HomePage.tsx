@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { blogs, postHeads } from "@shared/content/blogs";
 import { career, hero } from "@shared/content/home";
 import { Title } from "@/components/motion/Title";
@@ -50,17 +50,25 @@ function Opening() {
               <p key={t}>{t}</p>
             ))}
           </div>
-          <div className="after-title mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+          <div className="after-title mt-7 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
             <Button asChild variant="light">
               <AppLink href={hero.work.href}>
                 {hero.work.label}
                 <ArrowUpRight aria-hidden="true" />
               </AppLink>
             </Button>
-            <AppLink href={hero.blogs.href} className="group inline-flex min-h-[3rem] items-center gap-2 text-[1.0625rem] font-semibold">
-              <span className="title-link">{hero.blogs.label}</span>
-              <ArrowRight className="h-[1.125rem] w-[1.125rem] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
-            </AppLink>
+            <Button asChild variant="glass">
+              <AppLink href={hero.blogs.href}>
+                {hero.blogs.label}
+                <ArrowRight aria-hidden="true" />
+              </AppLink>
+            </Button>
+            <Button asChild variant="glass">
+              <AppLink href={hero.connect.href}>
+                {hero.connect.label}
+                <ArrowDown aria-hidden="true" />
+              </AppLink>
+            </Button>
           </div>
         </div>
       </Container>
