@@ -39,7 +39,7 @@ function Stop({ stay, area, when, name, org, fact, icon }: { stay: Stay; area?: 
 /** Positions and degrees on one line of time: what was work stands on it, what was study hangs from it. */
 export function CareerLine() {
   return (
-    <div className="career" style={style({ "--columns": starts.length })}>
+    <div className="career labels" style={style({ "--columns": starts.length })}>
       <div className="career-lane">
         <h3 className="text-h3">
           <BriefcaseBusiness aria-hidden="true" />

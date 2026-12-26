@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 import type { Result, Row, TextLink } from "@shared/content/model";
 import { Title } from "@/components/motion/Title";
 import { Button } from "@/components/ui/button";
@@ -77,28 +77,18 @@ export function Rows({ rows }: { rows: (Row & { href?: string })[] }) {
   );
 }
 
-/** Short passages with a name each, two to a row: the technical details of a project, the duties of a role, a checklist. */
-export function Details({ rows, className }: { rows: { name: string; text: ReactNode }[]; className?: string }) {
-  return (
-    <dl className={cn("grid gap-x-16 md:grid-cols-2", className)}>
-      {rows.map((r) => (
-        <div key={r.name} className="ruled py-6 md:py-7">
-          <dt className="text-h3 font-semibold">{r.name}</dt>
-          <dd className="mt-2">{r.text}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/** Names of tools or skills, separated by commas. A name never breaks across two lines. */
+/** Names of skills as a sentence. A name breaks across two lines only where it is too long for a phone. */
 export function Names({ of }: { of: string[] }) {
+  const last = of.length - 1;
   return (
     <>
       {of.map((name, i) => (
         <Fragment key={name}>
-          {i > 0 && ", "}
-          <span className="whitespace-nowrap">{name}</span>
+          <span className={cn(name.length <= 28 && "whitespace-nowrap")}>
+            {name}
+            {i === last ? "." : i < last - 1 && ","}
+          </span>
+          {i === last - 1 ? " and " : i < last && " "}
         </Fragment>
       ))}
     </>
@@ -108,7 +98,7 @@ export function Names({ of }: { of: string[] }) {
 /** Measured results: the number first, then what it counts and where it comes from. */
 export function Results({ results, className }: { results: Result[]; className?: string }) {
   return (
-    <dl className={cn("grid gap-x-12 md:grid-cols-3", className)}>
+    <dl className={cn("labels grid gap-x-12 md:grid-cols-3", className)}>
       {results.map((r) => (
         <div key={r.label} className="ruled flex flex-col py-5 md:py-6">
           <dt className="order-2 mt-1.5 font-semibold leading-snug">{r.label}</dt>
@@ -138,43 +128,34 @@ export function SplitTitle({ name, rest, restClass }: { name: string; rest: stri
   );
 }
 
-/** The story beside its measured results. Role pages open the same way. */
-export function Story({ brief, results }: { brief: string[]; results: Result[] }) {
-  return (
-    <section aria-label="The story and the results" className="bg-bench py-16 md:py-24">
-      <Container className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
-        <div className="space-y-5 text-lead">
-          {brief.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
-        </div>
-        <Results results={results} className="lg:grid-cols-1 lg:[&>*:first-child]:pt-0 lg:[&>*:first-child]:before:hidden" />
-      </Container>
-    </section>
-  );
-}
-
 interface Neighbor {
   href: string;
   name: string;
   rest: string;
 }
 
+/** An entry of a list that runs in a ring: before the first stands the last. */
+export const around = <T,>(list: T[], i: number) => list[(i + list.length) % list.length];
+
 /** The pages before and after this one. */
-export function Neighbors({ label, previous, next }: { label: string; previous?: Neighbor; next?: Neighbor }) {
-  const side = (n: Neighbor | undefined, word: string) =>
-    n && (
-      <AppLink href={n.href} className="group block border-t border-rule py-8 md:py-10">
+export function Neighbors({ label, previous, next }: { label: string; previous: Neighbor; next: Neighbor }) {
+  const side = (n: Neighbor, word: string, Arrow: LucideIcon) => (
+    <AppLink href={n.href} className="ruled group flex items-center justify-between gap-6 py-7 md:py-9">
+      <span className="self-start">
         <span className="text-small text-quiet">{word}</span>
         <span className="title-link mt-1.5 block text-h3 font-semibold">{n.name}</span>
-        <span className="mt-1 block text-quiet">{n.rest}</span>
-      </AppLink>
-    );
+        <span className="mt-1 block text-quiet">{unbroken(n.rest)}</span>
+      </span>
+      <span className="round-go" aria-hidden="true">
+        <Arrow className="h-5 w-5" />
+      </span>
+    </AppLink>
+  );
   return (
-    <nav aria-label={label} className="no-print">
-      <Container className="grid pb-6 md:grid-cols-2 md:gap-x-14">
-        <div>{side(previous, "Previous")}</div>
-        <div>{side(next, "Next")}</div>
+    <nav aria-label={label} className="no-print pb-6">
+      <Container className="grid gap-x-16 md:grid-cols-2">
+        {side(previous, "Previous", ArrowLeft)}
+        {side(next, "Next", ArrowRight)}
       </Container>
     </nav>
   );

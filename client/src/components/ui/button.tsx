@@ -11,9 +11,8 @@ const buttonVariants = cva(
         default: "btn-solid",
         outline: "btn-line",
         ghost: "text-ink hover:bg-bench",
-        // On the studio wall and on other dark ground.
+        // On the studio wall.
         light: "btn-light",
-        glass: "btn-glass",
       },
       size: {
         default: "min-h-[3rem] px-3.5 py-2 sm:px-5",

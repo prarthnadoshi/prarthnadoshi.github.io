@@ -20,7 +20,7 @@ const everything = (): (Found & { words: string })[] => [
   ...work.map((p) => ({ title: p.title, address: `/work/${p.slug}`, text: p.result, words: [p.org, ...p.topics, ...p.tools, ...p.brief].join(" ") })),
   ...papers.map((p) => ({ title: p.title, address: `/research#${p.id}`, text: p.mine, words: [p.venue, p.method].join(" ") })),
   ...labEntries.map((e) => ({ title: e.title, address: `/research#${e.id}`, text: e.text[0], words: [...e.text, e.method].join(" ") })),
-  ...roles.map((r) => ({ title: `${r.title}, ${r.org}`, address: `/experience/${r.slug}`, text: r.result, words: [...r.skills, ...r.brief].join(" ") })),
+  ...roles.map((r) => ({ title: `${r.title}, ${r.org}`, address: `/experience/${r.slug}`, text: r.brief[0], words: [...r.skills, ...r.brief].join(" ") })),
 ];
 
 /** The pages that hold the most of the words asked for, a word in the title counting double. */

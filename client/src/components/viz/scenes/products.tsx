@@ -13,13 +13,13 @@ const Words = ({ a, children }: { a: string; children: string }) => (
   </>
 );
 
-/* ---- REA: a shop's buttons, the requests they send, the action they teach, and a person who approves it ---- */
+/* ---- ActionBridge: a shop's buttons, the requests they send, the action they teach, and a person who approves it ---- */
 const bookings = [
   { who: "Maya", day: "Thu", y: 7.4, does: "Move", request: "PATCH", path: "/bookings/", id: "7f21" },
   { who: "Oren", day: "Fri", y: 11.6, does: "Move", request: "PATCH", path: "/bookings/", id: "9c02" },
   { who: "Ines", day: "Sun", y: 15.8, does: "Find", request: "GET", path: "/bikes/", id: "gravel" },
 ];
-export const rea: Scene = {
+export const actionbridge: Scene = {
   draw: () => (
     <>
       <B x={1.6} y={1.8} w={19} h={17.2} className="v-paper" />

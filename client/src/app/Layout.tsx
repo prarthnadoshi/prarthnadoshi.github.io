@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Smooth } from "@/components/motion/Smooth";
 import { Toaster } from "@/components/ui/toaster";
 import { useAnalytics } from "@/hooks/use-analytics";
+import { useEvenText } from "@/hooks/use-even-text";
 import { ApartContext } from "@/app/apart-context";
 import { usePrefs } from "@/app/providers";
 import { scrollToId } from "@/lib/nav";
@@ -63,6 +64,7 @@ export function Layout({ children, bare = false }: { children: ReactNode; bare?:
   const [location] = useLocation();
   const first = useRef(true);
   useAnalytics();
+  useEvenText(location);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

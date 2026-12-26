@@ -15,11 +15,12 @@ import { copyText } from "@/lib/copy";
 import { holds } from "@/lib/match";
 import { navigateTo } from "@/lib/nav";
 
-const pages = [overview, ...menu, { href: "/work/rea", label: "REA" }, { href: "/dossier#experience", label: "Experience" }];
+const pages = [overview, ...menu, { href: "/work/actionbridge", label: "ActionBridge" }, { href: "/dossier#experience", label: "Experience" }];
 
 /** What else a page is looked for by. */
 const also: Record<string, string[]> = {
   "/": ["home"],
+  "/work/actionbridge": ["rea"],
   "/research": ["papers", "publications", "PhD", "questions", "demos"],
   "/dossier": ["resume", "CV", "education", "skills"],
   "/about": ["certifications", "certificates", "leadership", "community"],
@@ -125,7 +126,7 @@ export default function CommandPalette({ open, onOpenChange, onSeePage }: { open
                   {d.label}
                 </Command.Item>
               ))}
-              <Command.Item value={apartWords.open} keywords={["layers", "REA", "actions", "agent", "take this page apart"]} onSelect={() => run(onSeePage)} className={item}>
+              <Command.Item value={apartWords.open} keywords={["layers", "ActionBridge", "rea", "actions", "agent", "take this page apart"]} onSelect={() => run(onSeePage)} className={item}>
                 <ScanEye aria-hidden="true" />
                 {apartWords.open}
               </Command.Item>

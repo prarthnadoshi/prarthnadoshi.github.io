@@ -1,8 +1,10 @@
 import type { WorkStory } from "../model";
 
+const lead = "Camera Attendance is a computer-vision system that uses existing site cameras to identify enrolled employees and automatically generate attendance records. It detects people in live video streams, matches their faces against an enrolled gallery, and converts confirmed sightings into entry, break, and departure events.";
+
 export const cameraAttendance: WorkStory = {
   slug: "camera-attendance",
-  title: "Camera attendance: enrolled faces recognized on live cameras",
+  title: "Camera Attendance: enrolled faces recognized on existing CCTV cameras",
   area: "ml",
   topics: ["Computer vision", "Edge AI", "Private AI"],
   org: "MindSyncX Labs",
@@ -13,60 +15,195 @@ export const cameraAttendance: WorkStory = {
     text: "An attendance product that recognizes enrolled people on live cameras and records when they arrive, take a break and leave.",
     mark: { value: "Live-camera pilot", label: "Two cameras, with up to 720 attendance snapshots a day from each" },
   },
-  result: "Marks attendance from the cameras a site already has. It recognizes the people who enrolled, counts the first sighting as entry and records breaks and departure. It has run in a pilot on two live cameras.",
+  result: "Real-time face recognition and attendance tracking using enrolled identities and location validation.",
   brief: [
-    "Schools and offices want attendance taken by the cameras they already have. A wrong match marks the wrong person present, so a doubtful face has to stay without a name.",
-    "I took the product from requirements into a two-camera pilot, with the developer who built its recognition engine. I also restructured the code and set up its containers.",
+    lead,
+    "The system was designed for organizations that want automated attendance without installing dedicated facial-recognition hardware at every location. It ran in a pilot using two live cameras, processing footage from real ceiling-mounted camera positions.",
+    "I managed the project from requirements and planning through the pilot, working alongside the computer-vision developer. I also restructured the codebase and set up the containerized deployment.",
+    "The pilot exposed an important challenge: recognition models that perform well on conventional face images can lose accuracy when faces are captured from elevated cameras, at different angles, and under varying conditions. Improving the detection pipeline and deciding when not to identify someone were as important as selecting the recognition model.",
   ],
-  facts: { role: "Project manager: requirements, plan, pilot, containers", team: "A computer vision developer and me", period: "Mar 2026 to Sep 2026", status: "Pilot on live cameras" },
-  tech: [
-    { name: "A face as 512 numbers", text: "SCRFD finds the faces in a frame and ArcFace turns each one into 512 numbers. The closest enrolled person is the match, if the two are close enough." },
-    { name: "Framing beats a bigger model", text: "Doubling the detector’s input size barely helped. The frames were being squashed to fit it, and padding them to shape did far more." },
-    { name: "More than one look", text: "A tracker follows each face from frame to frame and puts its matches to a vote, so a single bad frame marks nobody present." },
-    { name: "The rules of a working day", text: "The first sighting is the entry. Paired cameras at the gate record breaks and departure, and cameras further inside confirm who is there." },
-    { name: "Only the frames that matter", text: "The engine skips frames in which nothing moves and works through the rest by priority, because it has to keep up on an ordinary processor." },
-    { name: "Personal data under rules", text: "Consent and retention are settings on the admin side. Faces are stored as numbers in PostgreSQL with pgvector." },
-  ],
-  diagram: "camera-attendance",
-  results: [
-    { value: "2", label: "live cameras in the pilot", context: "Each of them produced 370 to 720 attendance snapshots a day.", evidence: ["E-MSXB-069"] },
-    { value: "70 to 120%", label: "more faces found", context: "On real ceiling-camera footage, once each frame was padded to shape and no longer squashed.", evidence: ["E-MSXB-067", "E-MSXB-142"] },
-    { value: "0.40", label: "match threshold recommended", context: "On the enrolled faces, no impostor got through at this setting and no genuine face was missed.", evidence: ["E-MSXB-066"] },
-  ],
-  decisions: [
-    { chose: "A connector that installs nothing", over: "a VPN client at each site", because: "Remote cameras join a private mesh without admin rights, a browser login or anyone approving routes by hand." },
-    { chose: "Padding frames to shape", over: "a larger input for the detector", because: "The larger input barely moved the match scores. Frames in their true proportions gave the detector far more faces to work with." },
-    { chose: "A search index that grows (HNSW)", over: "one that is trained first (IVFFlat)", because: "People enroll one at a time, and the index takes each of them in without being built again." },
-  ],
-  tested: [
-    "A sweep of the face-match threshold on the enrolled faces, which found the setting that let no impostor through and missed no genuine face.",
-    "A review of accuracy on ceiling-camera footage, which traced the losses to four causes. The angle of the camera came first.",
-    "A rehearsal of the whole service against a stand-in for the engine, run with every change.",
-    "A pilot on two live cameras.",
-  ],
-  notes: [
-    { heading: "Recognition", points: [
-      "SCRFD detects faces and ArcFace turns each into a 512-number embedding, matched against the enrolled gallery.",
-      "At a threshold of 0.35, 1.4% of impostors got through. At 0.40 none did. At 0.50 the system began to miss real people.",
-      "The models run on ONNX Runtime, on the processor or on a graphics chip where there is one.",
-    ] },
-    { heading: "Attendance", points: [
-      "The server asks the engine about once a second per camera and applies the rules in one transaction.",
-      "Each organization has its own live dashboard, with leave, shifts, reports and alerts.",
-      "People enroll in several poses, so that a turned head still matches.",
-    ] },
-    { heading: "Operation", points: [
-      "The engine runs on site or on a server, and remote cameras reach it over a private mesh.",
-      "A health check reports the share of faces recognized and the share left unknown.",
-      "Every change passes dependency audits and tests, and a person starts each deployment.",
-    ] },
-  ],
-  questions: [
-    "Does the match threshold hold on faces that had no part in setting it?",
-    "How well does a face seen from the ceiling match one enrolled at eye level?",
-    "What does consent mean for a camera that also sees everyone who never enrolled?",
-  ],
+  page: {
+    facts: [
+      { name: "Organization", text: "MindSyncX Labs." },
+      { name: "My role", text: "Project Manager, responsible for requirements, planning, pilot coordination, and containerization." },
+      { name: "Team", text: "Computer-vision developer and me." },
+      { name: "Timeline", text: "March 2026 to September 2026." },
+      { name: "Status", text: "Pilot on live cameras." },
+      {
+        name: "Technologies",
+        text: "Python, ONNX Runtime, SCRFD, ArcFace, FFmpeg, FastAPI, PostgreSQL, pgvector, Redis, Go, Docker, and GitHub Actions.",
+      },
+    ],
+    sections: {
+      problem: [
+        {
+          kind: "text",
+          text: [
+            "Schools, offices, and other organizations already have cameras covering entrances and common areas. Using those cameras for attendance can reduce manual check-ins, but identifying people from surveillance footage is different from recognizing faces captured directly at eye level.",
+            "Ceiling cameras introduce changes in face angle, size, lighting, and visibility. A recognition system also needs to distinguish between a genuine match and an unfamiliar person. A false match can create an incorrect attendance record, so uncertainty must result in no identification rather than a guess.",
+            "The challenge was to build a pipeline that could work with existing video infrastructure, process multiple camera streams, and translate reliable recognition events into attendance records.",
+          ],
+        },
+      ],
+      results: [
+        {
+          kind: "results",
+          results: [
+            { value: "2", label: "Live cameras", context: "Both participated in the pilot.", evidence: ["E-MSXB-069"] },
+            {
+              value: "370 to 720",
+              label: "Snapshots per camera per day",
+              context: "Attendance snapshots generated by the camera streams.",
+              evidence: ["E-MSXB-069"],
+            },
+            {
+              value: "70 to 120%",
+              label: "More faces detected",
+              context: "After correcting frame geometry for the actual camera aspect ratio.",
+              evidence: ["E-MSXB-067", "E-MSXB-142"],
+            },
+            {
+              value: "0.40",
+              label: "Recommended match threshold",
+              context: "No impostors passed and no enrolled genuine faces were missed in the threshold evaluation.",
+              evidence: ["E-MSXB-066"],
+            },
+          ],
+        },
+        {
+          kind: "text",
+          text: [
+            "The threshold result applies to the enrolled-face evaluation set; it should not be interpreted as a guarantee of zero false matches in every unseen environment.",
+          ],
+        },
+      ],
+      work: [
+        {
+          kind: "parts",
+          numbered: true,
+          parts: [
+            {
+              title: "Face detection and recognition",
+              text: [
+                "The system uses SCRFD to detect faces in each frame and ArcFace to generate a 512-dimensional embedding.",
+                "Each embedding is compared with the enrolled gallery. The system identifies the closest enrolled person only when the similarity satisfies the configured threshold. Otherwise, the face remains unknown.",
+                "This provides a clear separation between detecting a person and deciding whether the system has enough evidence to identify them.",
+              ],
+            },
+            {
+              title: "Correcting frame geometry instead of simply increasing model size",
+              text: [
+                "One of the main findings from the camera pilot involved the way incoming frames were resized.",
+                "The original pipeline squashed frames to fit the detector’s expected input dimensions. This distorted faces, particularly in ceiling-camera footage.",
+                "Increasing the detector’s input size produced only a small improvement. Preserving the original aspect ratio and padding frames to the required dimensions increased the number of detected faces by approximately 70 to 120%.",
+                "This was a more useful improvement than simply running a larger model.",
+              ],
+            },
+            {
+              title: "Multiple observations before creating an attendance record",
+              text: [
+                "A single frame may contain blur, poor lighting, or an incorrect match. The system therefore tracks faces across consecutive frames and combines recognition results over time.",
+                "Rather than creating an attendance record from one uncertain observation, it uses multiple sightings to establish a more reliable match.",
+              ],
+            },
+            {
+              title: "Translating sightings into attendance events",
+              text: [
+                "Recognition and attendance calculation are handled separately.",
+                "The attendance service interprets confirmed sightings using a defined set of rules:",
+                [
+                  "The first confirmed sighting marks entry.",
+                  "Paired gate cameras help identify breaks and departure.",
+                  "Cameras inside the premises provide additional presence information.",
+                ],
+                "This keeps attendance logic centralized instead of embedding it in the computer-vision engine.",
+              ],
+            },
+            {
+              title: "Processing video efficiently",
+              text: [
+                "The pipeline is designed to run on ordinary processors rather than depending on a dedicated GPU.",
+                "It avoids processing every frame unnecessarily. Frames with no movement are skipped, and the remaining frames are processed according to priority.",
+                "ONNX Runtime supports execution on CPU and, where available, GPU hardware.",
+              ],
+            },
+          ],
+        },
+      ],
+      architecture: [
+        {
+          kind: "text",
+          text: [
+            "The key architectural separation is that the vision engine identifies people, while a separate attendance service determines what those sightings mean for a working day.",
+          ],
+        },
+        { kind: "diagram", diagram: "camera-attendance" },
+      ],
+      evaluation: [
+        {
+          kind: "text",
+          text: [
+            "The threshold was evaluated across enrolled faces to identify a setting that rejected all impostors while retaining all genuine matches in the test set.",
+            "We also reviewed recognition performance on real ceiling-camera footage and traced detection losses to four major causes, with camera angle being the largest contributor.",
+            "The complete service was rehearsed against a stand-in for the recognition engine before changes were deployed. The final pilot then ran on two live cameras.",
+          ],
+        },
+      ],
+      decisions: [
+        {
+          kind: "table",
+          heads: ["Decision", "Alternative", "Reason"],
+          rows: [
+            [
+              "Private mesh connector",
+              "VPN client installed at each site",
+              "Avoids requiring administrative installation and manual route approval.",
+            ],
+            [
+              "Preserve image proportions with padding",
+              "Increase detector input size",
+              "Produced a considerably larger improvement in face detection.",
+            ],
+            ["HNSW vector index", "IVFFlat", "Supports incremental enrolment without rebuilding a trained index."],
+            ["Multiple observations per person", "Single-frame identification", "Reduces the effect of individual poor-quality frames."],
+          ],
+        },
+      ],
+      security: [
+        {
+          kind: "parts",
+          parts: [
+            {
+              title: "Data management and privacy",
+              text: [
+                "Consent and retention settings are maintained through the administrative side of the application.",
+                "Face representations are stored as numerical embeddings in PostgreSQL with pgvector, rather than requiring every recognition operation to compare against the original photographs.",
+                "The system also reports operational health, including the proportion of faces recognized and those left unidentified.",
+              ],
+            },
+            {
+              title: "Cameras stay on a private network",
+              text: [
+                "A small connector at the site carries the video through a private mesh, so no camera has to be reachable from the internet.",
+                "It runs without administrator rights on the site’s computers.",
+              ],
+            },
+          ],
+        },
+      ],
+      next: [
+        {
+          kind: "text",
+          text: [
+            "The pilot ran on two live cameras.",
+            "The next step is a labeled set from ceiling positions, because the camera angle caused the largest share of missed faces.",
+            "The recommended threshold has to hold on that footage before more cameras are added.",
+          ],
+        },
+      ],
+    },
+  },
   tools: ["Python", "ONNX Runtime", "SCRFD", "ArcFace", "FFmpeg", "FastAPI", "PostgreSQL", "pgvector", "Redis", "Go", "Docker", "GitHub Actions"],
-  links: [{ label: "MindSyncX products", href: "https://mindsyncx.com" }],
+  links: [{ label: "MindSyncX Labs", href: "https://mindsyncx.com" }],
   description: "Attendance from live cameras: faces matched on an ordinary processor, rules for entry, breaks and departure, and a pilot on two cameras.",
 };

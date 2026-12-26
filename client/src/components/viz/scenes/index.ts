@@ -1,12 +1,14 @@
 import type { Scene } from "../kit";
+import { office } from "./office";
 import { buck, pulsed, thyristor, vibration } from "./power";
-import { documentAi, rea, syncx, voice, workmate } from "./products";
+import { actionbridge, documentAi, syncx, voice, workmate } from "./products";
 import { conflation, ecocar, telematics } from "./roads";
-import { attendance, handHygiene, hr, travel, vehicle } from "./vision";
+import { act, capture, fields, pattern, roles, trial } from "./steps";
+import { attendance, handHygiene, travel, vehicle } from "./vision";
 
-/** The drawing of every project, by the last part of its address. */
+/** The drawing of every project, by the last part of its address, and those of the six stages of ActionBridge. */
 export const scenes: Record<string, Scene> = {
-  rea,
+  actionbridge,
   "mindsyncx-platform": syncx,
   "voice-agent": voice,
   workmate,
@@ -14,7 +16,7 @@ export const scenes: Record<string, Scene> = {
   "hand-hygiene-vision": handHygiene,
   "camera-attendance": attendance,
   "vision-platforms": vehicle,
-  "om365-hrms": hr,
+  om365: office,
   "hospitality-crm": travel,
   "telematics-at-scale": telematics,
   "map-conflation": conflation,
@@ -23,4 +25,10 @@ export const scenes: Record<string, Scene> = {
   "power-electronics": thyristor,
   "pulsed-power-supply": pulsed,
   "vibration-feature-library": vibration,
+  "step-roles": roles,
+  "step-capture": capture,
+  "step-pattern": pattern,
+  "step-fields": fields,
+  "step-exam": trial,
+  "step-act": act,
 };

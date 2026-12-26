@@ -143,7 +143,7 @@ function Ask({ go }: { go: (href: string) => void }) {
     }
     if ("copy" in result) {
       await copyText(result.copy, "Email address copied");
-      setAnswer({ kind: "said", text: `Copied: ${result.copy}` });
+      setAnswer({ kind: "said", text: "The email address is copied." });
     }
   };
 
@@ -244,7 +244,7 @@ function Ask({ go }: { go: (href: string) => void }) {
 }
 
 /**
- * How an AI agent sees the page in front of the visitor, which is how REA looks at a whole application. The page
+ * How an AI agent sees the page in front of the visitor, which is how ActionBridge looks at a whole application. The page
  * itself tilts and shrinks, with everything on it still in place. The three layers under it come out one by one: the
  * files it loaded, its addresses and the actions an agent can use. Each has its name beside it, the panel explains it
  * in a sentence, and a box at the end really runs those actions.
@@ -441,11 +441,11 @@ export default function Apart({ open, onOpenChange }: { open: boolean; onOpenCha
               </Button>
             </Dialog.Close>
             <AppLink
-              href="/work/rea"
+              href="/work/actionbridge"
               className="link font-medium"
               onClick={(e) => {
                 e.preventDefault();
-                go("/work/rea");
+                go("/work/actionbridge");
               }}
             >
               {apartWords.more}

@@ -259,7 +259,7 @@ test("agent: fusion, citation check and fingerprint", () => {
 });
 
 
-// ---- REA in miniature ----
+// ---- ActionBridge in miniature ----
 {
   const { actions, apply, bookings, days, findLookup, isId, isNoise, match, mentioned, operations, plan, sends, template } = await import("../shared/lab/discovery");
   const run = [...sends.open(bookings), sends.move(bookings[0], "Friday"), sends.move(bookings[1], "Sunday"), sends.cancel(bookings[2]), sends.find("Gravel"), sends.assign(bookings[0], 55)];
@@ -319,7 +319,7 @@ test("agent: fusion, citation check and fingerprint", () => {
 
 {
   test("site: three values in the same place make a pattern, two do not", () => {
-    const found = patterns(["/work/rea", "/work/workmate", "/work/voice-agent", "/work", "/lab", "/experience/vtti", "/experience/ecocar", "/work/rea"], { work: "project" });
+    const found = patterns(["/work/actionbridge", "/work/workmate", "/work/voice-agent", "/work", "/lab", "/experience/vtti", "/experience/ecocar", "/work/actionbridge"], { work: "project" });
     assert.deepEqual(found[0], { address: "/work/{project}", seen: 3 });
     assert.ok(found.some((p) => p.address === "/experience/vtti" && p.seen === 1));
     assert.ok(found.some((p) => p.address === "/lab" && p.seen === 1));

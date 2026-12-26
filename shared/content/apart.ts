@@ -16,7 +16,7 @@ const areaWords: Record<Area, string> = {
 
 const pages = [
   { value: "/", label: "Overview", words: "overview home start introduction" },
-  { value: "/work/rea", label: "REA", words: "reverse engineering rea" },
+  { value: "/work/actionbridge", label: "ActionBridge", words: "reverse engineering rea" },
   { value: "/work", label: "Projects", words: "projects all everything work" },
   { value: "/dossier#experience", label: "Experience", words: "experience jobs roles career history" },
   { value: "/research", label: "Lab & research", words: "lab models demos research papers publications phd questions" },

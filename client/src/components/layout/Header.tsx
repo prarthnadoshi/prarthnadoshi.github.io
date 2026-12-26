@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useLocation } from "wouter";
 import type { TextLink } from "@shared/content/model";
@@ -16,6 +16,8 @@ const isCurrent = (href: string, path: string) => path === href || ((href === "/
 export function Header({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { theme, toggleTheme } = usePrefs();
   const [open, setOpen] = useState(false);
+  const [swings, setSwings] = useState(false);
+  const pointed = useRef(false);
   const [location] = useLocation();
 
   useEffect(() => setOpen(false), [location]);
@@ -43,10 +45,26 @@ export function Header({ onOpenPalette }: { onOpenPalette: () => void }) {
 
   return (
     <header className="site-chrome site-header" data-open={open || undefined}>
-      <div className="mx-auto flex h-[--header] max-w-page items-center gap-3 px-5 md:px-8">
-        <AppLink href="/" className="-ml-1 mr-auto whitespace-nowrap rounded-md px-1">
-          <span className="block font-serif text-[1.5rem] font-semibold leading-[1.1] tracking-[-0.01em] max-[359px]:text-[1.1875rem] lg:text-[1.875rem]">{person.name}</span>
-          <span className="mt-1 block text-small leading-[1.2] opacity-75">{person.headline}</span>
+      <div className="mx-auto flex min-h-[--header] max-w-page items-center gap-3 px-5 md:px-8">
+        <AppLink
+          href="/"
+          className="home-link mr-auto flex min-w-0 items-center gap-2.5 rounded-md lg:gap-3.5 lg:whitespace-nowrap"
+          onPointerEnter={() => {
+            pointed.current = true;
+            setSwings(true);
+          }}
+          onPointerLeave={() => {
+            pointed.current = false;
+          }}
+        >
+          {/* It swings while the pointer is there and comes to rest upright. */}
+          <span className="initials max-[374px]:hidden" data-swings={swings || undefined} onAnimationIteration={() => !pointed.current && setSwings(false)} aria-hidden="true">
+            PD
+          </span>
+          <span className="home-name">
+            <span className="block font-serif text-[1.5rem] font-semibold leading-[1.1] tracking-[-0.01em] max-[389px]:text-[1.1875rem] lg:text-[1.875rem]">{person.name}</span>
+            <span className="mt-1 block text-small leading-[1.2] opacity-75 max-[359px]:text-[0.875rem]">{person.headline}</span>
+          </span>
           <span className="sr-only">Home</span>
         </AppLink>
 

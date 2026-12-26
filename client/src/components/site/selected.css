@@ -1,4 +1,4 @@
-/* The projects and the papers on the home page (SelectedWork.tsx, Published.tsx). */
+/* The projects and the papers on the home page (SelectedWork.tsx, Published.tsx), and the posts (PostList.tsx). */
 .picked {
   position: relative;
   display: flex;
@@ -31,4 +31,19 @@
 .picked .sketch-field {
   left: 1.25rem;
   top: 0.875rem;
+}
+/* The drawing of a post runs from edge to edge, so nothing of it is cut. */
+.picked-post .sketch svg {
+  aspect-ratio: auto;
+}
+/* The first one runs across the page. From a laptop up its words stand to the right of its drawing. */
+@media (min-width: 1024px) {
+  .post-first {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .post-first .sketch svg {
+    height: 100%;
+    min-height: 18rem;
+  }
 }

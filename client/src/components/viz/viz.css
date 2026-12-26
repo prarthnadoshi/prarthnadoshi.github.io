@@ -41,6 +41,26 @@
     background-color 150ms ease-out,
     color 150ms ease-out;
 }
+/* At the top of a project page: a mark before the name, the number of the figure, and a foot for what the data is. */
+.viz-marked::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.625rem;
+  background: rgb(var(--t-1));
+}
+.viz-figure {
+  margin-left: auto;
+  color: rgb(var(--c-screen-quiet));
+}
+.viz-foot {
+  border-top: 1px solid rgb(var(--c-screen-line));
+  padding: 0.75rem 1.125rem;
+  color: rgb(var(--c-screen-quiet));
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
 .viz-hold:hover {
   background: rgb(var(--c-screen-line));
   color: rgb(var(--c-screen-ink));
@@ -168,6 +188,32 @@ html:not([data-motion="on"]) .viz-hold {
   flex: none;
   width: 1.15em;
   height: 1.15em;
+}
+
+/* An icon on a square of its color, at the start of a line. */
+.v-tag {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--u) * 2.2);
+  height: calc(var(--u) * 2.2);
+  border-radius: calc(var(--u) * 0.55);
+}
+/* Words that take each other's place. */
+.v-stack {
+  display: grid;
+}
+.v-stack > * {
+  grid-area: 1 / 1;
+}
+/* Words that only a wide frame has room for. */
+.v-wide {
+  display: none;
+}
+@container viz (min-width: 35rem) {
+  .v-wide {
+    display: flex;
+  }
 }
 
 /* Colors by name: --k is the color, and the classes after it say what it colors. */

@@ -16,6 +16,12 @@ function Routes() {
       <Suspense fallback={<div className="min-h-screen" />}>
         <Switch>
           <Route path="/" component={HomePage} />
+          {/* Before the pages: an old project address has the form of a project page. */}
+          {Object.entries(moved).map(([from, to]) => (
+            <Route key={from} path={from}>
+              {() => <Redirect to={to + window.location.hash} replace />}
+            </Route>
+          ))}
           <Route path="/work" component={WorkPage} />
           <Route path="/work/:slug">{(p) => <ProjectPage slug={p.slug} />}</Route>
           <Route path="/research" component={ResearchPage} />
@@ -24,11 +30,6 @@ function Routes() {
           <Route path="/about" component={AboutPage} />
           <Route path="/experience/:slug">{(p) => <RolePage slug={p.slug} />}</Route>
           <Route path="/dossier" component={DossierPage} />
-          {Object.entries(moved).map(([from, to]) => (
-            <Route key={from} path={from}>
-              {() => <Redirect to={to + window.location.hash} replace />}
-            </Route>
-          ))}
           <Route path="/og/:slug">{(p) => <OgPage slug={p.slug} />}</Route>
           <Route component={NotFoundPage} />
         </Switch>

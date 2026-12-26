@@ -1,63 +1,170 @@
 import type { WorkStory } from "../model";
 
+const lead = "A power-electronics design study for an approximately 800 V, 35 A pulsed power supply, covering the complete power path from three-phase AC input through rectification, energy storage, transistor switching, and output delivery.";
+
 export const pulsedPowerSupply: WorkStory = {
   slug: "pulsed-power-supply",
-  title: "Pulsed power supply: 800 V, 35 A power-stage design in Simulink",
+  title: "Pulsed Power Supply: simulation and power-stage design for an 800 V, 35 A pulsed supply",
   area: "power",
   topics: ["Power electronics", "Simulation"],
   org: "RAM Enterprise",
   role: "ram-enterprise",
   card: {
     kind: "Power-stage design and simulation",
-    year: 2022,
+    year: 2021,
     text: "A high-voltage pulsed supply design in which simulation exposed a startup surge above the switching devices’ rating and made controlled startup a core requirement.",
     mark: { value: "800 V · 35 A", label: "Target output specification" },
   },
-  result: "The power stage of an 800 V, 35 A pulsed supply, designed from the three-phase input to the pulses at the load. Simulation met the rating and exposed a startup surge above what the transistors can take, before any hardware was built.",
+  result: "800 V, 35 A power-stage design and simulation using MATLAB and Simulink.",
   brief: [
-    "A pulsed supply has to store energy, then release it in sharp, repeatable bursts. The steady state is the simple part. Power-on is where devices die.",
-    "I owned this study inside the R&D team: every model, the proposed power stage, the choice of devices and the design review.",
+    lead,
+    "I independently developed the Simulink and Simscape Electrical models, selected the proposed power-stage components, and presented the design for review within the R&D team at RAM Enterprise.",
+    "An important result came from examining startup behaviour. Although the simulated output reached the required voltage and current under steady-state operation, the second LC filter produced a transient voltage of approximately 1,470 V during startup, exceeding the rating of the proposed 1,200 V transistor modules.",
+    "Identifying this condition before building hardware made controlled startup a key requirement for the next design stage.",
   ],
-  facts: { role: "Sole designer: models, power stage, device selection", team: "Within the R&D team at RAM Enterprise", period: "Jul 2021 to Oct 2021", status: "Design study, presented for review" },
-  tech: [
-    { name: "Rectify, store, switch", text: "A six-diode bridge and an LC filter turn three-phase power into a DC link that settles near 830 V. A 415 V line would give only about 560 V, so the model’s source is set higher. Two transistor stages at 20 kHz, with a filter between them, turn the link into pulses at the load." },
-    { name: "The surge before the calm", text: "At power-on the second filter rings up to about 1,470 V, and the energy it gives back lifts the link to about 1,300 V. The transistors are rated for 1,200 V, so a controlled start became the first requirement for the hardware." },
-    { name: "Devices shortlisted", text: "1,600 V diode modules and 1,200 V, 200 A transistor modules from two suppliers, labeled on the model for the review. With surges like these, the transistors need the controlled start or a higher class." },
-    { name: "Grown one stage at a time", text: "Each stage began as a model of its own, from a single rectifier up to the full chain, so that every new effect had one possible cause." },
-  ],
-  diagram: "pulsed-power-supply",
-  results: [
-    { value: "820 V, 36 A", label: "pulses at the load", context: "In simulation, into 23 Ω, against a rating of 800 V and 35 A.", evidence: ["E-RAM-048", "E-RAM-049"] },
-    { value: "1,470 V", label: "surge caught before hardware", context: "After the second filter at startup, and about 1,300 V on the DC link. The transistors are rated for 1,200 V.", evidence: ["E-RAM-048", "E-LAB-003"] },
-    { value: "20 kHz", label: "switching in both stages", context: "With a filter between them to separate the two.", evidence: ["E-RAM-040"] },
-  ],
-  decisions: [
-    { chose: "A controlled start", over: "relying on the settled voltage", because: "The link swings to about 1,300 V before it settles near 830 V, and the devices have to survive both." },
-    { chose: "Diode modules rated 1,600 V", over: "a lower class", because: "The rectifier sits on the line and needs margin above the DC link." },
-    { chose: "A solver step of 0.1 µs", over: "10 µs", because: "At 20 kHz a full cycle lasts 50 µs, and a coarse step blurs the edges that matter." },
-  ],
-  tested: [
-    "Results checked by hand: 820 V across 23 Ω gives 35.7 A, in line with the 36 A on the plot.",
-    "Input, DC link and output read from the plots and presented in a design review.",
-  ],
-  notes: [
-    { heading: "Power stage", points: [
-      "A 6 mH inductor and 6,800 µF of capacitance smooth the rectified voltage.",
-      "A second filter of 100 mH and 6,800 µF sits between the two transistor stages.",
-      "Stage one runs near full duty. Stage two runs at 50% and shapes the pulses.",
-      "The load feels the same surge: its current first peaks at about 64 A, which is about 1,470 V across 23 Ω, and then settles.",
-    ] },
-    { heading: "Models", points: [
-      "The work began with a bridge on 415 V sources and moved through LC filters and pulsed stages to the full supply.",
-      "A 12-pulse rectifier with star and delta windings was modeled as an alternative.",
-      "Everything ran in Simulink with Simscape Electrical.",
-    ] },
-  ],
-  questions: [
-    "How far can a trained model stand in for the circuit simulator when thousands of designs have to be searched?",
-    "Can pulse shape, device stress and losses be traded off in one search?",
-    "What is the fastest start that never crosses a device’s limit?",
-  ],
-  tools: ["MATLAB", "Simulink", "Simscape Electrical", "IGBT modules", "Diode modules"],
+  page: {
+    facts: [
+      { name: "Organization", text: "RAM Enterprise." },
+      { name: "My role", text: "Sole designer, responsible for circuit modeling, power-stage architecture, component selection, and simulation." },
+      { name: "Team", text: "Independent design study within the R&D team." },
+      { name: "Timeline", text: "July 2021 to October 2021." },
+      { name: "Status", text: "Simulation study presented for design review; hardware not built." },
+      { name: "Technologies", text: "MATLAB, Simulink, Simscape Electrical, IGBT modules, and diode modules." },
+    ],
+    sections: {
+      problem: [
+        {
+          kind: "text",
+          text: [
+            "A pulsed power supply must convert an incoming electrical source into a controlled DC bus and then deliver repeatable high-voltage pulses to a load.",
+            "The steady-state output is only one part of the design. The startup sequence, filter behaviour, stored energy, and semiconductor voltage stress are equally important.",
+            "The objective was to design and simulate an 800 V, 35 A-class power stage capable of producing controlled pulses into a resistive load.",
+            "The model needed to capture both normal switching operation and transient behaviour before any hardware components were selected for implementation.",
+          ],
+        },
+      ],
+      results: [
+        {
+          kind: "results",
+          results: [
+            { value: "800 V, 35 A", label: "Target supply rating" },
+            { before: "Approximately", value: "820 V", label: "Simulated pulse voltage", evidence: ["E-RAM-048", "E-RAM-049"] },
+            { before: "Approximately", value: "36 A", label: "Simulated pulse current", evidence: ["E-RAM-048", "E-RAM-049"] },
+            { value: "23 Ω", label: "Load resistance" },
+            { value: "20 kHz", label: "Switching frequency", evidence: ["E-RAM-040"] },
+            { before: "Approximately", value: "1,470 V", label: "Startup transient", evidence: ["E-RAM-048", "E-LAB-003"] },
+            { value: "1,200 V", label: "Proposed transistor rating" },
+          ],
+        },
+        {
+          kind: "text",
+          text: [
+            "The steady-state simulation met the intended output range, but the startup transient exceeded the proposed transistor voltage rating.",
+            "This was the main design issue identified during the study.",
+          ],
+        },
+      ],
+      work: [
+        {
+          kind: "parts",
+          numbered: true,
+          parts: [
+            {
+              title: "Building the complete power-stage model",
+              text: [
+                "The system begins with a three-phase AC source feeding a six-diode rectifier bridge.",
+                "An LC filter produces the DC link, which supplies two switching stages operating at approximately 20 kHz.",
+                "A second LC filter sits between the switching stages, separating their electrical behaviour before the final stage generates the output pulses.",
+                "The model was built incrementally, beginning with the rectifier and gradually adding the filters and switching stages.",
+                "This made it easier to identify which component or stage introduced a particular transient.",
+              ],
+            },
+            {
+              title: "Separating stages through filtering",
+              text: [
+                "The design used a 6 mH inductor and a 6,800 µF capacitor in the DC-link filter.",
+                "A second 100 mH inductor and 6,800 µF capacitor formed the intermediate filter between the transistor stages.",
+                "Both transistor stages operated at 20 kHz, with the first stage near full duty and the second stage using a 50% pulse to shape the output.",
+              ],
+            },
+            {
+              title: "Increasing simulation resolution",
+              text: [
+                "The switching stages operate at 20 kHz, giving a switching period of 50 µs.",
+                "I used a simulation solver step of 0.1 µs rather than 10 µs to capture switching transitions and transient behaviour more accurately.",
+                "A coarse step can miss the voltage peaks and switching details that determine semiconductor stress.",
+              ],
+            },
+          ],
+        },
+      ],
+      architecture: [
+        { kind: "text", text: ["The proposed power path consists of:"] },
+        { kind: "diagram", diagram: "pulsed-power-supply" },
+        { kind: "text", text: ["A 12-pulse rectifier using star and delta windings was also modeled as an alternative input-stage architecture."] },
+      ],
+      evaluation: [
+        {
+          kind: "text",
+          text: [
+            "The simulated voltage and current were checked against the load resistance.",
+            "An 820 V output across 23 Ω corresponds to approximately 35.7 A, consistent with the simulated current of around 36 A.",
+            "The input voltage, DC-link voltage, filter transients, and output pulses were reviewed from the simulation plots and presented to the R&D team.",
+          ],
+        },
+      ],
+      decisions: [
+        {
+          kind: "table",
+          heads: ["Decision", "Alternative", "Reason"],
+          rows: [
+            ["Controlled startup", "Rely on settled DC-link voltage", "The startup transient exceeded the transistor rating."],
+            ["1,600 V-class rectifier modules", "Lower-voltage diode class", "Provides additional voltage margin for the rectifier stage."],
+            ["0.1 µs simulation step", "10 µs step", "Captures switching edges and transient peaks."],
+            [
+              "Build and test each stage independently",
+              "Model the complete circuit immediately",
+              "Helps isolate errors as new circuit elements are introduced.",
+            ],
+          ],
+        },
+      ],
+      security: [
+        {
+          kind: "parts",
+          parts: [
+            {
+              title: "Identifying the startup voltage surge",
+              text: [
+                "The DC link settles near 830 V under the simulated operating conditions.",
+                "However, when the second filter is energized, its transient response produces a peak of approximately 1,470 V. Energy returned through the filter also raises the DC-link voltage to approximately 1,300 V.",
+                "The proposed transistor modules were rated for 1,200 V.",
+                "The result showed that choosing components based only on steady-state voltage would have been insufficient. The startup transient needed to be addressed through controlled energization or a higher-rated component selection.",
+              ],
+            },
+            {
+              title: "Shortlisting semiconductor devices",
+              text: [
+                "The study considered 1,600 V-class diode modules and 1,200 V, 200 A transistor modules from two suppliers.",
+                "The devices were represented in the model to evaluate the intended power stage and component requirements.",
+                "The startup transient made a controlled-start strategy essential if the proposed transistor class was retained.",
+              ],
+            },
+          ],
+        },
+      ],
+      next: [
+        {
+          kind: "text",
+          text: [
+            "The study ended with the design review, and no hardware was built.",
+            "The findings were used to identify the startup problem and inform component selection for a possible hardware design.",
+            "A hardware version would begin with a controlled start and then bring up one stage at a time, in the order the model was built.",
+          ],
+        },
+      ],
+    },
+  },
+  tools: ["MATLAB", "Simulink", "Simscape Electrical", "IGBT Modules", "Diode Modules"],
   description: "Simulink design of an 800 V, 35 A pulsed supply, and the startup surge above device limits that it caught before hardware.",
 };

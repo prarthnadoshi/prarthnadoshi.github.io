@@ -217,7 +217,27 @@
   li,
   dd,
   figcaption {
-    text-wrap: pretty;
+    text-wrap: var(--wrap, pretty);
+  }
+
+  /*
+   * Running text fills its lines from edge to edge, and no word is split for it. Names, titles, facts, tables and drawings
+   * start at the left, and so does a paragraph whose spaces would grow too wide (hooks/use-even-text.ts). A line on a phone
+   * holds too few words for it.
+   */
+  @media (min-width: 640px) {
+    main,
+    footer {
+      --wrap: wrap;
+      text-align: justify;
+    }
+    :is(h1, h2, h3, h4, dt, table, figure, nav, button, label, summary, .title-link, .labels) {
+      --wrap: pretty;
+      text-align: start;
+    }
+    [data-loose] {
+      text-align: start;
+    }
   }
 
   /* Without this, Chromium lays out the text of every drawing again in each frame in which something above it tilts. */
@@ -389,15 +409,10 @@
     color: rgb(var(--c-ink));
     box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / 0.42);
   }
-  /* On the studio wall and on dark bands. */
+  /* On the studio wall. */
   .btn-light {
     background-color: #fff;
     color: #14161b;
-  }
-  .btn-glass {
-    background-color: rgb(20 22 27 / 0.28);
-    color: #fff;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
   }
   @media (hover: hover) {
     .btn-solid:hover {
@@ -412,10 +427,6 @@
     }
     .btn-light:hover {
       background-color: #dfe9ff;
-    }
-    .btn-glass:hover {
-      background-color: rgb(255 255 255 / 0.16);
-      box-shadow: inset 0 0 0 1px #fff;
     }
   }
   .btn:active {
@@ -453,16 +464,6 @@
     border-color: rgb(var(--c-accent));
     background: rgb(var(--c-accent));
     color: rgb(var(--c-on-accent));
-  }
-  /* On dark ground it takes the color of the field. */
-  .on-dark .round-go {
-    border-color: rgb(var(--c-screen-line));
-    color: rgb(var(--area));
-  }
-  .on-dark .group:hover .round-go {
-    border-color: rgb(var(--area));
-    background: rgb(var(--area));
-    color: rgb(var(--c-screen));
   }
 
   /* ---- Which projects are on the page: a button for each field, and words to look for ---- */
@@ -824,6 +825,100 @@ body:has([data-under-header]) .site-header:not([data-open]) :focus-visible {
   outline-color: #fff;
 }
 /* What it looks like as soon as the wall moves is in studio.css. */
+
+/* Under a short page the foot stands at the lower edge of the window. */
+#page {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+#main {
+  flex: 1 0 auto;
+}
+/*
+ * The end of a page stands on the wall of the first screen (studio.css): its last word and the foot, one under the
+ * other, with the light from the upper right. On a page without a last word the light falls on the foot.
+ */
+:root {
+  --wall: #29292c;
+  --wall-line: rgb(255 255 255 / 0.16);
+}
+.ending {
+  background: radial-gradient(max(40rem, 60vw) 145% at 88% -6%, #68656b, #57555a 22%, #454447 46%, #343336 74%, var(--wall));
+  color: #fff;
+}
+/* In the dark theme the tinted ground is too close to the wall: what stands right above it keeps the ground of the page. */
+.dark section:has(+ .ending) {
+  background: none;
+}
+.ending h2 {
+  color: inherit;
+}
+.ending h2 em {
+  color: rgb(var(--t-1));
+}
+.ending p {
+  color: rgb(var(--c-screen-ink) / 0.92);
+}
+.site-foot {
+  border-top: 1px solid var(--wall-line);
+  background: radial-gradient(max(36rem, 54vw) 9rem at 88% -1rem, #343336, var(--wall));
+}
+#page:not(:has(.ending)) .site-foot {
+  border-color: transparent;
+  background: radial-gradient(max(36rem, 54vw) 14rem at 88% -2rem, #57555a, #454447 34%, #343336 68%, var(--wall));
+}
+
+/* The initials before the name. Under the pointer they swing, and the name makes a little room. */
+.initials {
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  flex: none;
+  border-radius: 0.5rem;
+  background: rgb(var(--c-accent));
+  color: rgb(var(--c-on-accent));
+  font-family: theme("fontFamily.serif");
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.initials[data-swings] {
+  animation: swing 900ms infinite;
+}
+@keyframes swing {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: rotate(-14deg);
+    animation-timing-function: ease-in-out;
+  }
+  75% {
+    transform: rotate(14deg);
+    animation-timing-function: ease-in;
+  }
+}
+.home-name {
+  transition: transform 260ms var(--ease-out);
+}
+@media (hover: hover) {
+  .home-link:hover .home-name {
+    transform: translateX(0.375rem);
+  }
+}
+@media (min-width: 1024px) {
+  .initials {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.625rem;
+    font-size: 1.4375rem;
+  }
+}
 body:has([data-under-header]) .site-header {
   transition: none;
 }

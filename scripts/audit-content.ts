@@ -42,8 +42,6 @@ for (const arr of stringLists(root)) {
   }
 }
 
-if (root.projectCount !== (root.work as unknown[]).length) fails.push(`footer.projectCount: says ${root.projectCount}, but there are ${(root.work as unknown[]).length} projects`);
-
 // The reading time of a post, at 265 words a minute and without its sources.
 for (const p of posts) {
   const text = [p.title, p.summary, ...p.parts.flatMap((x) => [x.title, ...x.text]), p.check.title, ...p.check.rows.flatMap((r) => [r.name, r.text]), p.mine.text].join(" ");

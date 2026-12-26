@@ -3,54 +3,57 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { PostHead } from "@shared/content/model";
 import { AppLink } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { unbroken } from "./parts";
 import { nodes, Sketch } from "./Sketch";
-import "./posts.css";
+import "./selected.css";
 
-/** Posts as rows: number, field and reading time, title and what it is about, and a small drawing. */
-export function PostList({ posts, heading: Heading = "h3", className }: { posts: PostHead[]; heading?: "h2" | "h3"; className?: string }) {
+/** Posts as cards, each with its drawing, its field and what it is about. The first one runs across the page. */
+export function PostCards({ posts }: { posts: PostHead[] }) {
   return (
-    <ol className={className}>
+    <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((p, i) => (
-        <li key={p.slug} className="post-row group ruled">
-          <p className="tabular post-number text-small text-accent">{`0${i + 1}`}</p>
-          <p className="post-field text-small" data-area={p.area}>
-            <span className="post-field-name">{p.field}</span> <span className="whitespace-nowrap text-quiet lg:block">/ {p.minutes} min read</span>
-          </p>
-          <div className="post-words">
-            <Heading className="font-sans text-h3 font-semibold">
-              <AppLink href={`/blogs/${p.slug}`} className="title-link after:absolute after:inset-0 after:content-['']">
-                {p.title}
-              </AppLink>
-            </Heading>
-            <p className="mt-2 text-quiet">{p.summary}</p>
+        <li key={p.slug} data-area={p.area} className={cn("picked picked-post group", i === 0 && "post-first sm:col-span-full")}>
+          <PostSketch post={p} />
+          <div className={cn("flex flex-1 flex-col p-5", i === 0 && "lg:p-9")}>
+            <div className="flex items-start justify-between gap-3">
+              <h2 className={i === 0 ? "text-title" : "mt-1.5 font-sans text-h3 font-semibold"}>
+                <AppLink href={`/blogs/${p.slug}`} className="title-link after:absolute after:inset-0 after:content-['']">
+                  {p.title}
+                </AppLink>
+              </h2>
+              <span className="round-go" aria-hidden="true">
+                <ArrowUpRight className="h-5 w-5" />
+              </span>
+            </div>
+            <p className={cn("mb-5 mt-3 text-quiet", i === 0 && "text-lead")}>{unbroken(p.summary)}</p>
+            <p className="mt-auto flex justify-between gap-5 border-t border-rule pt-4 text-small text-quiet">
+              <span className="text-[rgb(var(--area))]">{p.field}</span>
+              <span>{p.minutes} min read</span>
+            </p>
           </div>
-          <PostSketch post={p} className="post-sketch" />
-          <span className="round-go" aria-hidden="true">
-            <ArrowUpRight className="h-5 w-5" />
-          </span>
         </li>
       ))}
     </ol>
   );
 }
 
-/** Posts between thin lines on dark ground, without the drawings: number, field and reading time, title and what it is about. */
+/** Posts between thin lines, without the drawings: number, field and reading time, title and what it is about. */
 export function NoteList({ posts }: { posts: PostHead[] }) {
   return (
-    <ol className="border-b border-screen-line">
+    <ol className="border-b border-rule">
       {posts.map((p, i) => (
-        <li key={p.slug} data-area={p.area} className="group relative flex items-center gap-x-5 border-t border-screen-line py-8 md:gap-x-8 md:py-10">
-          <p className="tabular text-small text-screen-quiet max-sm:hidden">{`0${i + 1}`}</p>
+        <li key={p.slug} data-area={p.area} className="group relative flex items-center gap-x-5 border-t border-rule py-8 md:gap-x-8 md:py-10">
+          <p className="tabular text-small text-quiet max-sm:hidden">{`0${i + 1}`}</p>
           <div className="min-w-0 flex-1">
-            <p className="text-small text-screen-quiet">
+            <p className="text-small text-quiet">
               <span className="text-[rgb(var(--area))]">{p.field}</span> / {p.minutes} min read
             </p>
-            <h3 className="mt-2 text-h3 text-screen-ink">
+            <h3 className="mt-2 text-h3">
               <AppLink href={`/blogs/${p.slug}`} className="title-link after:absolute after:inset-0 after:content-['']">
                 {p.title}
               </AppLink>
             </h3>
-            <p className="mt-2 text-screen-quiet">{p.summary}</p>
+            <p className="mt-2 text-quiet">{unbroken(p.summary)}</p>
           </div>
           <span className="round-go" aria-hidden="true">
             <ArrowRight className="h-5 w-5" />
@@ -63,7 +66,7 @@ export function NoteList({ posts }: { posts: PostHead[] }) {
 
 export function PostSketch({ post, className }: { post: PostHead; className?: string }) {
   return (
-    <Sketch area={post.area} className={cn("rounded-lg", className)}>
+    <Sketch area={post.area} className={className}>
       {sketches[post.slug]}
     </Sketch>
   );

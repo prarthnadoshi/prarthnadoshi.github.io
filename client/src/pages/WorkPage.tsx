@@ -1,14 +1,11 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Mail } from "lucide-react";
 import { areaNames, type Area, type WorkStory } from "@shared/content/model";
 import { papers } from "@shared/content/papers";
-import { person } from "@shared/content/person";
 import { inWords } from "@shared/content/words";
-import { areaIntros, invitation, splitTitle, work, workWords } from "@shared/content/work";
-import { Title } from "@/components/motion/Title";
-import { Container } from "@/components/site/parts";
-import { Button } from "@/components/ui/button";
+import { areaIntros, splitTitle, work, workWords } from "@shared/content/work";
+import { Contact } from "@/components/site/Contact";
+import { Container, unbroken } from "@/components/site/parts";
 import { Viz } from "@/components/viz/Viz";
 import { VizStage } from "@/components/viz/VizStage";
 import { useReading } from "@/hooks/use-reading";
@@ -23,8 +20,9 @@ type Field = (typeof fields)[number];
 const wordsOf = (p: WorkStory) => [p.title, p.card.kind, p.card.text, p.org, areaNames[p.area], ...p.topics, ...p.tools].join(" ");
 
 /**
- * Every project, field by field from the latest to the first. Each field has an anchor (/work#power). The buttons leave
- * one field on the page, and the text field the projects that hold every word typed.
+ * Every project, field by field from the latest to the first, the most significant ones of a field on top. Each field has
+ * an anchor (/work#power). The buttons leave one field on the page, and the text field the projects that hold every word
+ * typed.
  */
 export default function WorkPage() {
   const [only, setOnly] = useState<Area | null>(null);
@@ -76,34 +74,8 @@ export default function WorkPage() {
           )}
         </div>
       </Container>
-      <Invitation />
+      <Contact />
     </>
-  );
-}
-
-/** The end of the page: a word to whoever has read this far, and the way to write to me. */
-function Invitation() {
-  return (
-    <section aria-labelledby="invitation-title" className="border-b border-rule bg-bench py-16 md:py-24">
-      <Container className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
-        <div>
-          <p className="text-lead text-quiet">{invitation.lead}</p>
-          <Title id="invitation-title" className="mt-3 text-h1">
-            {invitation.title.map((line) => (
-              <span key={line} className="block xl:inline">
-                {line}{" "}
-              </span>
-            ))}
-          </Title>
-        </div>
-        <Button asChild>
-          <a href={`mailto:${person.email}`}>
-            <Mail aria-hidden="true" />
-            {invitation.button}
-          </a>
-        </Button>
-      </Container>
-    </section>
   );
 }
 
@@ -126,7 +98,7 @@ function FieldOfWork({ area, text, projects, reading }: Field & { /** The projec
         <ul className="field-list" onPointerLeave={() => setPointed(null)}>
           {projects.map((p) => {
             const { kind, year, text, mark } = p.card;
-            const paper = papers.find((of) => of.work === p.slug)?.links[1];
+            const paper = papers.find((of) => of.work === p.slug)?.links;
             return (
               <li
                 key={p.slug}
@@ -145,14 +117,17 @@ function FieldOfWork({ area, text, projects, reading }: Field & { /** The projec
                     {splitTitle(p.title)[0]}
                   </AppLink>
                 </h3>
-                <p className="mt-2">{text}</p>
+                <p className="mt-2">{unbroken(text)}</p>
                 <p className="mt-4 font-semibold leading-snug">{mark.value}</p>
                 <p className="mt-0.5 text-small text-quiet">{mark.label}</p>
                 {/* Above the link of the row. */}
                 {paper && (
-                  <p className="mt-3">
-                    <AppLink href={paper.href} className="link relative z-10 inline-flex items-center gap-1.5">
-                      Read the paper <span className="sr-only">on {splitTitle(p.title)[0].toLowerCase()}, on arXiv</span>
+                  <p className="relative z-10 mt-3 flex w-fit flex-wrap gap-x-6">
+                    <AppLink href={paper[0].href} className="link">
+                      Paper on IEEE Xplore<span className="sr-only">: {splitTitle(p.title)[0].toLowerCase()}</span>
+                    </AppLink>
+                    <AppLink href={paper[1].href} className="link">
+                      PDF<span className="sr-only"> of the paper on {splitTitle(p.title)[0].toLowerCase()}, on arXiv</span>
                     </AppLink>
                   </p>
                 )}

@@ -1,13 +1,18 @@
 import { blogs, postHeads } from "@shared/content/blogs";
-import { PostList } from "@/components/site/PostList";
+import { Contact } from "@/components/site/Contact";
+import { PostCards } from "@/components/site/PostList";
 import { Container } from "@/components/site/parts";
 
 export default function BlogsPage() {
   return (
-    <Container className="pb-20 pt-10 md:pb-28 md:pt-14">
-      <h1 className="text-h1">{blogs.title}</h1>
-      <p className="mt-5 text-lead">{blogs.text}</p>
-      <PostList posts={postHeads} heading="h2" className="mt-12" />
-    </Container>
+    <>
+      <Container className="pb-16 pt-10 md:pb-24 md:pt-14">
+        <p className="text-small text-accent">{blogs.heading.replace(/\.$/, "")}</p>
+        <h1 className="mt-3 text-h1">{blogs.title}</h1>
+        <p className="mt-5 text-lead text-quiet">{blogs.text}</p>
+        <PostCards posts={postHeads} />
+      </Container>
+      <Contact />
+    </>
   );
 }

@@ -47,9 +47,9 @@ export const path = (points: P[]) => points.map(([x, y], i) => `${i ? "L" : "M"}
 export const Mark = ({ ok = true, className }: { ok?: boolean; className?: string }) =>
   ok ? <Check className={cn("v-mark tx k1", className)} strokeWidth={3} /> : <X className={cn("v-mark tx ka", className)} strokeWidth={3} />;
 
-/** The pointer of a mouse, drawn at the point it points to. */
-export const Cursor = ({ x, y, a = "cursor" }: { x: number; y: number; a?: string }) => (
-  <div className="v-b v-cursor" data-a={a} style={at(x, y)}>
+/** The pointer of a mouse, drawn at the point it points to. `gone`: the finished picture has none. */
+export const Cursor = ({ x, y, a = "cursor", gone = false }: { x: number; y: number; a?: string; gone?: boolean }) => (
+  <div className="v-b v-cursor" data-a={a} style={{ ...at(x, y), ...(gone && { opacity: 0 }) }}>
     <svg viewBox="0 0 20 24" focusable="false">
       <path d="M2 1.5v18.2l4.7-4.3 3.1 7 3.3-1.5-3-6.8h6.5z" fill="#fff" stroke="#15171c" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>

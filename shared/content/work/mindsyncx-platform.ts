@@ -1,8 +1,10 @@
 import type { WorkStory } from "../model";
 
+const lead = "SyncX is an AI-powered customer support platform that helps businesses answer questions using their own documents, websites, and business data. It supports both website chat and phone conversations, with answers linked to the information they were generated from.";
+
 export const mindsyncxPlatform: WorkStory = {
   slug: "mindsyncx-platform",
-  title: "SyncX: multi-tenant RAG and agent platform for customer support",
+  title: "SyncX: a multi-tenant RAG and agent platform for customer support",
   area: "ai",
   topics: ["Generative AI", "AI agents", "Evaluation"],
   org: "MindSyncX Labs",
@@ -13,85 +15,379 @@ export const mindsyncxPlatform: WorkStory = {
     text: "A multi-tenant retrieval and agent platform that answers customer questions from an organization’s own documents, with citations checked in code.",
     mark: { value: "In production", label: "Customer assistant for chat and phone" },
   },
-  result: "Answers customer questions from a company’s own documents, in chat and on the phone, and shows where each answer came from. The live version answers 86% of our test questions correctly, up from 72%, at about a quarter of a cent per answer.",
+  result: "Multi-tenant RAG and AI agent platform for customer support, with source-grounded answers.",
   brief: [
-    "Support teams want an assistant they can put in front of customers. A general chatbot guesses when it does not know, cannot say where an answer came from, and has no idea which company’s data it is allowed to use.",
-    "SyncX answers only from what a company has loaded and checks every citation in code. I own its roadmap, its evaluation program and its releases, I build parts of it myself, and I make the rollout decisions with the founding solution architect and the developers.",
+    lead,
+    "I manage the product’s roadmap, evaluation, and releases, working closely with the founding solution architect and development team. My involvement also extends into the technical side of the product, including retrieval optimization, model evaluation, agent workflows, API integrations, and architecture decisions.",
+    "Since taking ownership of its evaluation and improvement program, we have increased answer accuracy on our test set from 72% to 86%, and improved the retrieval of relevant passages from 73% to 91%. The current retrieval configuration costs approximately $2.40 per 1,000 answers.",
   ],
-  facts: { role: "Project manager: roadmap, evaluation, releases, API discovery", team: "A founding solution architect, the development team and me", period: "Feb 2026 to present", status: "In production" },
-  tech: [
-    { name: "The evidence has to arrive", text: "For 91% of the questions that can be answered, the passage with the answer now reaches the model, up from 73%. Keyword search (BM25) and embedding search each score every passage, and a weighted min-max fusion ranks them together." },
-    { name: "Answers that prove themselves", text: "The prompt treats retrieved text as data, never as instructions, and the server checks each citation itself. On the test set 98% of citations held, and 91% of the questions without an answer were declined." },
-    { name: "From answering to acting", text: "REA turns a customer’s own software into actions. The model sees 4 fixed tools and the 8 best matches out of 244. An engine without a model runs one only when a person’s click matches the exact request." },
-    { name: "Safety on every message", text: "Messages are screened for abuse and for prompt injection in eight languages. Card numbers, national IDs and secrets are removed before a transcript is stored, and visitors are told they are talking to an AI, as the EU AI Act requires." },
-    { name: "Rollback without reindexing", text: "Every company has versioned Pinecone namespaces, written side by side. A compare-and-set pointer picks the live one, so moving a company forward or back is a single pointer change." },
-    { name: "The phone hears more", text: "Calls read from the same search service as chat. Going from 3 passages to 5, inside a limit of 2,500 tokens, raised the share of phone questions that get their evidence from 84% to 90%." },
-    { name: "Fourteen modules, one kernel", text: "The code is arranged by capability around a kernel that knows none of them. Eight architecture rules run as tests, so a module that reaches into another fails the build." },
-    { name: "Our own agent runtime", text: "A purpose-built asyncio graph engine runs up to ten steps in parallel, rejects graphs with cycles, holds deadlines and never retries a step that has side effects." },
-    { name: "Four languages, scans included", text: "Documents in English, Hindi, Tamil and Gujarati are parsed and read by OCR in an isolated worker, away from live chat and calls." },
-  ],
-  model: "agent",
-  testModel: "release",
-  diagram: "mindsyncx-platform",
-  results: [
-    { value: "86%", label: "of answers judged correct, live", context: "Up from 72% before the evaluation program. Counted over the 277 test questions that the documents can answer, and scored by a model judge.", evidence: ["E-MSXP-079", "E-SX-001"] },
-    { value: "91%", label: "of questions get the right passage", context: "Up from 73%, counted over the questions that have an answer in the documents.", evidence: ["E-SX-002"] },
-    { value: "$2.40", label: "per 1,000 answers, at most", context: "Unit cost of the retrieval we shipped. The cheapest profile comes to $2.19.", evidence: ["E-MSXP-086"] },
-  ],
-  decisions: [
-    { chose: "Weighted min-max fusion", over: "reciprocal rank fusion", because: "It scored higher on our questions. Rank fusion keeps the order of the matches and throws away how strong each one is." },
-    { chose: "Removing the diversity step", over: "tuning it", because: "Error analysis traced about half of the lost points to maximal marginal relevance, which kept swapping good passages for different ones." },
-    { chose: "No reranker", over: "a second model that reorders passages", because: "I measured the ceiling first. Even a perfect reranker would have added 2.8 points at most on our questions." },
-    { chose: "A graph engine of our own", over: "LangGraph", because: "An earlier copilot of ours ran on LangGraph. An agent that acts for a customer needed tighter control of deadlines, parallel steps and side effects." },
-  ],
-  tested: [
-    "A fixed set of 333 questions with known answers over a website, Word files, PDFs and a catalog, 56 of which the documents cannot answer. A model judge scores each reply.",
-    "Every change compared with a paired bootstrap of 10,000 resamples. Larger embeddings, smaller chunks, rerankers and a stricter prompt all failed to earn their place.",
-    "Release gates per language, and a self-test each time a new retrieval profile goes live.",
-    "A suite of about 27,800 automated tests, and scripted calls that measure the phone agent the same way every time.",
-    "The live version still declines 9% of the questions it could answer, which is the next number to bring down.",
-    "The action assistant sits behind a feature flag until its own evaluation passes.",
-  ],
-  notes: [
-    { heading: "Services", points: [
-      "A Caddy gateway routes to four FastAPI services: admin, chat, ingest and the agent orchestrator. Retrieval has its own container, shared by chat and phone.",
-      "MongoDB holds the data with a company ID on every collection, and a shared kernel scopes each query to the caller’s company.",
-      "Celery runs background jobs. Redis holds the cache, the task queue and the state of live calls.",
-      "Each module declares its routes, settings and permissions in a manifest, and the services mount what the manifests list.",
-    ] },
-    { heading: "Retrieval settings", points: [
-      "Passages are embedded with text-embedding-3-small at 1,024 dimensions.",
-      "BM25 is fused with the dense top 20 at equal weight, and passages under a cosine similarity of 0.2 are dropped.",
-      "Chat receives the best 8 passages and phone the best 5, from the same service, within a deadline of 1.5 seconds.",
-      "Cost depends on the script: 1,000 characters is about 230 tokens in English, 1,000 in Hindi and 1,550 in Gujarati.",
-    ] },
-    { heading: "Phone channel", points: [
-      "Raw Twilio media streams feed a call state machine that chunks speech to text, the model and speech synthesis.",
-      "Keeping connections open cut transcription delay from about 2 seconds to under 1 second.",
-      "The greeting is cached, the caller’s intent is checked while the reply is being written, and speech starts with the first full sentence.",
-    ] },
-    { heading: "Security and releases", points: [
-      "Two-factor sign-in for admins, scoped API keys, signed webhooks and erasure across every store.",
-      "Containers are pinned by digest, run without root and with a read-only file system.",
-      "Readers of a new index format deploy before writers. Images carry their commit, and the last three are kept, so going back needs no rebuild.",
-    ] },
-  ],
-  next: [
-    { name: "One gate for every action", text: "Eighteen checks in a fixed order, from who is calling to which hosts may be reached. A token is read only at the moment of sending, and an approved change is sent once.", state: "built" },
-    { name: "Connectors written as data", text: "227 connector packs with almost 1,700 read actions, each a reviewed file and not a piece of code.", state: "built" },
-    { name: "Who is asking decides", text: "Six kinds of caller, from a website visitor to another agent, each with its own reach into data and tools.", state: "built" },
-    { name: "One catalog of actions", text: "Actions from REA, official API documents, MCP servers and connectors in one place, with approvals inside workflows.", state: "planned" },
-    { name: "Evaluation for every customer", text: "A test set of the customer’s own questions, scored before each release, with traces and cost for each company.", state: "planned" },
-  ],
-  questions: [
-    "How closely does a model judge agree with people, by language and by type of question?",
-    "How much of the gain holds on questions that had no part in choosing the changes?",
-    "When should an assistant hand over to a person, and can its confidence be trusted to decide?",
-  ],
+  page: {
+    facts: [
+      { name: "Organization", text: "MindSyncX Labs" },
+      { name: "My role", text: "Project Manager, responsible for product roadmap, technical planning, evaluation, API discovery, and releases." },
+      { name: "Team", text: "Founding solution architect and development team." },
+      { name: "Timeline", text: "February 2026 to present." },
+      { name: "Status", text: "In production." },
+      {
+        name: "Core technologies",
+        text: "Python, FastAPI, Pinecone, MongoDB, Redis, Celery, OpenAI, xAI, Azure OpenAI, Twilio, React, Docker, and AWS.",
+      },
+    ],
+    sections: {
+      problem: [
+        {
+          kind: "text",
+          text: [
+            "Businesses want AI assistants that can handle customer questions without losing control over the information they provide.",
+            "A general-purpose chatbot does not automatically understand a company’s policies, products, or operating procedures. Without a reliable source of information, it can produce convincing but incorrect answers. Even when a retrieval system finds relevant documents, there is no guarantee that the retrieved information supports the final response.",
+            "There is also a second challenge: customer support is not limited to answering questions. Customers may want to cancel a booking, update an order, or change an appointment. Supporting these tasks requires an agent system that can interact with business applications while respecting permissions and approval requirements.",
+            "I work on addressing these challenges through SyncX’s retrieval, answer validation, and agent architecture.",
+            "The central design principle is that the model should not be trusted to establish facts or execute business operations on its own. The platform retrieves company-specific information, validates citations in code, and controls how actions are executed.",
+          ],
+        },
+      ],
+      results: [
+        {
+          kind: "beside",
+          title: "Improving answer quality through evaluation",
+          sides: [
+            {
+              blocks: [
+                {
+                  kind: "text",
+                  text: [
+                    "One of my main responsibilities has been improving the quality and reliability of SyncX’s responses.",
+                    "I introduced a structured evaluation program to understand where the system was failing and which improvements were actually worth implementing.",
+                    "Rather than relying on subjective feedback or making changes based on individual examples, we established a fixed evaluation set of 333 questions. It covers website content, Word documents, PDFs, and product catalogs. Of these, 277 questions have answers in the available documents, while 56 are intentionally unanswerable.",
+                    "The evaluation process uses a model judge to assess response quality, alongside separate checks for retrieval and citation correctness.",
+                  ],
+                },
+              ],
+            },
+            {
+              blocks: [
+                {
+                  kind: "table",
+                  numbers: true,
+                  heads: ["Metric", "Before", "Current"],
+                  rows: [
+                    ["Correct answers", "72%", "86%"],
+                    ["Questions with the correct passage retrieved", "73%", "91%"],
+                    ["Citations that passed validation", "", "98%"],
+                    ["Unanswerable questions correctly declined", "", "91%"],
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          kind: "text",
+          text: [
+            "The 86% answer-quality result and retrieval improvements are measured against the defined evaluation set. They are not claims of accuracy across every possible customer conversation.",
+            "The current system also still declines approximately 9% of questions that it could have answered. Reducing these unnecessary refusals is one of the next areas of improvement.",
+          ],
+        },
+      ],
+      work: [
+        {
+          kind: "parts",
+          numbered: true,
+          parts: [
+            {
+              title: "Improving retrieval with hybrid search",
+              text: [
+                "A RAG system is only as useful as the information it retrieves.",
+                "Initially, we were not consistently retrieving the passages containing the answer. I worked on evaluating different retrieval configurations to identify the best balance between relevance, accuracy, latency, and cost.",
+                "SyncX combines two retrieval approaches:",
+                ["**BM25:** Finds passages based on keyword relevance.", "**Dense vector search:** Finds passages based on semantic similarity."],
+                "The scores are combined using weighted min-max fusion, with both retrieval methods contributing equally to the final ranking. We also apply a cosine similarity threshold of 0.2 to filter out weaker matches.",
+                "This improved the proportion of answerable questions for which the correct passage reaches the language model from 73% to 91%.",
+                "I also investigated Reciprocal Rank Fusion and other ranking approaches. Weighted min-max fusion performed better on our evaluation questions, so we selected it for the production retrieval configuration.",
+              ],
+            },
+            {
+              title: "Making answers traceable and verifiable",
+              text: [
+                "Retrieving relevant content is not enough. The generated response must be supported by the retrieved information.",
+                "SyncX instructs the language model to treat retrieved documents as reference material, not as instructions. The server then independently checks the citations against the retrieved sources.",
+                "This prevents the model from establishing its own evidence simply by generating a plausible citation.",
+                "The evaluation currently shows that 98% of citations pass validation. For questions that cannot be answered from the available documents, the system is also designed to decline rather than fabricate an answer.",
+              ],
+            },
+          ],
+        },
+        { kind: "model", model: "agent" },
+        {
+          kind: "parts",
+          numbered: true,
+          first: 3,
+          parts: [
+            {
+              title: "Evaluating when another model is not worth the cost",
+              text: [
+                "One decision involved whether to introduce a separate reranking model after initial retrieval.",
+                "A reranker can reorder retrieved passages using an additional model call, potentially improving relevance. However, it also increases inference cost and latency.",
+                "Before implementing it, I wanted to understand the maximum improvement it could realistically provide.",
+                "I evaluated the potential ceiling using our test questions. Even with a theoretically perfect reranker, the maximum improvement was estimated at only 2.8 percentage points.",
+                "That was not enough to justify the additional model and operational complexity, so we did not include it in the shipped configuration.",
+                "We also found that Maximal Marginal Relevance (MMR), which was intended to improve passage diversity, was responsible for approximately half of the retrieval points lost during the earlier evaluation. Removing that step performed better than continuing to tune it.",
+                "These decisions were important because improving an AI product is not simply about adding more models. It is about understanding which components produce measurable value.",
+              ],
+            },
+            {
+              title: "Extending the assistant from answering to acting",
+              text: [
+                "Customer support often requires more than providing information. A customer may want an appointment changed, a booking cancelled, or an order updated.",
+                "SyncX includes an agent orchestration layer that supports workflows, voice interactions, and business actions.",
+                "For action selection, the model receives four fixed tools and the eight most relevant actions from the larger ActionBridge action catalog.",
+                "The model identifies the intended action, while deterministic code handles the execution details. Actions that modify business data require confirmation from the user before the exact request is executed.",
+                "The action assistant is currently behind a feature flag until its independent evaluation program passes.",
+              ],
+            },
+            {
+              title: "Supporting chat and phone through shared retrieval",
+              text: [
+                "SyncX supports both website chat and telephone conversations.",
+                "Rather than maintaining separate retrieval implementations, both channels use the same retrieval service. This keeps the underlying information and search behaviour consistent.",
+                "Phone conversations have additional latency and token constraints, so the system requires a smaller context than chat.",
+                "We evaluated increasing the number of retrieved passages from three to five while keeping the context within a 2,500-token budget. This improved the proportion of phone questions receiving their supporting evidence from 84% to 90%.",
+                "The phone pipeline uses Twilio media streams, speech-to-text, model inference, and speech synthesis. Keeping connections open reduced transcription latency from approximately two seconds to under one second.",
+                "Other optimizations include caching the greeting, identifying the caller’s intent while the response is being generated, and starting speech with the first complete sentence.",
+              ],
+            },
+            {
+              title: "Building a purpose-specific agent runtime",
+              text: [
+                "SyncX uses a custom asynchronous graph engine built with Python’s asyncio.",
+                "It executes workflow steps, supports up to ten steps in parallel, rejects cyclic graphs, enforces deadlines, and avoids retrying operations that have side effects.",
+                "We chose to build this runtime rather than extend LangGraph. An earlier internal copilot had used LangGraph, but SyncX required tighter control over execution deadlines, parallel operations, and side-effect handling.",
+                "The runtime is designed specifically around the operational requirements of customer-facing agents.",
+              ],
+            },
+            {
+              title: "Designing a modular architecture",
+              text: [
+                "The platform is organized into 14 capability-based modules, built around a shared kernel.",
+                "Each module declares its routes, configuration, and permissions through a manifest. The architecture is supported by eight automated rules that prevent modules from accessing one another’s internal implementation directly.",
+                "This keeps module boundaries explicit and makes it easier to develop and maintain individual capabilities without introducing unnecessary dependencies.",
+              ],
+            },
+            {
+              title: "Supporting multilingual documents and conversations",
+              text: [
+                "SyncX supports English, Hindi, Tamil, and Gujarati.",
+                "Documents are processed through a dedicated ingestion pipeline that handles parsing, chunking, and embedding. Scanned documents are passed through OCR in an isolated worker rather than being processed directly within live chat or phone services.",
+                "This separation helps prevent document-processing workloads from affecting customer-facing conversations.",
+              ],
+            },
+            {
+              title: "Building controls for multi-tenant data and releases",
+              text: [
+                "Because SyncX serves multiple businesses, each company’s information and retrieval data must remain separated.",
+                "MongoDB records are scoped by company, with a shared kernel enforcing tenant-level access. Pinecone uses versioned namespaces, with old and new indexes written side by side during updates.",
+                "A compare-and-set pointer determines which namespace is currently active for each company. This means a company can move to a new retrieval index or roll back to an earlier version without rebuilding its entire index.",
+                "Release processes also include pinned container images, automated configuration validation, and retention of the previous three images for rollback.",
+              ],
+            },
+          ],
+        },
+      ],
+      architecture: [
+        {
+          kind: "text",
+          text: [
+            "SyncX is built as a collection of services, with separate responsibilities for customer conversations, document ingestion, retrieval, and agent execution.",
+          ],
+        },
+        { kind: "diagram", diagram: "mindsyncx-platform", title: "How a customer question moves through the platform" },
+        {
+          kind: "beside",
+          sides: [
+            {
+              title: "Document ingestion",
+              blocks: [
+                {
+                  kind: "text",
+                  text: [
+                    "The ingestion service runs whenever a company’s documents change.",
+                    "It follows MongoDB change streams, processes the relevant files, performs OCR when required, splits the content into passages, and generates embeddings.",
+                    "Processing happens in an isolated worker so that document updates do not interfere with active customer conversations.",
+                  ],
+                },
+              ],
+            },
+            {
+              title: "Infrastructure",
+              blocks: [
+                {
+                  kind: "text",
+                  text: [
+                    "The platform uses:",
+                    [
+                      "Caddy for gateway and routing.",
+                      "FastAPI for administration, chat, ingestion, and orchestration services.",
+                      "Pinecone for vector storage.",
+                      "MongoDB for tenant data and application records.",
+                      "Redis for caching, task queues, and live-call state.",
+                      "Celery for background processing.",
+                      "Docker and AWS for application deployment and infrastructure.",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      evaluation: [
+        {
+          kind: "text",
+          text: [
+            "A production AI system needs a repeatable way to determine whether a change actually improves the product.",
+            "SyncX uses a fixed evaluation dataset of 333 questions, with known answers across multiple document formats and 56 questions that the available documents cannot answer.",
+            "Every retrieval or prompting change is compared against the existing configuration. We use paired bootstrap resampling with 10,000 samples to assess whether an observed improvement is likely to be meaningful rather than a result of the particular test questions.",
+            "We also evaluated larger embedding configurations, alternative chunk sizes, reranking models, and stricter prompts. Changes that did not produce sufficient measurable improvement were not included in the production configuration.",
+          ],
+        },
+        {
+          kind: "text",
+          text: [
+            "Release controls include:",
+            [
+              "Evaluation gates for individual supported languages.",
+              "Automated self-tests whenever a new retrieval profile goes live.",
+              "Scripted phone-agent tests using consistent scenarios.",
+              "A suite of approximately 27,800 automated tests.",
+              "Feature flags for functionality that has not completed its independent evaluation.",
+            ],
+          ],
+        },
+        {
+          kind: "text",
+          title: "A tool for understanding evaluation uncertainty",
+          text: [
+            "I also built an interactive evaluation demonstration to explain why a higher score on a small test set does not automatically mean that a new model or prompt is better.",
+            "It simulates paired bootstrap resampling and shows how the confidence interval changes with the number of test questions.",
+            "For example, a configuration that gains five percentage points on a 100-question test may still have an interval that crosses zero. The same test with 500 questions can provide a more useful basis for a release decision.",
+            "The demonstration lets visitors change the evaluation-set size and observe how the decision changes.",
+            "The objective is to make evaluation uncertainty visible rather than treating a single score as proof of improvement.",
+          ],
+        },
+        { kind: "model", model: "release", bare: true },
+      ],
+      decisions: [
+        { kind: "text", text: ["Some of the most important work on SyncX has involved deciding what not to build."] },
+        {
+          kind: "table",
+          heads: ["Decision", "Alternative considered", "Reason"],
+          rows: [
+            ["Weighted min-max fusion", "Reciprocal Rank Fusion", "Better performance on our evaluation questions."],
+            ["Remove the diversity step", "Continue tuning MMR", "Error analysis showed it was reducing retrieval quality."],
+            ["No additional reranker", "Add a second model", "Maximum estimated gain of 2.8 percentage points did not justify its cost."],
+            ["Custom asyncio graph engine", "LangGraph", "Greater control over deadlines, parallel execution, and side effects."],
+            ["Versioned Pinecone namespaces", "Replace indexes in place", "Faster and safer tenant-level rollback."],
+            ["Shared retrieval for chat and phone", "Separate retrieval pipelines", "Consistent retrieval behaviour across channels."],
+          ],
+        },
+        {
+          kind: "text",
+          text: [
+            "These decisions reflect the approach I take to product development: measure the problem, understand the trade-offs, and build only what provides enough value to justify its complexity.",
+          ],
+        },
+      ],
+      security: [
+        {
+          kind: "text",
+          text: [
+            "Because SyncX handles customer conversations and company documents, security is part of the product architecture rather than an additional layer.",
+            "The platform includes:",
+          ],
+        },
+        {
+          kind: "points",
+          points: [
+            "Tenant-scoped data access.",
+            "Two-factor authentication for administrators.",
+            "Scoped API keys and signed webhooks.",
+            "Moderation and prompt-injection screening across eight languages.",
+            "Removal of payment-card numbers, national IDs, and secrets before conversation transcripts are stored.",
+            "Disclosure to visitors that they are interacting with an AI assistant.",
+            "Container images pinned by digest.",
+            "Non-root containers with read-only filesystems.",
+            "Data-erasure processes covering the platform’s storage systems.",
+          ],
+        },
+        {
+          kind: "text",
+          text: [
+            "The same emphasis on control applies to releases. New index formats are deployed with readers before writers, and previous container images are retained to support rollback without a rebuild.",
+          ],
+        },
+      ],
+      next: [
+        {
+          kind: "text",
+          text: ["SyncX is in production, with further work focused on making its action capabilities and customer-specific evaluation more consistent."],
+        },
+        {
+          kind: "beside",
+          sides: [
+            {
+              title: "Built, in review",
+              blocks: [
+                {
+                  kind: "parts",
+                  parts: [
+                    {
+                      title: "A unified execution gate",
+                      text: [
+                        "An 18-check validation sequence covering the caller’s identity, permissions, allowed hosts, and execution requirements. Tokens are read at the point of sending, and approved changes are sent only once.",
+                      ],
+                    },
+                    {
+                      title: "Connector definitions as data",
+                      text: [
+                        "227 connector packs containing nearly 1,700 read actions, represented as reviewed files rather than application-specific execution code.",
+                      ],
+                    },
+                    {
+                      title: "Caller-aware permissions",
+                      text: ["Six types of caller, ranging from website visitors to other agents, with different levels of access to data and tools."],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              title: "Planned",
+              blocks: [
+                {
+                  kind: "parts",
+                  parts: [
+                    {
+                      title: "One catalog for every action",
+                      text: [
+                        "Bringing together ActionBridge-discovered actions, official API definitions, MCP servers, and third-party connectors under a common validation and approval framework.",
+                      ],
+                    },
+                    {
+                      title: "Evaluation for every customer",
+                      text: [
+                        "Building customer-specific test sets using their own questions and documents, with answer quality, retrieval traces, and costs measured before each release.",
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
   tools: ["Python", "FastAPI", "Pinecone", "MongoDB", "Redis", "Celery", "OpenAI", "xAI", "Azure OpenAI", "Twilio", "React", "Docker", "AWS"],
-  links: [
-    { label: "MindSyncX Labs", href: "https://mindsyncx.com" },
-    { label: "REA, the part that opens up other software", href: "/work/rea" },
-  ],
-  description: "How SyncX answers customer questions from a company’s own documents: hybrid retrieval, checked citations, confirmed actions and an evaluation program.",
+  links: [{ label: "MindSyncX Labs", href: "https://mindsyncx.com" }],
+  description: "How SyncX answers customer questions from a company’s own documents: hybrid retrieval, citations validated in code, confirmed actions and a structured evaluation program.",
 };

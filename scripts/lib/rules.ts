@@ -37,9 +37,16 @@ export const dashRe = /\u2014|\u2013|&mdash;|&ndash;/;
 
 const norm = (s: string) => s.replace(/[\u2018\u2019]/g, "'");
 
+/** Sentences the owner of the site wrote and wants word for word. The rules are for the words written around them. */
+const ownerSentences = readFileSync(path.join(here, "..", "owner-sentences.txt"), "utf8")
+  .split(/\r?\n/)
+  .filter((l) => l && !l.startsWith("#"))
+  .map(norm)
+  .sort((a, b) => b.length - a.length);
+
 function stripAllowed(text: string) {
   let t = text;
-  for (const p of rules.allowPhrases) t = t.split(p).join(" ");
+  for (const p of [...ownerSentences, ...rules.allowPhrases]) t = t.split(p).join(" ");
   return t;
 }
 
@@ -155,7 +162,7 @@ export function britishHits(text: string) {
 
 /** Failures under Appendix F for one string of copy. */
 export function appendixFFails(raw: string, layer: Layer): string[] {
-  const text = norm(raw);
+  const text = stripAllowed(norm(raw));
   const out: string[] = [];
   if (!layer.citation) {
     const dates = new Set<string>();

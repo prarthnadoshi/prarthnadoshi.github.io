@@ -1,8 +1,10 @@
 import type { WorkStory } from "../model";
 
+const lead = "A large-scale vehicle-data engineering project that transformed connected-car GPS records into complete, road-referenced trips for transportation research.";
+
 export const telematicsAtScale: WorkStory = {
   slug: "telematics-at-scale",
-  title: "Telematics at scale: 59 billion GPS points into research-ready trips",
+  title: "Telematics at Scale: transforming 59 billion GPS points into research-ready vehicle trips",
   area: "data",
   topics: ["Data engineering", "Transportation", "Published research"],
   org: "Virginia Tech Transportation Institute",
@@ -13,69 +15,201 @@ export const telematicsAtScale: WorkStory = {
     text: "A data engineering pipeline that reorganized scattered connected-car GPS records into complete trips and linked points to the roads they traveled on.",
     mark: { value: "59 billion", label: "GPS points restructured into 121 million trips" },
   },
-  result: "I rebuilt a state’s connected-car data so that every trip can be read whole and almost every point knows its road: 59 billion GPS points in 121 million trips. Our IEEE paper presents the method.",
+  result: "Processing 59 billion connected-vehicle GPS observations into 121 million complete trips.",
   brief: [
-    "Modern cars report where they are every few seconds. For a road agency that is a record of how a whole state drives. But it arrives as tens of thousands of files, and one trip can be scattered over several of them.",
-    "As the graduate research assistant on the project, I designed and ran the pipeline between those raw files and the team’s research. It covers the restructuring, the join that ties points to roads, the checks, the lookups and the event data.",
+    lead,
+    "The dataset covered 24 weeks of vehicle movement across Virginia and contained approximately 59 billion GPS points distributed across tens of thousands of Parquet files. More than 30% of trips were split across multiple files, making them difficult to retrieve, analyze, and map-match as complete journeys.",
+    "As a Graduate Research Assistant at the Virginia Tech Transportation Institute, I designed and implemented the data-processing pipeline used to reorganize the records, join GPS points with road-network information, validate the results, and generate efficient trip lookups.",
+    "The project produced 121 million reconstructed trips and road-referenced movement data. The methodology was published at IEEE ITSC 2025.",
   ],
-  facts: { role: "Graduate research assistant: pipeline design, engineering, validation", team: "VTTI program leads, data scientists and me", period: "Oct 2023 to Aug 2024", status: "Published at IEEE ITSC 2025" },
-  tech: [
-    { name: "One trip, one file", text: "More than 30% of trips were split across files. I located every piece first, numbered the trips with an external merge sort, and rewrote them so that a trip number points to exactly one file." },
-    { name: "A road for every point", text: "My DuckDB join put an OpenStreetMap way ID on 59 billion points, reading straight from object storage. It ran on SLURM, one group of dates at a time, so a failed date could run again by itself." },
-    { name: "Timed before it was scaled", text: "I timed five ways to join on the same 50 files before running any of them on the full data. DuckDB tied for the fastest, read straight from object storage and left no cluster to look after." },
-    { name: "Counts that have to add up", text: "Points per trip, duplicates and totals were checked after each stage against the original 121 million trips." },
-    { name: "Events placed on the map", text: "Hard braking, stability control and seat-belt events came with no road attached. A k-d tree over OpenStreetMap’s nodes gave each event the road of its nearest node, with that road’s attributes. Where the movement data held the same points, I compared that road with the one the hidden Markov model had chosen." },
-    { name: "Any trip in seconds", text: "Lookup files split by trip number let the team’s app find any one of more than 110 million trips in a few seconds." },
-  ],
-  model: "matching",
-  diagram: "telematics-at-scale",
-  results: [
-    { value: "59 billion", label: "GPS points tied to their roads", context: "24 weeks of data from across Virginia, spread over a year.", evidence: ["E-VTTI-025", "E-VTTI-023", "E-VTTI-005", "E-VTTI-076"] },
-    { value: "121 million", label: "trips, each whole in one file", context: "More than 30% of them had been split across files.", evidence: ["E-VTTI-025", "E-VTTI-005", "E-VTTI-023"] },
-    { value: "83 million", label: "event trips given roads", context: "Braking, stability, seat-belt and other vehicle events.", evidence: ["E-VTTI-042", "E-VTTI-044", "E-VTTI-045"] },
-  ],
-  decisions: [
-    { chose: "Folders by date, files by trip number", over: "one folder per trip", because: "Folders per trip worked for a sample of eight and would have meant 121 million of them at full scale." },
-    { chose: "One global sort for trip numbers", over: "numbering file by file", because: "File by file, every new file has to read a table of earlier trips that never stops growing." },
-    { chose: "DuckDB for the join", over: "pandas or Dask", because: "Each group of dates becomes one batch job that can fail, be fixed and run again without touching the others." },
-  ],
-  tested: [
-    "Points per trip compared before and after each stage, and every total reconciled with the original.",
-    "Repeated trips left by retried writes found and removed in a final pass.",
-    "One hour of data first, then a day, then a group of dates, with timings logged before each full run.",
-    "The finished dataset counted from end to end. The paper prints those counts.",
-  ],
-  notes: [
-    { heading: "Data", points: [
-      "About 70,000 parquet files, 1.6 TB compressed and about ten times larger in memory, with one point every 3 seconds or so.",
-      "Thirteen movement and thirteen event datasets, including automatic emergency braking, wipers and lights.",
-      "Many trips held only one or two points, some lasted several days and some timestamps were missing.",
-      "The trip data is licensed, so this page shows totals only.",
-    ] },
-    { heading: "Restructuring", points: [
-      "About 205 million summary rows located every piece of every trip before a single point moved.",
-      "Sorted chunks of a million rows were merged with a heap, because the full sort did not fit in memory.",
-      "Each output file holds at least 10,000 complete trips in time order. A batch of 320,000 trips took 7 to 11 minutes.",
-      "For this step the paper lists a Dask cluster of 1,536 cores and 8 TB of memory.",
-    ] },
-    { heading: "Join", points: [
-      "No single column linked the two datasets, so the join uses trip, latitude, longitude, original trip key and time.",
-      "ROW_NUMBER keeps one row per point, and COPY writes parquet partitioned by date.",
-      "Sixteen groups of dates ran with 24 tasks each. The full run took about 174 hours of job time.",
-      "On six dates run both ways, the DuckDB jobs took 45% less time than Dask, on different hardware.",
-      "The matched data came to 58.9 billion rows and 4.2 TB.",
-    ] },
-    { heading: "Published findings", points: [
-      "The paper reports 1.42 billion miles from the 116 million trips that matched a road.",
-      "Only 7.42 million trips appear in both the movement and the event data.",
-      "It asks data providers to ship each full trip in one file, and it comes with two public tools for exploring speeds and trips.",
-    ] },
-  ],
-  questions: [
-    "What can connected cars tell an agency about the risk on a road before a crash happens there?",
-    "How should results be corrected when only some cars, and some kinds of driver, are in the data?",
-    "Could trips be matched to roads as they are driven, and not a year later?",
-  ],
+  page: {
+    facts: [
+      { name: "Organization", text: "Virginia Tech Transportation Institute." },
+      { name: "My role", text: "Graduate Research Assistant, responsible for pipeline design, engineering, data validation, and processing." },
+      { name: "Team", text: "Program leads, data scientists, and me." },
+      { name: "Timeline", text: "October 2023 to August 2024." },
+      { name: "Status", text: "Published at IEEE ITSC 2025." },
+      { name: "Technologies", text: "Python, DuckDB, SQL, Dask, PyArrow, Parquet, SLURM, Valhalla, OpenStreetMap, and SciPy." },
+    ],
+    sections: {
+      problem: [
+        {
+          kind: "text",
+          text: [
+            "Connected vehicles generate location updates every few seconds. Aggregated across an entire state, these records provide valuable information about traffic movement, roadway usage, speeds, and driving behaviour.",
+            "However, the raw data was not organized around complete trips.",
+            "It arrived in approximately 70,000 compressed Parquet files, and a single vehicle trip could be distributed across several of them. This made it difficult for researchers to retrieve individual trips and run subsequent analyses efficiently.",
+            "The data also needed to be connected to the road network. GPS coordinates alone do not establish which road a vehicle was travelling on, particularly where parallel roads, ramps, and service roads are close together.",
+            "The project therefore involved two major engineering challenges: reconstructing complete trips and attaching road identifiers to individual GPS points.",
+          ],
+        },
+      ],
+      results: [
+        {
+          kind: "results",
+          results: [
+            { value: "59 billion", label: "Raw GPS points", evidence: ["E-VTTI-025", "E-VTTI-023", "E-VTTI-005", "E-VTTI-076"] },
+            { value: "121 million", label: "Reconstructed trips", evidence: ["E-VTTI-025", "E-VTTI-005", "E-VTTI-023"] },
+            { value: "1.6 TB", label: "Compressed input data" },
+            { before: "Approximately", value: "70,000", label: "Input Parquet files" },
+            {
+              before: "Approximately",
+              value: "83 million",
+              label: "Road-referenced event trips",
+              evidence: ["E-VTTI-042", "E-VTTI-044", "E-VTTI-045"],
+            },
+            { before: "Approximately", value: "58.9 billion", label: "Total matched GPS records" },
+          ],
+        },
+        {
+          kind: "text",
+          text: [
+            "More than 30% of the original trips had been split across files. The processing pipeline reorganized the data so that each trip could be located through a single trip identifier and corresponding output file.",
+          ],
+        },
+      ],
+      work: [
+        {
+          kind: "parts",
+          numbered: true,
+          parts: [
+            {
+              title: "Reconstructing trips scattered across files",
+              text: [
+                "The first challenge was identifying all pieces belonging to the same trip.",
+                "I generated one summary row for every trip fragment in each source file. This produced approximately 205 million summary rows.",
+                "I then used an external merge sort to number trips in chronological order.",
+                "The sorted trip identifiers were used to rewrite the underlying GPS records into date-based partitions, with output files named by their trip-ID ranges.",
+                "Each trip was stored completely in one file rather than being scattered across multiple source files.",
+                "This made downstream retrieval and processing much more efficient.",
+              ],
+            },
+            {
+              title: "Matching GPS points to OpenStreetMap roads",
+              text: [
+                "After restructuring the data, vehicle GPS points needed to be associated with their corresponding road segments.",
+                "Valhalla’s map-matching service uses a hidden Markov model to select the most likely sequence of roads for an entire trip.",
+                "It evaluates both the distance between GPS observations and candidate roads and the likelihood of travelling between consecutive road candidates.",
+                "I used the matched road information to attach OpenStreetMap way IDs to the original GPS points.",
+                "A DuckDB spatial join then connected the matched results with the reorganized movement records.",
+                "The process ran in groups of dates using SLURM, allowing each batch to be retried independently.",
+              ],
+            },
+            {
+              title: "Benchmarking the join before full-scale processing",
+              text: [
+                "Before running the full pipeline, I compared five approaches on the same 50 sample files.",
+                "DuckDB was among the fastest options, could read directly from object storage, and avoided requiring a persistent processing cluster for the join itself.",
+                "This made it a practical choice for the full dataset.",
+              ],
+            },
+            {
+              title: "Efficient access to individual trips",
+              text: [
+                "The reorganized dataset also needed to support efficient access from the team’s research applications.",
+                "I generated lookup files mapping trip identifiers to the output files that contained them.",
+                "This allowed the application to retrieve individual trips from a dataset containing more than 110 million records in a few seconds.",
+              ],
+            },
+            {
+              title: "Processing vehicle-event data",
+              text: [
+                "The project also included separate datasets containing vehicle events, including automatic emergency braking, stability control, and seat-belt-related events.",
+                "These events did not initially contain road identifiers.",
+                "I built a separate processing pipeline that flattened the nested event data, numbered trips, and matched event locations to nearby OpenStreetMap nodes using a k-d tree.",
+                "Where the movement dataset contained corresponding observations, the assigned road identifiers were compared against the road selected by the hidden Markov model.",
+                "This provided an independent consistency check.",
+              ],
+            },
+          ],
+        },
+        { kind: "model", model: "matching" },
+      ],
+      architecture: [
+        { kind: "text", text: ["The overall processing pipeline included:"] },
+        { kind: "diagram", diagram: "telematics-at-scale" },
+        {
+          kind: "text",
+          text: [
+            "The result is a research-ready dataset in which individual trips can be retrieved whole and GPS points carry associated road information.",
+          ],
+        },
+      ],
+      evaluation: [
+        {
+          kind: "text",
+          text: [
+            "The pipeline was scaled progressively.",
+            "We first tested one hour of data, then a full day, and then larger date groups before processing the complete dataset.",
+            "At each stage, the results were compared with the known source counts.",
+            "The validation process included:",
+            [
+              "Comparing points per trip before and after processing.",
+              "Reconciling all major totals with the original data.",
+              "Detecting duplicated trips caused by retrying writes.",
+              "Checking map-matching results on sample journeys.",
+              "Recording processing times for each batch.",
+            ],
+            "The final published dataset counts were also reconciled against the research paper.",
+          ],
+        },
+      ],
+      decisions: [
+        {
+          kind: "table",
+          heads: ["Decision", "Alternative", "Reason"],
+          rows: [
+            ["Date partitions with trip-ID ranges", "One folder per trip", "Avoided creating approximately 121 million individual folders."],
+            ["One global external sort", "Numbering trips independently per file", "Ensured consistent trip numbering across the full dataset."],
+            ["DuckDB for the join", "Pandas or Dask", "Faster in the tested configurations and able to read directly from object storage."],
+            ["Independent date-group jobs", "One large processing run", "Made failures easier to isolate and rerun."],
+          ],
+        },
+      ],
+      security: [
+        {
+          kind: "parts",
+          parts: [
+            {
+              title: "Preserving data integrity across billions of records",
+              text: [
+                "At this scale, correctness cannot be established by inspecting a few sample rows.",
+                "I added validation after every major stage, comparing point counts, trip counts, duplicates, and total records against the source dataset.",
+                "Repeated trips created by retried writes were identified and removed.",
+                "Each output partition could be processed and checked independently, which made failures easier to isolate.",
+              ],
+            },
+            {
+              title: "Licensed records, open summaries",
+              text: [
+                "The vehicle records came under a license with a fixed term.",
+                "The team published summaries of trips and road segments.",
+              ],
+            },
+          ],
+        },
+      ],
+      next: [
+        {
+          kind: "text",
+          title: "Research contribution and published findings",
+          text: [
+            "The project produced road-referenced movement data and supported the team’s study of connected-vehicle movement across Virginia.",
+            "The IEEE ITSC 2025 paper reports approximately 1.42 billion miles across the 116 million trips that were successfully matched to roads.",
+            "The event dataset also included approximately 83 million vehicle-event trips, although only 7.42 million trips appeared in both the movement and event datasets.",
+            "The work highlights the importance of data providers delivering complete trips rather than distributing individual journeys across unrelated files.",
+          ],
+        },
+        {
+          kind: "text",
+          title: "What the next dataset needs",
+          text: [
+            "Vehicle classes and usage measures would show whether connected cars represent traffic as a whole. The paper names both as ways to understand sampling bias.",
+          ],
+        },
+      ],
+    },
+  },
   tools: ["Python", "DuckDB", "SQL", "Dask", "PyArrow", "Parquet", "SLURM", "Valhalla", "OpenStreetMap", "SciPy"],
   links: [
     { label: "Paper on IEEE Xplore", href: "https://ieeexplore.ieee.org/document/11423638" },

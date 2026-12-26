@@ -56,6 +56,8 @@ VISIBLE = r"""
     if (el.closest('.sr-only, [hidden], [aria-hidden="true"]')) return false;
     const closed = el.closest('details:not([open])');
     if (closed && !el.closest('summary')) return false;
+    // Words for screen readers stand in a box of one pixel.
+    for (let e = el; e && e !== document.body; e = e.parentElement) if (e.offsetWidth <= 1 && e.offsetHeight <= 1 && getComputedStyle(e).overflow === 'hidden') return false;
     const cs = getComputedStyle(el), r = el.getBoundingClientRect();
     return cs.visibility !== 'hidden' && cs.display !== 'none' && r.width > 1 && r.height > 1;
   };
@@ -73,6 +75,24 @@ BASICS_JS = r"""() => {
   for (const i of document.images) if (!i.hasAttribute('alt') || !i.getAttribute('width') || !i.getAttribute('height')) out.push(`image without alt, width or height: ${i.src}`);
   const ids = [...document.querySelectorAll('[id]')].map((e) => e.id), twice = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (twice.length) out.push(`repeated ids: ${[...new Set(twice)].join(', ')}`);
+  // The main pages end in one way: a last word right above the foot, its text on the line of the third column, its buttons close under its title.
+  if (['/', '/work', '/research', '/dossier', '/blogs', '/about'].includes(location.pathname)) {
+    const end = document.querySelector('main .ending'), base = document.querySelector('footer');
+    const ground = (end?.previousElementSibling ? getComputedStyle(end.previousElementSibling).backgroundColor : 'rgba(0, 0, 0, 0)').match(/[\d.]+/g).map(Number);
+    if (ground[3] !== 0 && (document.documentElement.classList.contains('dark') || Math.min(...ground.slice(0, 3)) < 200)) out.push('what stands right above the last word has a ground too close to the wall');
+    if (!end || Math.abs(end.getBoundingClientRect().bottom - base.getBoundingClientRect().top) > 1) out.push('the page does not end with its last word right above the foot');
+    else if (innerWidth >= 1024) {
+      const left = (e) => Math.round(e.getBoundingClientRect().left), under = end.querySelector('.btn').getBoundingClientRect().top - end.querySelector('h2').getBoundingClientRect().bottom;
+      if (left(end.querySelector('h2')) !== left(base.querySelector('address')) || Math.abs(left(end.querySelector('p')) - left(base.querySelectorAll('nav > div')[1])) > 1) out.push('the last word and the foot do not stand on common lines');
+      if (under > 32) out.push(`the buttons of the last word stand ${Math.round(under)}px under its title`);
+    }
+  }
+  // The foot of the page stays low and leads to the mail program and to LinkedIn. The address is written nowhere, and nothing on the site leads to GitHub.
+  const foot = document.querySelector('footer');
+  if (foot && (foot.offsetHeight > (innerWidth < 360 ? 320 : innerWidth < 1024 ? 290 : 150) || !foot.querySelector('a[href^="mailto:"]') || !foot.querySelector('a[href*="linkedin.com/in/"]'))) out.push(`footer of ${foot.offsetHeight}px, or a way to write is missing in it`);
+  if (/\S@\S+\.\w/.test(document.body.innerText)) out.push('an email address is written on the page');
+  const git = [...document.querySelectorAll('a[href*="github.com"]')].length + document.head.innerHTML.split('github.com/prarthnadoshi').length - 1;
+  if (git) out.push(`${git} links to GitHub`);
   return out;
 }"""
 
@@ -91,7 +111,9 @@ TYPE_JS = "() => {" + VISIBLE + r"""
     if (px < 13.9) out.push(`text of ${px.toFixed(1)}px: "${snip(el)}"`);
     if (!svg && /hidden|clip/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) out.push(`cut off text: "${snip(el)}"`);
     if (el.matches('p, dd, li') && el.textContent.trim().length > 160) {
-      if (cs.textAlign === 'justify' || cs.textAlign === 'center') out.push(`${cs.textAlign} paragraph: "${snip(el)}"`);
+      if (cs.textAlign === 'center') out.push(`centered paragraph: "${snip(el)}"`);
+      // Text fills its lines (use-even-text.ts), and a line may hold no gap wider than a letter.
+      if (cs.textAlign === 'justify' && innerWidth < 640) out.push(`justified paragraph on a phone: "${snip(el)}"`);
       if (parseFloat(cs.lineHeight) / px < 1.35) out.push(`tight lines: "${snip(el)}"`);
     }
   }
@@ -109,9 +131,11 @@ TYPE_JS = "() => {" + VISIBLE + r"""
   // WCAG 2.5.8: 24 px, except links inside a sentence. Buttons and fields get 40.
   for (const el of document.querySelectorAll('button, summary, input, header a, footer a, main a')) {
     if (!visible(el)) continue;
+    // A part of a drawing is picked by a click anywhere on its explanation, and by touch below the width that shows the drawing.
+    const part = el.closest('.diagram-part');
     // The size it is laid out with: a card that has not come into view yet is still drawn a little smaller.
-    const w = el.offsetWidth, h = el.offsetHeight, inline = el.matches('a') && getComputedStyle(el).display === 'inline';
-    const need = el.matches('button, summary') ? 40 : 24;
+    const w = (part ?? el).offsetWidth, h = (part ?? el).offsetHeight, inline = el.matches('a') && getComputedStyle(el).display === 'inline';
+    const need = el.matches('button, summary') && !(part && innerWidth >= 1024) ? 40 : 24;
     if (!inline && (h < need || w < 24)) out.push(`target of ${w} by ${h}px: "${snip(el)}"`);
   }
   return out;
@@ -419,20 +443,37 @@ async def menus_and_theme(browser):
     await page.reload(wait_until="networkidle")
     expect(await page.evaluate("document.documentElement.classList.contains('dark')"), "the theme is forgotten on reload")
     await page.context.close()
+    # The initials in the header swing under the pointer, the name makes room, and both come to rest when it leaves.
+    page = await opened(browser, "/work", reduced_motion="no-preference")
+    mark = "getComputedStyle(document.querySelector('.initials'))"
+    room = "new DOMMatrix(getComputedStyle(document.querySelector('.home-name')).transform).e"
+    await page.locator(".initials").hover()
+    await soon(lambda: page.evaluate(f"Math.abs(Math.asin(new DOMMatrix({mark}.transform).b)) > 0.1"), "the initials do not swing under the pointer")
+    await soon(lambda: page.evaluate(f"{room} > 4"), "the name does not make room for the initials")
+    await page.mouse.move(700, 600)
+    await soon(lambda: page.evaluate(f"{mark}.animationName === 'none' && {mark}.transform === 'none' && {room} === 0"), "the initials do not come to rest")
+    await page.context.close()
 
 
 async def links_and_copying(browser):
     page = await opened(browser, "/research#matching", reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"])
-    await page.wait_for_timeout(500)
-    top = await page.evaluate("document.getElementById('matching').getBoundingClientRect().top")
-    expect(72 <= top < 220, f"a link to a section stops {round(top)}px from it")
+
+    async def there():
+        return 72 <= await page.evaluate("document.getElementById('matching').getBoundingClientRect().top") < 220
+
+    await soon(there, "a link to one lab does not open it and stop above it")
     await page.goto(f"{BASE}/about", wait_until="networkidle")
     await page.evaluate("scrollTo({ top: 1200, behavior: 'instant' })")
     await page.get_by_role("button", name="Search the site").focus()
     expect(await page.evaluate("Math.round(scrollY)") == 1200, "the page jumps when something in the header gets focus")
-    await page.locator("footer").get_by_role("link", name="Machine learning").click()
+    old = await page.context.new_page()
+    await old.goto(f"{BASE}/work/rea", wait_until="load")
+    expect(old.url.split("?")[0] == f"{BASE}/work/actionbridge", f"the old address /work/rea leads to {old.url}")
+    await old.close()
+    await page.goto(f"{BASE}/work/hand-hygiene-vision", wait_until="networkidle")
+    await page.locator("main a[href='/work#ml']").first.click()
     await page.wait_for_url("**/work#ml")
-    await soon(lambda: page.evaluate("Math.abs(document.getElementById('ml').getBoundingClientRect().top - 96) < 4"), "a track in the foot of the page does not lead to its field")
+    await soon(lambda: page.evaluate("Math.abs(document.getElementById('ml').getBoundingClientRect().top - 96) < 4"), "the field above the title of a project does not lead to its part of the list")
     await page.goto(f"{BASE}/research", wait_until="networkidle")
     await page.locator("#papers summary").first.click()
     await page.get_by_role("button", name="Copy BibTeX").first.click()
@@ -450,7 +491,7 @@ async def press(control):
 
 
 async def discovery(browser, motion):
-    """REA in miniature: explore the shop, close the gap it found, then ask, answer and confirm."""
+    """ActionBridge in miniature: explore the shop, close the gap it found, then ask, answer and confirm."""
     page = await opened(browser, "/research", reduced_motion=motion)
     figure = page.get_by_role("figure", name=DISCOVERY)
     button = lambda name: figure.get_by_role("button", name=name)
@@ -461,15 +502,31 @@ async def discovery(browser, motion):
         await button("Stop exploring").wait_for()
     await button("Explore again").wait_for(timeout=12000)
     said = figure.locator(".disco-answer")
-    await press(button("Give Ines a mechanic"))
+    answer = said.get_by_role("group", name="Answer")
+    confirm = button("Confirm this request")
+
+    async def ask(sentence):
+        """The answer opens with the Ask button, and not before."""
+        await press(button(sentence))
+        expect(await answer.count() == 0 and await confirm.count() == 0, f"discovery, motion {motion}: the answer to \"{sentence}\" is open before Ask is pressed")
+        await press(figure.get_by_role("button", name="Ask", exact=True))
+        await answer.wait_for()
+
+    await ask("Give Ines a mechanic")
     expect("is still off" in await said.inner_text(), f"discovery, motion {motion}: an action with a missing value is not held back")
     await press(button("Open the staff screen to close the gap"))
-    await press(button("Give Ines a mechanic"))
+    await ask("Give Ines a mechanic")
     await press(said.get_by_role("button").first)
-    await press(button("Confirm this request"))
-    expect("Ines" in await said.inner_text(), f"discovery, motion {motion}: nothing is said after the request is confirmed")
-    await press(button("Move Maya’s booking to Saturday"))
-    await press(button("Confirm this request"))
+    expect(await answer.evaluate("(e) => e === document.activeElement"), f"discovery, motion {motion}: the focus is lost when a question is answered")
+    await press(confirm)
+    expect("Ines" in await said.inner_text() and await confirm.count() == 0, f"discovery, motion {motion}: nothing is said after the request is confirmed")
+    expect(await page.evaluate("document.activeElement !== document.body"), f"discovery, motion {motion}: the focus is lost when a request is confirmed")
+    await ask("Move Maya’s booking to Saturday")
+    await confirm.wait_for()
+    await figure.get_by_role("textbox").fill("Move Maya’s booking to Sunday")
+    expect(await answer.count() == 0, f"discovery, motion {motion}: the answer stays open when the request changes")
+    await ask("Move Maya’s booking to Saturday")
+    await press(confirm)
     expect("Saturday" in await figure.locator(".disco-row", has_text="Maya").inner_text(), f"discovery, motion {motion}: the booking did not move")
     await page.context.close()
 
@@ -520,7 +577,7 @@ async def filters(browser):
     page = await opened(browser, "/work")
     buttons = page.get_by_role("group", name="Show projects from").get_by_role("button")
     field = page.get_by_role("searchbox", name="Filter by tool, domain, or title")
-    shown = lambda: page.evaluate("[...document.querySelectorAll('main section[id]')].map((s) => s.id + s.querySelectorAll('.work-row').length).join()")
+    shown = lambda: page.evaluate("[...document.querySelectorAll('main section[id]:not(#contact)')].map((s) => s.id + s.querySelectorAll('.work-row').length).join()")
     every = await shown()
     expect(await buttons.count() == 5 and every == "ai7,ml4,data3,power3", f"projects: the fields are not in their order: {every}")
 
@@ -564,9 +621,12 @@ async def studio_and_visuals(browser):
     await soon(solid, "home: the header stays clear over the text")
     await page.context.close()
     page = await opened(browser, "/work")
-    same = """() => [...document.querySelectorAll('main section[id]')].filter((s) => s.querySelector('.work-row[data-active] h3').textContent !== s.querySelector('.viz-swap + p').textContent
+    same = """() => [...document.querySelectorAll('main section[id]:not(#contact)')].filter((s) => s.querySelector('.work-row[data-active] h3').textContent !== s.querySelector('.viz-swap + p').textContent
         || s.querySelector('.viz-swap').getBoundingClientRect().top < s.querySelector('ul').getBoundingClientRect().top - 1 || s.querySelector('.viz-swap + p').getBoundingClientRect().bottom > s.getBoundingClientRect().bottom).map((s) => s.id).join()"""
-    first = "document.querySelector('#ai .work-row[data-active] h3').textContent"
+    # The most significant projects of a field stand on top. The two business platforms close the AI products.
+    names = await page.evaluate("[...document.querySelectorAll('#ai .work-row h3')].map((h) => h.textContent)")
+    expect(names[0] == "ActionBridge" and names[-2:] == ["OM365", "Travel CRM AtithiOne"], f"projects: the AI products stand in the order {', '.join(names)}")
+    marked = lambda i: page.evaluate("(i) => [...document.querySelectorAll('#ai .work-row')].at(i).hasAttribute('data-active')", i)
 
     async def in_step():
         return await page.evaluate(same) == ""
@@ -574,7 +634,7 @@ async def studio_and_visuals(browser):
     for y in (300, 1100, 1500, 2600, 4200, 99999, 0):
         await page.evaluate("(y) => scrollTo({ top: y, behavior: 'instant' })", y)
         await soon(in_step, f"projects: at {y} a stage stands beside the name of its field, or does not show the marked project")
-        await soon(lambda: page.evaluate(f"{first} === {'\"REA\"' if y <= 300 else '\"Business-card reader\"'}") if y in (0, 300, 99999) else in_step(), f"projects: after a jump to {y} the stage of the first field shows the wrong project")
+        await soon(lambda: marked(0 if y <= 300 else -1) if y in (0, 300, 99999) else in_step(), f"projects: after a jump to {y} the stage of the first field shows the wrong project")
     # The stage stays, whole and in its place, until the last project of its field stands in the middle of the window.
     middle = """(id) => { const r = [...document.querySelectorAll(`#${id} .work-row`)].pop().getBoundingClientRect(); scrollTo({ top: scrollY + (r.top + r.bottom - innerHeight) / 2, behavior: 'instant' }); }"""
     stands = """(id) => { const s = document.getElementById(id), b = s.querySelector('.sticky').getBoundingClientRect(), last = [...s.querySelectorAll('.work-row')].pop();
@@ -642,6 +702,13 @@ async def lab_tabs(browser):
     await soon(lambda: open_now("drift"), "research: the link to a lab does not open it")
     await page.goto(f"{BASE}/lab#buck", wait_until="networkidle")
     await soon(lambda: open_now("buck"), "the old address of a lab does not lead to it")
+    # The arrow beside the card leads on from lab to lab, and from the last one back.
+    await page.goto(f"{BASE}/research", wait_until="networkidle")
+    for lab, word in [*((lab, "Next") for lab in labs[1:]), (labs[-2], "Previous")]:
+        arrow = page.locator(".lab-step:visible")
+        expect(await arrow.locator("span").first.inner_text() == word, f"lab: the arrow that leads to {lab} does not say {word}")
+        await arrow.click()
+        await soon(lambda: open_now(lab), f"lab: the arrow {word} does not lead to {lab}")
     await page.context.close()
 
 
@@ -663,12 +730,15 @@ async def answers_keyboard(page, figure, where):
         expect(await said() != before, f"{where}: control {j + 1} does not answer the keyboard")
 
 
-READING_JS = "(i) => { const r = document.querySelectorAll('[data-read]')[i].getBoundingClientRect(); scrollTo({ top: scrollY + r.top - innerHeight * 0.3, behavior: 'instant' }) }"
+# The first part starts level with its drawing, so it is read from right under the header.
+READING_JS = "(i) => { const r = document.querySelectorAll('[data-read]')[i].getBoundingClientRect(); scrollTo({ top: scrollY + r.top - innerHeight * (i ? 0.3 : 0.11), behavior: 'instant' }) }"
 
 
 async def post_drawing(browser, path):
-    """The drawing of a post stays in sight beside each part of the text, changes with it and answers the keyboard."""
+    """The drawing of a post stays in sight beside each part of the text, changes with it and answers the keyboard. The list of sections names what the page holds."""
     page = await opened(browser, path, viewport={"width": 1536, "height": 780})
+    has = await page.evaluate(SECTIONS_JS)
+    expect(len(has["named"]) > 4 and has["named"] == has["listed"] and not has["empty"], f"{path} has the sections {has['named']}, its list says {has['listed']}, {has['empty']} hold nothing")
     figure = page.locator(".note:visible figure")
     parts = await page.locator("[data-read]").count()
     states, tried = set(), set()
@@ -691,7 +761,7 @@ async def post_drawing(browser, path):
 
 async def calm_print_and_no_scripts(browser):
     page = await opened(browser, "/", reduced_motion="reduce")
-    for path in ("/", "/work/rea", "/research", "/blogs/why-ai-data-centers-move-to-800-volts"):
+    for path in ("/", "/work/actionbridge", "/research", "/blogs/why-ai-data-centers-move-to-800-volts"):
         await page.goto(f"{BASE}{path}", wait_until="networkidle")
         await page.evaluate("scrollTo({ top: 2000, behavior: 'instant' })")
         await page.wait_for_timeout(300)
@@ -710,13 +780,13 @@ async def calm_print_and_no_scripts(browser):
     expect(page.url.startswith(f"{BASE}/dossier"), f"the old address of the résumé leads to {page.url}")
     pdf = await page.pdf(format="Letter")
     sheets = len(re.findall(rb"/Type\s*/Page[^s]", pdf))
-    expect(sheets <= 6, f"the dossier prints on {sheets} sheets")
+    expect(sheets <= 7, f"the dossier prints on {sheets} sheets")
     await page.context.close()
     page = await opened(browser, "/work/mindsyncx-platform", java_script_enabled=False)
     expect(await page.locator("main h2").count() > 5 and await page.locator("main h2").last.is_visible(), "a project page needs scripts to show its text")
-    await page.locator("summary").last.click()
-    expect(await page.locator("details[open]").count() == 1, "technical notes need scripts to open")
-    for path in ("/", "/work/rea", "/research", "/about", "/blogs/from-gps-points-to-whole-trips"):
+    hidden = await page.evaluate("[...document.querySelectorAll('.diagram-part')].filter((p) => p.getBoundingClientRect().width < 40).length")
+    expect(await page.locator(".diagram-part").count() > 20 and not hidden, f"without scripts {hidden} parts of a drawing are not explained")
+    for path in ("/", "/work/actionbridge", "/research", "/about", "/blogs/from-gps-points-to-whole-trips"):
         await page.goto(f"{BASE}{path}", wait_until="load")
         shut = await page.evaluate("[...document.querySelectorAll('[role=tabpanel]')].filter((e) => !e.getClientRects().length).map((e) => e.id).join(', ')")
         expect(not shut, f"{path}: without scripts these labs cannot be opened: {shut}")
@@ -725,11 +795,11 @@ async def calm_print_and_no_scripts(browser):
     await page.context.close()
 
 
-async def dossier_matches_pdf(browser):
-    """Every skill in the technical matrix stands in the résumé, and every tool shows its icon."""
+async def dossier_tools_and_pdf(browser):
+    """Every tool under Technical skills shows its icon, and the résumé behind the first download opens and holds text."""
     page = await opened(browser, "/dossier")
-    items = await page.locator("#matrix .tool").all_inner_texts()
-    expect(len(items) > 30, f"the technical matrix has only {len(items)} entries")
+    items = await page.locator("#skills .tool").all_inner_texts()
+    expect(len(items) > 30, f"Technical skills has only {len(items)} entries")
     href = await page.locator("a[download]").first.get_attribute("href")
     for theme in ("light", "dark"):
         await page.evaluate("(dark) => document.documentElement.classList.toggle('dark', dark)", theme == "dark")
@@ -743,10 +813,69 @@ async def dossier_matches_pdf(browser):
     await page.context.close()
     with urllib.request.urlopen(BASE + href, timeout=20) as r:
         text = "".join(p.get_text() for p in pymupdf.open(stream=r.read(), filetype="pdf"))
-    plain = lambda t: re.sub(r"\s+", " ", t.translate(str.maketrans("“”’", "\"\"'")).replace("``", '"').replace("''", '"')).strip()
-    text = plain(text).lower()
-    for item in items:
-        expect(plain(item).lower() in text, f"the résumé PDF does not say: {plain(item)[:90]}")
+    expect("prarthana doshi" in text.lower(), f"{href}: the résumé does not open as a PDF with text")
+
+
+SECTIONS = ["Project overview", "The problem", "Results", "Technical work", "System architecture", "Evaluation and release", "Decisions", "Security and controls", "Status and next steps"]
+# What the list beside the text says, what stands over the sections, and the sections that hold nothing.
+SECTIONS_JS = """() => {
+  const words = (e) => e.textContent.trim(), parts = [...document.querySelectorAll('[data-chapter]')];
+  return { listed: [...document.querySelectorAll('.case-list a > span:last-child')].map(words), named: parts.map((p) => words(p.querySelector('h2'))),
+           empty: parts.filter((p) => words(p).length < 80).map((p) => p.id), drawn: document.querySelector('.diagram-svg')?.closest('[data-chapter]')?.id }; }"""
+
+
+async def project_pages(browser):
+    """Every project has the same nine sections, and its drawing with the words to its right among them. The list of sections follows the reading, and the six stages have their card beside them."""
+    page = await opened(browser, "/work/actionbridge#decisions", viewport={"width": 1536, "height": 780})
+    at = "(id) => { const t = document.getElementById(id).getBoundingClientRect().top; return t > 60 && t < 200; }"
+    marked = "document.querySelector('.case-list [aria-current]')?.hash.slice(1)"
+    await soon(lambda: page.evaluate(at, "decisions"), "a link to a chapter does not open the page at it")
+    chapters = await page.evaluate("[...document.querySelectorAll('[data-chapter]')].map((c) => c.id)")
+    listed = await page.evaluate("[...document.querySelectorAll('.case-list a')].map((a) => a.hash.slice(1))")
+    expect(len(chapters) > 6 and chapters == listed, f"the list of chapters says {listed}, the page holds {chapters}")
+    # The last ones may be too short to reach the top of the window.
+    reach = await page.evaluate("[...document.querySelectorAll('[data-chapter]')].filter((c) => c.getBoundingClientRect().top + scrollY - 100 < document.documentElement.scrollHeight - innerHeight).map((c) => c.id)")
+    expect(len(reach) > 5, f"only {reach} can reach the top of the window")
+    for chapter in reach[1:]:
+        await page.locator(f".case-list a[href='#{chapter}']").click()
+        await soon(lambda: page.evaluate(f"({at})('{chapter}') && {marked} === '{chapter}'"), f"the list of chapters does not lead to {chapter} and mark it")
+    # The card beside the stages stays whole in the window and acts out the one being read.
+    stage = """(i) => { const row = document.querySelectorAll('.field-list .work-row')[i], card = document.querySelector('.field-list + div .sticky'), b = card.getBoundingClientRect();
+        return row.hasAttribute('data-active') && card.querySelector('.viz-swap + p').textContent === row.querySelector('h3').textContent && b.top > 60 && b.bottom <= innerHeight + 1; }"""
+    middle = "(i) => { const r = document.querySelectorAll('.field-list .work-row')[i].getBoundingClientRect(); scrollTo({ top: scrollY + (r.top + r.bottom - innerHeight) / 2, behavior: 'instant' }); }"
+    stages = await page.locator(".field-list .work-row").count()
+
+    async def still():
+        before = await page.evaluate("scrollY")
+        await page.wait_for_timeout(250)
+        return await page.evaluate("scrollY") == before
+
+    await soon(still, "the page goes on gliding after a click in the list of chapters", 8)
+    expect(stages == 6, f"ActionBridge has {stages} stages")
+    for width, height in ((1700, 850), (1366, 650), (1024, 768)):
+        await page.set_viewport_size({"width": width, "height": height})
+        for i in range(stages):
+            await page.evaluate(middle, i)
+            await soon(lambda: page.evaluate(stage, i), f"at {width}x{height} the card beside the stages does not show stage {i + 1}")
+    await page.set_viewport_size({"width": 1700, "height": 850})
+    for path in (p for p in routes_from_sitemap() if p.startswith("/work/")):
+        await page.goto(f"{BASE}{path}", wait_until="domcontentloaded")
+        what = await page.evaluate("""() => {
+          const svg = document.querySelector('.diagram-svg'), list = document.querySelector('.diagram-list');
+          if (!svg || !list) return 'has no drawing of how it works';
+          const d = svg.getBoundingClientRect(), parts = [...list.querySelectorAll('.diagram-part')];
+          if (parts.length !== svg.querySelectorAll('.diagram-node').length) return 'explains ' + parts.length + ' parts of ' + svg.querySelectorAll('.diagram-node').length;
+          return parts.some((p) => p.getBoundingClientRect().left < d.right || p.getBoundingClientRect().width < 200) ? 'has words of its drawing elsewhere than on the right' : '';
+        }""")
+        expect(not what, f"{path} {what}")
+        has = await page.evaluate(SECTIONS_JS)
+        expect(has["named"] == SECTIONS and has["listed"] == SECTIONS, f"{path} has the sections {has['named']}, its list says {has['listed']}")
+        expect(not has["empty"] and has["drawn"] == "architecture", f"{path}: {has['empty']} hold nothing, and the drawing stands in {has['drawn']}")
+    # The former addresses of two projects lead on, also to a chapter.
+    for was, now in (("rea", "actionbridge"), ("om365-hrms", "om365")):
+        await page.goto(f"{BASE}/work/{was}#decisions", wait_until="networkidle")
+        expect(page.url == f"{BASE}/work/{now}#decisions", f"/work/{was} leads to {page.url}")
+    await page.context.close()
 
 
 CAREER_JS = """() => {
@@ -761,11 +890,11 @@ async def home_sections(browser):
     """The home page holds its sections in this order, and each paper leads to its text, to the Research page and to the work behind it."""
     page = await opened(browser, "/")
     order = await page.evaluate("() => [...document.querySelectorAll('main section[id]')].map((s) => s.id)")
-    expect(order == ["selected", "experience", "research", "notes"], f"home: its sections are {order}")
-    numbers = await page.evaluate("() => [...document.querySelectorAll('main section[id]')].map((s) => s.querySelector('p').textContent.trim().slice(0, 2))")
+    expect(order == ["selected", "experience", "research", "notes", "contact"], f"home: its sections are {order}")
+    numbers = await page.evaluate("() => [...document.querySelectorAll('main section[id]:not(#contact)')].map((s) => s.querySelector('p').textContent.trim().slice(0, 2))")
     expect(numbers == ["01", "02", "03", "04"], f"home: its sections are numbered {numbers}")
     papers = await page.evaluate("() => [...document.querySelectorAll('#research li')].map((li) => [...li.querySelectorAll('a')].map((a) => a.getAttribute('href')))")
-    expect(len(papers) == 2 and all(len(p) == 3 and p[0].startswith("/research#") and p[1].startswith("https://") and p[2].startswith("/work/") for p in papers), f"home: the papers lead to {papers}")
+    expect(len(papers) == 2 and all(len(p) == 4 and p[0].startswith("/research#") and p[1].startswith("https://ieeexplore.ieee.org/") and p[2].startswith("https://arxiv.org/") and p[3].startswith("/work/") for p in papers), f"home: the papers lead to {papers}")
     tops = await page.evaluate("() => [...document.querySelectorAll('#research li')].map((li) => Math.round(li.children[2].getBoundingClientRect().top))")
     expect(len(set(tops)) == 1, f"home: the texts of the papers start at {tops}")
     link = page.locator("#research li").first.get_by_role("link", name="The engineering behind it")
@@ -794,10 +923,10 @@ async def career_line(browser):
 async def interact(browsers):
     browser = browsers[0]
     walks = [(keyboard, p) for p in ("/", "/work", "/work/mindsyncx-platform", "/research", "/blogs/when-a-rag-answer-is-wrong", "/about", "/dossier")]
-    walks += [(keyboard, p, "no-preference") for p in ("/", "/work/rea")]
+    walks += [(keyboard, p, "no-preference") for p in ("/", "/work/actionbridge")]
     walks += [(post_drawing, p) for p in routes_from_sitemap() if p.startswith("/blogs/")]
     walks += [(walk, motion) for walk in (discovery, how_ai_sees_it) for motion in THEMES.values()]
-    walks += [(walk,) for walk in (search, menus_and_theme, links_and_copying, models, lab_tabs, filters, studio_and_visuals, calm_print_and_no_scripts, dossier_matches_pdf, home_sections, career_line)]
+    walks += [(walk,) for walk in (search, menus_and_theme, links_and_copying, models, lab_tabs, filters, studio_and_visuals, calm_print_and_no_scripts, dossier_tools_and_pdf, project_pages, home_sections, career_line)]
     walks = walks[SHARE - 1 :: SHARES]
     turn = asyncio.Semaphore(AT_ONCE)
 

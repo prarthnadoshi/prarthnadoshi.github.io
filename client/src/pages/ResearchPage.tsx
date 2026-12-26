@@ -8,8 +8,9 @@ import { direction, openProblems, publishedWork, questions, researchIntro } from
 import { splitTitle, workBySlug } from "@shared/content/work";
 import { Labs } from "@/components/lab/Labs";
 import { Title } from "@/components/motion/Title";
+import { Ending } from "@/components/site/Ending";
 import { PaperChart } from "@/components/site/PaperChart";
-import { Container, LinkList } from "@/components/site/parts";
+import { Container, LinkList, unbroken } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
 import { Viz } from "@/components/viz/Viz";
 import { copyText } from "@/lib/copy";
@@ -43,8 +44,8 @@ export default function ResearchPage() {
           <p className="mt-5 text-lead">{researchIntro.text}</p>
           <div id="papers" className="pt-14 md:pt-20">
             <Head {...publishedWork} />
-            {papers.map((p) => (
-              <PaperRow key={p.id} paper={p} />
+            {papers.map((p, i) => (
+              <PaperRow key={p.id} paper={p} number={i + 1} />
             ))}
           </div>
         </Container>
@@ -63,37 +64,32 @@ export default function ResearchPage() {
         </Container>
       </section>
 
-      <section aria-labelledby="direction-title" className="border-y border-rule bg-bench py-16 md:py-24">
-        <Container>
-          <p className="text-small text-accent">{direction.label}</p>
-          <Title id="direction-title" className="mt-3 text-title">
-            {direction.text}
-          </Title>
-          <Button asChild className="mt-8">
-            <a href={`mailto:${person.email}`}>
-              {direction.link}
-              <ArrowUpRight aria-hidden="true" />
-            </a>
-          </Button>
-        </Container>
-      </section>
+      <Ending id="direction" title={direction.title} accent={direction.accent} text={direction.text}>
+        <Button asChild variant="light">
+          <a href={`mailto:${person.email}`}>
+            {direction.link}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        </Button>
+      </Ending>
     </>
   );
 }
 
-function Head({ label, title, id }: { label: string; title: string; id?: string }) {
+function Head({ label, title, text, id }: { label: string; title: string; text: string; id?: string }) {
   return (
     <div className="mb-9 md:mb-11">
       <p className="text-small text-accent">{label}</p>
       <Title id={id} className="mt-3 text-h2">
         {title}
       </Title>
+      <p className="mt-5 text-lead">{unbroken(text)}</p>
     </div>
   );
 }
 
 /** A paper with what it is and my part in it. The rest of it opens below. */
-function PaperRow({ paper: p }: { paper: Paper }) {
+function PaperRow({ paper: p, number }: { paper: Paper; number: number }) {
   const behind = workBySlug(p.work)!;
   const rows = [
     { name: "Question", text: p.question },
@@ -105,22 +101,33 @@ function PaperRow({ paper: p }: { paper: Paper }) {
     <article id={p.id} data-area={behind.area} className="ruled pt-9 md:pt-11">
       <div className={row}>
         <p className="text-small lg:pt-2.5">
-          <span className="text-[rgb(var(--area))]">{p.venueShort}</span>
-          <span className="block text-quiet">{publishedWork.kind}</span>
+          <span className="text-[rgb(var(--area))]">Research area {number}</span>
+          <span className="block text-quiet">{p.venueShort}</span>
         </p>
         <div>
-          <h3 className="text-title">{p.title}</h3>
-          <p className="mt-4">{p.summary}</p>
+          <p className="text-h3 font-semibold text-[rgb(var(--area))]">{p.area}</p>
+          <p className="mt-1.5">{unbroken(p.areaText)}</p>
+          <h3 className="mt-6 text-title">{p.title}</h3>
+          <p className="mt-3">{unbroken(p.summary)}</p>
           <h4 className="mt-5">My contribution</h4>
-          <p className="mt-1">{p.contribution}</p>
+          <p className="mt-1">{unbroken(p.contribution)}</p>
         </div>
-        <Button asChild variant="outline" className="self-start justify-self-start">
-          <AppLink href={p.links[1].href}>
-            Read on arXiv
-            <span className="sr-only">: {p.title}</span>
-            <ArrowUpRight aria-hidden="true" />
-          </AppLink>
-        </Button>
+        <div className="flex flex-wrap gap-3 self-start lg:flex-col">
+          <Button asChild>
+            <AppLink href={p.links[0].href}>
+              Read on IEEE Xplore
+              <span className="sr-only">: {p.title}</span>
+              <ArrowUpRight aria-hidden="true" />
+            </AppLink>
+          </Button>
+          <Button asChild variant="outline">
+            <AppLink href={p.links[1].href}>
+              PDF on arXiv
+              <span className="sr-only">: {p.title}</span>
+              <ArrowUpRight aria-hidden="true" />
+            </AppLink>
+          </Button>
+        </div>
       </div>
       <details className={`${under} ruled mt-8`}>
         <summary className="title-link flex min-h-[3.5rem] cursor-pointer items-center justify-between gap-6 py-4 font-semibold leading-snug">
@@ -167,7 +174,7 @@ function PaperRow({ paper: p }: { paper: Paper }) {
   );
 }
 
-/** A question in one sentence. It opens on how I would test it, what I bring and the papers close to it. */
+/** A question and what it is about. It opens on how I would test it, what I bring and the papers close to it. */
 function QuestionRow({ question: q, number }: { question: ResearchQuestion; number: string }) {
   const box = useRef<HTMLDetailsElement>(null);
   const named = useHash() === q.id;
@@ -182,14 +189,18 @@ function QuestionRow({ question: q, number }: { question: ResearchQuestion; numb
           <span className="text-[rgb(var(--area))]">{q.field}</span>
         </span>
         <span className="[text-wrap:pretty] max-lg:col-span-2 max-lg:row-start-2">
-          <h3 className="title-link text-title">{q.question}</h3>
-          <span className="mt-2.5 block">{q.short}</span>
+          <h3 className="title-link text-title">{unbroken(q.question)}</h3>
+          {q.short.map((t) => (
+            <span key={t} className="mt-2.5 block">
+              {unbroken(t)}
+            </span>
+          ))}
         </span>
         <span className="plus mt-1 max-lg:col-start-2 max-lg:row-start-1 lg:mt-3" aria-hidden="true" />
       </summary>
       <div className={`${under} grid gap-x-14 gap-y-10 pb-14 lg:grid-cols-2`}>
         <div className="space-y-4">
-          <p>{q.text}</p>
+          <p>{unbroken(q.text)}</p>
           {q.shown?.map((t, i) => (
             <p key={t}>
               {i === 0 && <strong>What a first step shows.</strong>} {t}

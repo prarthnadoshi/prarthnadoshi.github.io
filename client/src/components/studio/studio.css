@@ -204,7 +204,7 @@ body:has([data-under-header="wall"]) .site-header:not([data-open]) {
 }
 @media (min-width: 1024px) {
   .studio-says {
-    max-width: min(48rem, 54vw);
+    max-width: min(51rem, 54vw);
   }
   /* The first screen shows the buttons too, so the space around the text gives way in a low window. */
   @media (max-height: 859.98px) {
@@ -215,10 +215,15 @@ body:has([data-under-header="wall"]) .site-header:not([data-open]) {
       margin-top: 0.25rem;
     }
     .studio-says {
-      margin-top: 0.75rem;
+      margin-top: 1.125rem;
     }
     .studio-says + div {
       margin-top: 1.25rem;
+    }
+  }
+  @media (max-height: 819.98px) {
+    .studio-first h1 > span:not(:last-child) {
+      display: inline;
     }
   }
 }

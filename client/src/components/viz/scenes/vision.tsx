@@ -1,4 +1,4 @@
-import { Building2, Camera, Clock, MapPin, ScanFace, Smartphone } from "lucide-react";
+import { Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { B, dice, Dot, Mark, path, Svg, type P, type Scene } from "../kit";
 
@@ -234,65 +234,6 @@ export const vehicle: Scene = {
       .from($("cam3"), { opacity: 0, scale: 0.4, duration: 0.3, ease: "back.out(2)" }, "+=0.35")
       .from($("jump"), { opacity: 0, duration: 0.25, ease: "none" }, "<0.1")
       .from($("no"), { opacity: 0, duration: 0.3, ease: "none" }, "<0.2");
-  },
-};
-
-/* ---- OM365: three checks on every punch, while five organizations move to the new platform together ---- */
-const checks = [
-  { name: "Face", say: "Matches the stored one", Icon: ScanFace },
-  { name: "Place", say: "Inside the fence", Icon: MapPin },
-  { name: "Time", say: "Within the shift", Icon: Clock },
-];
-const GAP = 16.2;
-export const hr: Scene = {
-  draw: () => (
-    <>
-      <B x={1.6} y={1.8} w={12.6} h={21.4} className="v-panel" />
-      <B x={2.8} y={3.2} className="v-flex v-nowrap">
-        <Smartphone className="v-mark tx k1" />
-        <span className="v-bold">Same app</span>
-      </B>
-      <Svg>
-        <g className="v-true">
-          <circle cx={79} cy={106} r={26} className="ln k1" />
-          <path d="M37 172C40 145 58 140 79 140S118 145 121 172" className="ln k1" />
-          <path d="M38 66V56H50M108 56H120V66M38 180V190H50M108 190H120V180" className="ln kw" data-a="frame" />
-        </g>
-      </Svg>
-      <B x={2.8} y={19.9} w={10.2} h={2.4} a="punch" className="v-chip bg k1">Punched in</B>
-
-      {checks.map(({ name, say, Icon }, i) => (
-        <div key={name} className="v-b" data-a="check" style={{ left: 0, top: 0, width: "100%", height: "100%" }}>
-          <B x={16.6} y={1.8 + i * 4.4} w={29.8} h={3.6} className="v-panel" />
-          <B x={17.8} y={2.75 + i * 4.4} className="v-flex v-nowrap">
-            <Icon className="v-mark tx k1" />
-            <span className="v-bold">{name}</span>
-          </B>
-          <B x={25.2} y={2.75 + i * 4.4} className="tx kq v-nowrap">{say}</B>
-          <B x={43.6} y={2.75 + i * 4.4} a="pass">
-            <Mark />
-          </B>
-        </div>
-      ))}
-
-      <B x={16.6} y={15.5} w={13.6} h={9} className="edge kl" style={{ borderRadius: "calc(var(--u)*.8)" }} />
-      <B x={16.6 + GAP} y={15.5} w={13.6} h={9} className="edge k1" style={{ borderRadius: "calc(var(--u)*.8)" }} />
-      <B x={17.7} y={16.3} className="tx kq v-nowrap">Old platform</B>
-      <B x={17.7 + GAP} y={16.3} className="v-nowrap v-bold">New platform</B>
-      {Array.from({ length: 5 }, (_, i) => (
-        <B key={i} x={17.7 + GAP + i * 2.32} y={19.7} w={2.05} h={3.4} a="org" className="v-chip bg k2 !rounded-[calc(var(--u)*.3)]">
-          <Building2 className="v-mark" strokeWidth={2.25} />
-        </B>
-      ))}
-      <B x={1.6} y={25.5} w={44.8} className="tx kq v-nowrap">Five organizations moved in one cutover</B>
-    </>
-  ),
-  play: ({ tl, $, u, ux }) => {
-    tl.from($("frame"), { scale: 1.25, opacity: 0, transformOrigin: "50% 50%", duration: 0.5 }, 0.4)
-      .from($("check"), { opacity: 0.25, duration: 0.3, stagger: 0.55, ease: "none" }, "+=0.1")
-      .from($("pass"), { scale: 0, opacity: 0, duration: 0.3, stagger: 0.55, ease: "back.out(2.4)" }, "<0.3")
-      .from($("punch"), { opacity: 0, y: 0.8 * u, duration: 0.4 }, "+=0.15")
-      .from($("org"), { x: -GAP * ux, duration: 0.95, stagger: { each: 0.09, from: "end" }, ease: "power3.inOut" }, "+=0.45");
   },
 };
 

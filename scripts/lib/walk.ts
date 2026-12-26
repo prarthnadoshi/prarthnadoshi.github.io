@@ -9,7 +9,7 @@ export interface StringHit {
 /** Keys whose values are identifiers, addresses or code rather than words a reader sees. */
 const NOT_PROSE = new Set([
   "href", "doi", "bibtex", "id", "slug", "base", "evidence", "startIso", "endIso", "area", "model", "testModel", "diagram",
-  "work", "visual", "projects", "kind", "icon", "group", "from", "to", "style", "figure",
+  "work", "visual", "projects", "kind", "scene", "icon", "group", "from", "to", "style", "figure", "grid",
 ]);
 
 /** Every piece of content the site ships, by export name. New exports are audited without being listed here. */
@@ -29,7 +29,7 @@ export function* walkStrings(value: unknown, path = "", key = ""): Generator<Str
 /** Lists of three or more strings, such as paragraphs and bullet points, with their paths. */
 export function* stringLists(value: unknown, path = ""): Generator<{ path: string; texts: string[] }> {
   if (Array.isArray(value) && value.length > 2 && value.every((v) => typeof v === "string")) yield { path, texts: value };
-  else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) yield* stringLists(v, path ? `${path}.${k}` : k);
+  else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) if (!NOT_PROSE.has(k)) yield* stringLists(v, path ? `${path}.${k}` : k);
 }
 
 /** A project's "role" is the slug of a role page; the "role" among its facts is a sentence. A "scene" sets the drawing of a post. */

@@ -1,21 +1,20 @@
 import type { LabEntry } from "./model";
-import { inWords } from "./words";
 
 /** Every live model, from the latest work to the first. */
 export const labEntries: LabEntry[] = [
   {
     id: "discovery",
     area: "ai",
-    tab: "REA web-to-API gate",
+    tab: "ActionBridge web-to-API gate",
     title: "A website turned into an API",
     text: [
-      "Behind every button on a website there is a request. Press enough buttons, compare what was sent, and the shape of an API appears, even where nobody has documented one. This is REA in miniature.",
+      "Behind every button on a website there is a request. Press enough buttons, compare what was sent, and the shape of an API appears, even where nobody has documented one. This is ActionBridge in miniature.",
       "Let it explore the little shop, or press the buttons yourself. One action stays off, because nothing it recorded shows where the mechanic’s ID comes from. Close that gap, then ask for something in your own words.",
     ],
     caption: "A small, made-up bike shop. The names, bookings and requests are invented for this page, and nothing leaves your browser.",
     method: "The parts that vary in an address become parameters. Fields are named by the label typed into them, and IDs are traced to the read that showed them beside a name. All of that is plain code, as in the real tool. The last step, reading your sentence, is done here by matching words, where the product uses a language model.",
     usedIn: [
-      { label: "REA", href: "/work/rea" },
+      { label: "ActionBridge", href: "/work/actionbridge" },
       { label: "SyncX", href: "/work/mindsyncx-platform" },
     ],
   },
@@ -59,7 +58,7 @@ export const labEntries: LabEntry[] = [
     ],
     caption: "Simulated vibration of a common ball bearing at 1,797 rpm. Dashed lines mark the rate at which balls pass the flaw, and its multiples.",
     method: "The signal is sampled at 25.6 kHz and filtered to the band from 1 to 4 kHz. The spectrum of its envelope is then read at the strike rate that the bearing’s geometry predicts. This page reads the whole recording in steps of 1.6 Hz. The library on the device works in steps of 12.5 Hz, where the same line stands out about a quarter as far.",
-    usedIn: [{ label: "Vibration features on ARM", href: "/work/vibration-feature-library" }],
+    usedIn: [{ label: "Vibration Features on ARM", href: "/work/vibration-feature-library" }],
   },
   {
     id: "matching",
@@ -73,8 +72,8 @@ export const labEntries: LabEntry[] = [
     caption: "Simulated drive on a made-up road network. Small amber dots are GPS points, blue dots are matches to the right road and red crosses are matches to the wrong one.",
     method: "The Viterbi search over a model by Newson and Krumm, with driving distances from the road graph.",
     usedIn: [
-      { label: "Telematics at scale", href: "/work/telematics-at-scale" },
-      { label: "Road conflation", href: "/work/map-conflation" },
+      { label: "Telematics at Scale", href: "/work/telematics-at-scale" },
+      { label: "Road Conflation", href: "/work/map-conflation" },
     ],
   },
   {
@@ -88,7 +87,7 @@ export const labEntries: LabEntry[] = [
     ],
     caption: "Simulation of ideal phases in steady state. The blue traces are the ripple in each phase, and the amber trace is their sum on the same scale.",
     method: "Each phase is a triangle wave shifted by an equal share of the period. The sum is checked against the closed-form ripple formula for one to eight phases.",
-    usedIn: [{ label: "Interleaved buck converter", href: "/work/multiphase-buck-converter" }],
+    usedIn: [{ label: "Interleaved Buck Converter", href: "/work/multiphase-buck-converter" }],
   },
   {
     id: "drift",
@@ -102,7 +101,7 @@ export const labEntries: LabEntry[] = [
     caption: "Simulation with ideal parts and added noise. The dashed mark is the line that four matched phases leave. The percentages around the compass are the chance of each phase, given that one has changed.",
     method: "The output voltage is read 16 times in each switching period, over 64 periods. A change in each phase is fitted to the two lines by least squares, and the four fits are compared. Over 6,000 random cases the stated chances matched how often the named phase was right. A real board adds uneven switch timing, resistance and heat, and that is where the research begins.",
     usedIn: [
-      { label: "Interleaved buck converter", href: "/work/multiphase-buck-converter" },
+      { label: "Interleaved Buck Converter", href: "/work/multiphase-buck-converter" },
       { label: "The research question", href: "/research#converter-health" },
     ],
   },
@@ -113,5 +112,5 @@ export const labEntry = (id: string) => labEntries.find((e) => e.id === id);
 export const labIntro = {
   label: "Interactive engineering workbench",
   title: "Ideas you can move.",
-  text: `${inWords(labEntries.length)} live models that do real arithmetic in your browser. Two principles run through them: an agent should prove an action before it runs, and an engineering model should make its assumptions visible.`,
+  text: "Small, local demonstrations of two principles behind the work: an agent should prove an action before it runs, and an engineering model should make its assumptions visible.",
 };

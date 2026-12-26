@@ -17,12 +17,14 @@ interface Props {
   top?: boolean;
   /** With the sentence about its data. */
   noted?: boolean;
+  /** "Fig. 02": the frame then numbers the drawing and holds that sentence, too. */
+  figure?: string;
   /** Takes the place of another drawing (VizStage). */
   fresh?: boolean;
   className?: string;
 }
 
-export function Viz({ slug, top = false, noted = top, fresh = false, className }: Props) {
+export function Viz({ slug, top = false, noted = top, figure, fresh = false, className }: Props) {
   const { title, note, alt } = visuals[slug];
   const { draw, play: build } = scenes[slug];
   const stage = useRef<HTMLDivElement>(null);
@@ -53,7 +55,8 @@ export function Viz({ slug, top = false, noted = top, fresh = false, className }
   const drawing = (
     <figure className={cn("viz", top && "viz-travel", className)} data-viz={slug}>
       <div className="viz-bar">
-        <figcaption>{title}</figcaption>
+        <figcaption className={cn(figure && "viz-marked")}>{title}</figcaption>
+        {figure && <span className="viz-figure tabular">{figure}</span>}
         <button type="button" className="viz-hold no-print" onClick={hold} aria-label={held ? `Play the animation: ${title}` : `Pause the animation: ${title}`}>
           {held ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
         </button>
@@ -64,9 +67,10 @@ export function Viz({ slug, top = false, noted = top, fresh = false, className }
           {draw()}
         </div>
       </div>
+      {figure && <p className="viz-foot">{note}</p>}
     </figure>
   );
-  if (!noted) return drawing;
+  if (!noted || figure) return drawing;
   return (
     <div>
       {drawing}

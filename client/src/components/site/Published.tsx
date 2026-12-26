@@ -4,7 +4,7 @@ import { published } from "@shared/content/home";
 import { papers } from "@shared/content/papers";
 import { splitTitle, workBySlug } from "@shared/content/work";
 import { AppLink } from "@/lib/nav";
-import { Container, NumberedHead } from "./parts";
+import { Container, NumberedHead, unbroken } from "./parts";
 import { nodes, Sketch } from "./Sketch";
 import "./selected.css";
 
@@ -35,14 +35,17 @@ export function Published() {
                   </span>
                 </div>
                 <div className="space-y-3 px-5 pb-5 pt-3 text-quiet lg:text-[1rem] lg:leading-[1.5]">
-                  <p>{p.finding}</p>
+                  <p>{unbroken(p.finding)}</p>
                   <p>
-                    <strong className="font-semibold text-ink">My part.</strong> {p.mineShort}
+                    <strong className="font-semibold text-ink">My part.</strong> {unbroken(p.mineShort)}
                   </p>
                 </div>
                 <p className="mx-5 flex flex-wrap gap-x-7 gap-y-2 border-t border-rule pb-5 pt-4 font-medium lg:text-[1rem]">
+                  <AppLink href={p.links[0].href} className="link relative z-10">
+                    Read on IEEE Xplore<span className="sr-only">: {p.title}</span>
+                  </AppLink>
                   <AppLink href={p.links[1].href} className="link relative z-10">
-                    Read the paper<span className="sr-only">: {p.title}</span>
+                    PDF on arXiv<span className="sr-only">: {p.title}</span>
                   </AppLink>
                   <AppLink href={`/work/${p.work}`} className="link relative z-10">
                     The engineering behind it<span className="sr-only">: {splitTitle(behind.title)[0]}</span>

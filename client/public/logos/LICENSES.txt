@@ -1,6 +1,6 @@
 The logos in this folder name the tools that the projects used. They are marks of their owners, who have no part in this site.
 
-apache-arrow, openstreetmap: Simple Icons, https://simpleicons.org, CC0 1.0 Universal (public domain), colors added.
+apache-arrow, linux, openstreetmap: Simple Icons, https://simpleicons.org, CC0 1.0 Universal (public domain), colors added.
 dask: the icon of the Dask project, https://www.dask.org.
 All others: Devicon, https://devicon.dev, cleaned up, and recolored for dark pages where the name ends in "dark". Their license:
 

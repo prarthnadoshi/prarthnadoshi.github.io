@@ -1,19 +1,17 @@
-/* REA in miniature (DiscoveryRun.tsx): the shop on the left, beside it what REA finds behind it, and an agent that uses that. */
+/* ActionBridge in miniature (DiscoveryRun.tsx), all in one frame: the shop on the left, beside it what ActionBridge finds behind it, and
+   across both an agent that uses that. */
 .disco {
+  --side: 1rem;
   display: grid;
-  /* Not wider than the screen, whatever the narrowest width of a field or a row of buttons is. */
+  /* Not wider than the screen, whatever the narrowest width of a row of buttons is. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-  padding: 1rem;
-  background: rgb(var(--c-screen));
-  grid-template-areas: "app" "lists" "ask";
 }
 .disco-side {
-  grid-area: app;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-content: start;
+  padding: var(--side);
 }
 .disco-app {
   position: relative;
@@ -89,6 +87,7 @@
   opacity: 0.6;
 }
 .disco-key-dark {
+  margin-top: 0.25rem;
   box-shadow: inset 0 0 0 1px currentColor;
   text-align: left;
 }
@@ -112,49 +111,65 @@
 }
 
 .disco-lists {
-  grid-area: lists;
   display: grid;
-  gap: 0.75rem;
-  align-content: start;
+  grid-template-rows: auto auto 1fr;
   min-width: 0;
 }
 .disco-panel {
-  border-radius: 10px;
-  background: rgb(var(--c-screen-panel));
-  color: rgb(var(--c-screen-ink));
-  padding: 0.75rem 1rem 0.875rem;
+  --line: var(--c-screen-line);
   min-width: 0;
-}
-.disco-actions {
-  background: rgb(var(--t-4));
-  color: #fff;
+  border-top: 1px solid rgb(var(--c-screen-line));
 }
 .disco-panel-head {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
+  padding: 0.625rem var(--side);
+  border-bottom: 1px solid rgb(var(--line));
+  background: rgb(var(--c-screen-panel));
   font-size: 1rem;
   font-weight: 600;
+  line-height: 1.4;
 }
 .disco-panel-head > :last-child {
   flex: none;
 }
 .disco-panel ul {
-  margin-top: 0.375rem;
   display: grid;
-  gap: 0.25rem;
+  align-content: start;
+  padding: 0.5rem var(--side);
 }
 .disco-line {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  align-content: start;
   column-gap: 0.625rem;
+  padding-block: 0.1875rem;
+  border-top: 1px solid rgb(var(--line));
   font-size: 0.9375rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+.disco-line:first-child {
+  border-top-color: transparent;
+}
+/* The last step, in blue. */
+.disco-actions {
+  --line: 98 137 218;
+  background: rgb(var(--t-4));
+  color: #fff;
+}
+.disco-actions .disco-panel-head {
+  background: none;
+}
+/* The method has a column of its own, beside a second line too. */
+.disco-call {
+  padding-left: 4.125rem;
+}
 .disco-method {
-  min-width: 3.5rem;
+  width: 3.5rem;
+  margin-left: -4.125rem;
   font-weight: 600;
 }
 .disco-id {
@@ -182,19 +197,26 @@
 }
 @keyframes disco-arrive {
   from {
-    transform: translate(var(--fx, 0px), var(--fy, 10px));
+    transform: translate(calc(var(--fx, 0px) + var(--back, 0px)), var(--fy, 10px));
     opacity: 0.2;
   }
 }
 
 .disco-ask {
-  grid-area: ask;
-  align-self: start;
-  border-radius: 10px;
-  background: rgb(var(--c-sheet));
-  color: rgb(var(--c-ink));
   font-size: 1rem;
   line-height: 1.4;
+}
+.disco-ask form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem 1.5rem;
+  align-items: center;
+  padding: 1.25rem 1rem;
+}
+.disco-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 .disco-input {
   flex: 1;
@@ -231,11 +253,29 @@
 .disco-chip:disabled {
   opacity: 0.6;
 }
+/* One sentence until somebody asks. The answer opens in its place, and closes when the words in the field change. */
 .disco-answer {
-  min-height: 9.5rem;
-  padding: 1rem;
+  overflow: clip;
+  padding: 1.125rem 1rem;
+  border-top: 1px solid rgb(var(--c-rule));
+}
+.disco-reply {
+  scroll-margin-block: 7rem 1.5rem;
+  border-radius: 10px;
+}
+[data-motion="on"] .disco-reply {
+  animation: disco-open 320ms var(--ease-out) backwards;
+}
+@keyframes disco-open {
+  from {
+    transform: translateY(-0.5rem);
+    opacity: 0;
+  }
 }
 .disco-card {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
   border-radius: 10px;
   box-shadow: inset 0 0 0 1.5px rgb(var(--c-accent));
   padding: 1rem;
@@ -247,6 +287,8 @@
 .disco-card dl > div {
   display: grid;
   gap: 0 1rem;
+  /* The values of all cells stand on one line, also beside a cell with a second one. */
+  align-content: start;
 }
 .disco-card dt {
   font-size: 0.9375rem;
@@ -260,32 +302,142 @@
   background: rgb(var(--c-accent-soft));
   color: rgb(var(--c-ink));
 }
+@media (max-width: 1239.98px) {
+  /* In one column the last six requests are enough. */
+  .disco-log > :nth-last-child(n + 7) {
+    display: none;
+  }
+  .disco-log > :nth-last-child(6) {
+    border-top-color: transparent;
+  }
+}
 @media (max-width: 359.98px) {
   .disco {
-    padding: 0.75rem;
+    --side: 0.75rem;
   }
 }
 @media (min-width: 768px) {
   .disco {
+    --side: 1.5rem;
+  }
+  .disco-ask form {
+    grid-template-columns: auto minmax(0, 1fr);
     padding: 1.5rem;
+  }
+  .disco-chips {
+    grid-column: 1 / -1;
+  }
+  .disco-answer {
+    padding-inline: 1.5rem;
   }
 }
 @media (min-width: 1024px) {
+  /* The shop is as wide as a booking with its three buttons needs. */
   .disco {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 27.25rem minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    grid-template-areas: "app lists" "ask lists";
-    gap: 1.5rem;
+  }
+  .disco-side {
+    grid-row: span 2;
+    border-right: 1px solid rgb(var(--c-screen-line));
+  }
+  .disco-row {
+    flex-wrap: nowrap;
+  }
+  .disco-who {
+    flex: 1;
+    min-width: 0;
+  }
+  .disco-row > :last-child {
+    flex: none;
+  }
+  /* Beside the shop there is room for two lists. The third runs across, until the window is wide enough for all three. */
+  .disco-lists {
+    display: contents;
+  }
+  .disco-panel:first-child {
+    border-top: 0;
+  }
+  .disco-actions {
+    grid-column: 1 / -1;
+  }
+  /* A list in two columns has the place of every row it will get, so that nothing moves while the tool explores. */
+  .disco-actions ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(2.375rem, auto));
+    grid-auto-flow: column dense;
+    column-gap: 2rem;
+  }
+  .disco-line {
+    padding-block: 0.3125rem;
+  }
+  .disco-actions .disco-line:nth-child(3n + 1),
+  .disco-line[data-off] {
+    border-top-color: transparent;
+  }
+  .disco-line[data-off] {
+    grid-row: span 3;
+  }
+  .disco-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: stretch;
+    gap: 2rem;
+  }
+  .disco-card dl {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem 2rem;
   }
 }
-/* Side by side: the shop, what it turned into, and what an agent does with that. */
 @media (min-width: 1240px) {
   .disco {
-    grid-template-columns: minmax(0, 11fr) minmax(0, 12fr) minmax(0, 10fr);
     grid-template-rows: auto;
-    grid-template-areas: "app lists ask";
+  }
+  /* The shop is as tall as the lists beside it. */
+  .disco-side {
+    grid-row: auto;
+    grid-template-rows: 1fr auto;
+    align-content: stretch;
+  }
+  .disco-app {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+  .disco-app ul {
+    display: grid;
+    grid-auto-rows: 1fr;
   }
   .disco-lists {
-    min-height: 34rem;
+    display: grid;
+  }
+  .disco-actions {
+    grid-column: auto;
+  }
+  .disco-panel ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 2rem 2rem 3.3125rem;
+    grid-auto-flow: column dense;
+    column-gap: 2rem;
+  }
+  .disco-panel .disco-log {
+    grid-template-rows: 2rem 3.3125rem 2rem 2rem;
+  }
+  .disco-actions ul {
+    grid-template-rows: repeat(3, minmax(2.4375rem, auto));
+  }
+  .disco-panel:not(:first-child) .disco-line:nth-child(3n + 1),
+  .disco-log > :nth-child(4n + 1) {
+    border-top-color: transparent;
+  }
+  .disco-log > [data-flies]:nth-child(n + 5) {
+    --back: calc(-100% - 2rem);
+  }
+}
+@media (min-width: 1600px) {
+  .disco-panel .disco-log {
+    grid-template-rows: repeat(4, 2rem);
+  }
+  .disco-actions ul {
+    grid-template-rows: repeat(3, minmax(2.0625rem, auto));
   }
 }

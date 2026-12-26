@@ -1,15 +1,24 @@
 export const about = {
-  /** One entry a line. */
-  title: ["I like the space between", "the model and the machine."],
-  lead: "My background is in power electronics and computer engineering. Today, I lead AI products and build systems that combine models with evidence, tools, and software people can trust.",
+  /** The top of the page, beside the portrait. One entry a line, and the end of the title is set in italics. */
+  title: ["I build and lead", "AI products from"],
+  accent: "idea to production.",
+  lead: "I combine hands-on engineering, machine learning and product management to turn complex technical requirements into reliable, production-ready AI systems.",
+  text: [
+    "I work at the intersection of artificial intelligence, software engineering and product delivery. My experience spans AI product management, machine learning, data engineering, computer vision, generative AI, autonomous vehicles and power electronics.",
+    "Currently, I lead AI and software product development across MindSyncX Labs and Cognisun, taking products from initial requirements and technical planning through development, evaluation, deployment and ongoing improvement.",
+  ],
+  /** It stays in sight while the stages it held for pass beside it. */
   principle: {
-    label: "A working principle",
-    title: ["Good engineering", "makes failure", "visible early."],
+    label: "Across every stage of my career, one principle has remained consistent:",
+    title: "Good engineering is not just about making systems work.",
+    more: "It is about understanding how they can fail, measuring their reliability and knowing when they are ready to be trusted.",
     text: [
-      "I began by writing firmware for industrial power converters. A firing pulse sent too early could damage a device, so tests started at low voltage and moved up only when the board behaved as expected.",
-      "I later moved into machine learning and data engineering. At Virginia Tech, I worked with billions of connected-car GPS points and co-authored two IEEE conference papers. At Datakalp, I built benchmarks and calibrated confidence scores for a computer-vision product used to assess hand hygiene.",
-      "Now I manage AI products across requirements, model evaluation, client delivery, and release. I also build when the product needs something that does not exist yet. REA is one example: it turns undocumented web applications into verified operations that an AI agent can use only after the evidence is there.",
-      "The work may look different from project to project, but I keep returning to the same questions: what can fail, how will we know, and who has the right to approve the next step?",
+      "My journey began in power electronics, where I worked on embedded firmware, circuit design and industrial power systems. That experience gave me a strong foundation in engineering discipline, system reliability and failure analysis.",
+      "I later pursued a Master’s degree in Computer Engineering at Virginia Tech, where I transitioned into machine learning, data engineering and autonomous vehicle research.",
+      "At Virginia Tech Transportation Institute, I worked with large-scale connected-vehicle datasets, processing billions of GPS records into structured trips and contributing to two IEEE research publications.",
+      "At Datakalp, I worked on computer vision and machine learning systems, developing model evaluation pipelines, calibration methods and video-based recognition solutions for healthcare applications.",
+      "Today, my work focuses on building and managing AI-powered products. I lead multidisciplinary teams, work on technical architecture, evaluate AI models and vendors, manage client requirements, and oversee products through deployment and production support.",
+      "I also remain hands-on with engineering. When a product requires a capability that does not already exist, I enjoy designing and building it myself. ActionBridge, my work on autonomous web application discovery for AI agents, is one example.",
     ],
     signed: "Prarthana · Ahmedabad, India",
   },
@@ -23,13 +32,13 @@ export const about = {
     ],
   },
   leadership: {
-    title: "Leadership & community",
+    title: "Leadership and community",
     items: [
-      { name: "AI product teams", text: "Developers, designers, a QA engineer and a solution architect across eight products at MindSyncX Labs and Cognisun." },
-      { name: "EcoCAR, Virginia Tech", text: "Led 17 students in three workgroups, and helped teach autonomous-vehicle technology in the team’s 3-credit course." },
-      { name: "Capstone team", text: "Led the student team from the first simulation to a working four-phase converter and second place at the project fair." },
-      { name: "Code for Kids", text: "Volunteer mentor, teaching young learners to program while working my first job." },
-      { name: "Developer Student Clubs", text: "Community lead for two years, organizing sessions on technical and soft skills." },
+      { name: "AI Product Teams", where: "MindSyncX Labs and Cognisun", text: "Coordinate multidisciplinary teams across eight AI and software products, working with developers, designers, QA engineers and solution architects." },
+      { name: "EcoCAR", where: "Virginia Tech", text: "Led 17 students across three technical workgroups, coordinating autonomous vehicle system design and development activities." },
+      { name: "Capstone Project", where: "Undergraduate Engineering", text: "Led the student team through the design, simulation and development of a four-phase power converter, securing second place at the project fair." },
+      { name: "Code for Kids", text: "Volunteered as a mentor, introducing young learners to programming and computational thinking." },
+      { name: "Developer Student Clubs", text: "Served as a community lead for two years, organizing technical sessions and activities focused on technical and professional development." },
     ],
   },
   links: [

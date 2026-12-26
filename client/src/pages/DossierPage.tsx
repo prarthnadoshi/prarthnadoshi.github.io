@@ -1,12 +1,15 @@
 import { Download, FileText } from "lucide-react";
-import { dossier, glance, matrix } from "@shared/content/dossier";
+import { dossier, glance, skills } from "@shared/content/dossier";
 import { career } from "@shared/content/home";
-import { documents, person } from "@shared/content/person";
+import { menu } from "@shared/content/menu";
+import { documents } from "@shared/content/person";
 import { Title } from "@/components/motion/Title";
+import { Contact } from "@/components/site/Contact";
+import { Reach } from "@/components/site/Reach";
 import { Degrees, Positions } from "@/components/site/Timeline";
 import { Toolkit } from "@/components/site/Toolkit";
-import { Container, Section } from "@/components/site/parts";
-import { AppLink } from "@/lib/nav";
+import { Container, LinkList, Section, unbroken } from "@/components/site/parts";
+import { cn } from "@/lib/utils";
 import "@/components/site/selected.css";
 
 /** Everything a résumé holds, with the résumés and the academic CV as files. No phone number: the site never shows it. */
@@ -16,11 +19,9 @@ export default function DossierPage() {
       <Container className="pb-16 pt-10 md:pb-24 md:pt-14">
         <p className="text-small text-accent">{dossier.label}</p>
         <h1 className="mt-3 text-h1">{dossier.title}</h1>
-        <p className="mt-5 text-lead">
-          <AppLink href={`mailto:${person.email}`} className="link">
-            {person.email}
-          </AppLink>
-        </p>
+        <p className="mt-4 text-h3 font-semibold text-accent">{dossier.line}</p>
+        <p className="mt-5 text-lead">{dossier.text}</p>
+        <Reach large className="mt-6" />
         <ul className="mt-10 grid gap-5 md:grid-cols-3">
           {Object.values(documents).map((d) => (
             <li key={d.href} className="picked group p-6">
@@ -42,20 +43,34 @@ export default function DossierPage() {
         </ul>
         <section id="scan" aria-labelledby="scan-title" className="pt-16 md:pt-20">
           <Title id="scan-title" className="text-h2">
-            10-second scan
+            10-second overview
           </Title>
           <dl className="mt-8 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
             {glance.map((g) => (
-              <div key={g.name} className="ruled py-6">
+              <div key={g.name} className={cn("ruled py-6", g.items && (g.items.length > 2 ? "sm:col-span-full" : "lg:col-span-2"))}>
                 <dt className="text-small text-quiet">{g.name}</dt>
-                <dd className="mt-1.5 text-[1.1875rem] font-semibold leading-[1.4]">{g.text}</dd>
+                {g.text && <dd className="mt-1.5 text-[1.1875rem] font-semibold leading-[1.4]">{g.text}</dd>}
+                {g.links && (
+                  <dd className="mt-1.5">
+                    <LinkList links={g.links} />
+                  </dd>
+                )}
+                {g.items && (
+                  <dd>
+                    <ul className={cn("mt-1.5 grid gap-x-12 gap-y-4 text-[1.1875rem] font-semibold leading-[1.4] sm:grid-cols-2", g.items.length > 2 && "xl:grid-cols-4")}>
+                      {g.items.map((t) => (
+                        <li key={t}>{unbroken(t)}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                )}
               </div>
             ))}
           </dl>
         </section>
       </Container>
 
-      <Section id="experience" title="Experience" intro={<p>{career.work.text}</p>} tint>
+      <Section id="experience" title="Professional experience" intro={<p>{career.work.text}</p>} tint>
         <Positions labelledBy="experience-title" />
       </Section>
 
@@ -64,9 +79,11 @@ export default function DossierPage() {
         <Degrees labelledBy="education-title" />
       </Section>
 
-      <Section id="matrix" title="Technical matrix">
-        <Toolkit groups={matrix} />
+      <Section id="skills" title="Technical skills" className="pb-8 md:pb-12">
+        <Toolkit groups={skills} />
       </Section>
+
+      <Contact links={menu.filter((m) => m.href !== "/dossier")} />
     </>
   );
 }

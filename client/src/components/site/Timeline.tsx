@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { achievements } from "@shared/content/dossier";
 import { education } from "@shared/content/education";
-import { roleDates, roles } from "@shared/content/roles";
+import type { RoleStory } from "@shared/content/model";
+import { fullDates, roles } from "@shared/content/roles";
 import { AppLink } from "@/lib/nav";
 
 /** One stop on a line of time: when and where, what and with whom, and what came of it. */
@@ -10,7 +10,7 @@ function Stop({ when, where, name, href, org, now, children }: { when: string; w
   return (
     <li data-now={now || undefined}>
       <p className="timeline-when">
-        {when} <span className="text-small font-normal text-quiet">{where}</span>
+        {when} <span className="text-small font-normal text-quiet">| {where}</span>
       </p>
       <div>
         <h3 className="text-h3">
@@ -30,15 +30,24 @@ function Stop({ when, where, name, href, org, now, children }: { when: string; w
   );
 }
 
-/** The positions, newest first, each with what it came to. */
+/** The lines of a position that stand here too, with the name of what they are about before the first of each. */
+const achievements = (of: RoleStory) =>
+  of.contributions.flatMap((c) =>
+    c.items.flatMap((i) => (typeof i === "string" ? [] : [i.key])).map((text, at) => ({ name: at === 0 ? c.short : undefined, text })),
+  );
+
+/** The positions, newest first, each with what it was and what it came to. */
 export function Positions({ labelledBy }: { labelledBy: string }) {
   return (
     <ol aria-labelledby={labelledBy} className="timeline">
       {roles.map((r) => (
-        <Stop key={r.slug} when={roleDates(r)} where={r.location} name={r.title} href={`/experience/${r.slug}`} org={r.org} now={!r.endIso}>
+        <Stop key={r.slug} when={fullDates(r)} where={r.location} name={r.title} href={`/experience/${r.slug}`} org={r.org} now={!r.endIso}>
+          <p className="mt-2.5">{r.brief[0]}</p>
           <ul className="timeline-points">
-            {achievements[r.slug].map((a) => (
-              <li key={a}>{a}</li>
+            {achievements(r).map((a) => (
+              <li key={a.text}>
+                {a.name && <strong>{a.name}.</strong>} {a.text}
+              </li>
             ))}
           </ul>
         </Stop>
@@ -52,10 +61,16 @@ export function Degrees({ labelledBy }: { labelledBy: string }) {
   return (
     <ol aria-labelledby={labelledBy} className="timeline">
       {education.map((e) => (
-        <Stop key={e.degree} when={e.when} where={e.place} name={e.degree} org={e.school}>
-          <p className="mt-2.5">
-            {e.grade}. {e.note}
-          </p>
+        <Stop key={e.degree} when={fullDates(e)} where={e.place} name={e.degree} org={e.schoolFull ?? e.school}>
+          <ul className="timeline-points">
+            <li>{e.grade}</li>
+            {e.points.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+            <li>
+              <strong>Focus areas.</strong> {e.focus}
+            </li>
+          </ul>
         </Stop>
       ))}
     </ol>

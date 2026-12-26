@@ -1,5 +1,5 @@
 import type { Area, WorkStory } from "../model";
-import { rea } from "./rea";
+import { actionbridge } from "./actionbridge";
 import { mindsyncxPlatform } from "./mindsyncx-platform";
 import { voiceAgent } from "./voice-agent";
 import { workmate } from "./workmate";
@@ -12,33 +12,34 @@ import { handHygieneVision } from "./hand-hygiene-vision";
 import { documentAi } from "./document-ai";
 import { cameraAttendance } from "./camera-attendance";
 import { visionPlatforms } from "./vision-platforms";
-import { om365Hrms } from "./om365-hrms";
+import { om365 } from "./om365";
 import { hospitalityCrm } from "./hospitality-crm";
 import { autonomousEv } from "./autonomous-ev";
 import { pulsedPowerSupply } from "./pulsed-power-supply";
 
 /**
- * Every project, in the order the Projects page lists them and the previous and next links follow: field by field, from
- * the latest to the first.
+ * Every project, in the order the Projects page lists them and the previous and next links follow. The fields run from the
+ * latest to the first. In a field the most significant project stands first, whatever its year. The two business
+ * platforms close the AI products.
  */
 export const work: WorkStory[] = [
-  rea,
+  actionbridge,
   mindsyncxPlatform,
-  workmate,
   voiceAgent,
-  om365Hrms,
-  hospitalityCrm,
+  workmate,
   documentAi,
+  om365,
+  hospitalityCrm,
+  handHygieneVision,
   cameraAttendance,
   visionPlatforms,
-  handHygieneVision,
   vibrationFeatureLibrary,
   telematicsAtScale,
   mapConflation,
   autonomousEv,
+  multiphaseBuckConverter,
   powerElectronics,
   pulsedPowerSupply,
-  multiphaseBuckConverter,
 ];
 
 /** The words at the top of the Projects page. */
@@ -47,13 +48,6 @@ export const workWords = {
   intro:
     "Every project from industrial 1,200 V power electronics and 59-billion-point telematics pipelines to production RAG assistants and verifiable web agents. Each page focuses on the decision-making and engineering behind the result.",
   filter: "Filter by tool, domain, or title",
-};
-
-/** The words at the end of the Projects page, above the button that starts an email. */
-export const invitation = {
-  lead: "Have a thoughtful problem?",
-  title: ["Let’s make something", "worth trusting."],
-  button: "Email Prarthana",
 };
 
 /** The fields on the Projects page, from the latest to the first: the word on its filter button, and a line about the work in it. */

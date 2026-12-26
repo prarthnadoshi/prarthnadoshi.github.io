@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { practice, selected } from "@shared/content/home";
 import { splitTitle, work, workBySlug } from "@shared/content/work";
 import { AppLink } from "@/lib/nav";
-import { Container, NumberedHead } from "./parts";
+import { Container, NumberedHead, unbroken } from "./parts";
 import { nodes, Sketch } from "./Sketch";
 import "./selected.css";
 
@@ -11,10 +11,10 @@ import "./selected.css";
 export function Practice() {
   return (
     <nav aria-label={practice.title} className="border-b border-rule">
-      <Container className="lg:grid lg:grid-cols-[minmax(0,4fr)_repeat(3,minmax(0,5fr))]">
-        <p className="flex items-center py-5 text-small text-quiet lg:py-9">{practice.title}</p>
+      <Container className="lg:grid lg:grid-cols-[auto_repeat(4,minmax(0,1fr))]">
+        <p className="flex items-center py-5 text-small text-quiet lg:py-9 lg:pr-6">{practice.title}</p>
         {practice.areas.map((a, i) => (
-          <AppLink key={a.href} href={a.href} className="group flex min-h-[3.5rem] items-center gap-4 border-t border-rule lg:border-l lg:border-t-0 lg:px-8">
+          <AppLink key={a.href} href={a.href} className="group flex min-h-[3.5rem] items-center gap-4 border-t border-rule lg:gap-3 lg:border-l lg:border-t-0 lg:px-4 xl:px-6">
             <span className="tabular text-small text-accent">{`0${i + 1}`}</span>
             <span className="title-link font-medium">{a.label}</span>
           </AppLink>
@@ -51,7 +51,7 @@ export function SelectedWork() {
                     <ArrowUpRight className="h-5 w-5" />
                   </span>
                 </div>
-                <p className="mb-5 mt-3 text-quiet lg:text-[1rem] lg:leading-[1.5]">{project.card.text}</p>
+                <p className="mb-5 mt-3 text-quiet lg:text-[1rem] lg:leading-[1.5]">{unbroken(project.card.text)}</p>
                 <ul className="mt-auto flex flex-wrap gap-x-5 gap-y-1 border-t border-rule pt-4 text-small text-quiet">
                   {p.tags.map((t) => (
                     <li key={t}>{t}</li>
@@ -69,7 +69,7 @@ export function SelectedWork() {
 /** One line drawing per project. */
 const sketches: Record<string, ReactNode> = {
   /* An application in the middle, and what it is connected to. */
-  rea: (
+  actionbridge: (
     <>
       <path className="faint dashed" d="M204 141h46l64 52M530 141h-46l-64 52" />
       <path className="lead" pathLength="1" d="M367 131v-30" />

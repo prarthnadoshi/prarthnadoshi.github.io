@@ -25,35 +25,75 @@ export interface Row {
   text: string;
 }
 
-/** The scenes in client/src/components/rea/scenes.tsx. */
-export type SceneId = "roles" | "record" | "pattern" | "proof" | "exam" | "act";
+/** A paragraph, or a list of points. A request stands between backticks, bold words between double asterisks. */
+export type Passage = string | string[];
 
-/** One step of a process, with the scene that acts it out. */
-export interface Step {
+/** A named part of a section. */
+export interface Part {
   title: string;
-  text: string;
-  scene: SceneId;
+  text: Passage[];
 }
 
-/** What an agent may do alone and what waits for a person. */
-export interface Control {
-  what: string;
-  decides: string;
-  recorded: string;
-  stopped: string;
+/** What a section of a project page is made of, one under the other. */
+export type Block =
+  | { kind: "text"; title?: string; text: Passage[] }
+  /** Parts in one box, two to a row, numbered from `first`. `wide`: across the box. `inner`: short parts of its own, side by side. */
+  | { kind: "parts"; title?: string; numbered?: boolean; first?: number; parts: (Part & { wide?: boolean; inner?: Part[] })[] }
+  /** Named facts in one box. */
+  | { kind: "facts"; rows: Row[] }
+  /** Things done one after the other. */
+  | { kind: "order"; items: string[] }
+  /** Stages in a line, each one leading to the next. */
+  | { kind: "flow"; steps: string[] }
+  /** A list in two columns. */
+  | { kind: "points"; points: string[] }
+  /** `numbers`: the columns after the first hold measurements, and an empty one was not measured. */
+  | { kind: "table"; heads: string[]; rows: string[][]; numbers?: boolean }
+  | { kind: "results"; results: Result[] }
+  /** What a rule changed, case by case. */
+  | { kind: "changes"; changes: { name: string; before: string; after: string }[] }
+  /** The stages of a process beside a card that acts out the one being read (client/src/components/viz). */
+  | { kind: "steps"; steps: (Part & { scene: string })[] }
+  /** `bare`: the text above it already says what to try. */
+  | { kind: "model"; model: ModelId; id?: string; bare?: boolean }
+  /** Id of a drawing in shared/content/diagrams. */
+  | { kind: "diagram"; diagram: string; title?: string }
+  | { kind: "figures"; figures: WorkFigures }
+  /** Where the facts of a section that are not my own can be read. */
+  | { kind: "sources"; links: TextLink[] }
+  /** Two groups next to each other. */
+  | { kind: "beside"; title?: string; sides: { title?: string; blocks: Block[] }[] };
+
+/** The sections of a project page: the same nine on every one, in this order and under these names. */
+export const caseSections = {
+  overview: "Project overview",
+  problem: "The problem",
+  results: "Results",
+  work: "Technical work",
+  architecture: "System architecture",
+  evaluation: "Evaluation and release",
+  decisions: "Decisions",
+  security: "Security and controls",
+  next: "Status and next steps",
+} as const;
+
+export type CaseSection = keyof typeof caseSections;
+
+/** A project page: the facts under its head, then the numbered sections. The overview is the rest of the brief. */
+export interface CasePage {
+  /** Where, what I did, with whom, when and how it stands. The last one, what it is built with, runs across. */
+  facts: Row[];
+  sections: Record<Exclude<CaseSection, "overview">, Block[]>;
 }
 
 export interface Result {
+  /** A word before the number, such as "Approximately". */
+  before?: string;
   value: string;
   label: string;
   /** Where the number comes from and what it measures. */
-  context: string;
-  evidence: string[];
-}
-
-export interface Notes {
-  heading: string;
-  points: string[];
+  context?: string;
+  evidence?: string[];
 }
 
 /** How the lists present a project: the kind of work and its year, what it does in one sentence, and one thing to remember. */
@@ -74,38 +114,13 @@ export interface WorkStory {
   org: string;
   role: string;
   card: Card;
-  /** What came out of it, in one or two sentences. */
+  /** What it is or what came out of it, in one or two sentences. */
   result: string;
-  /** The problem and the answer, in two or three short paragraphs. */
+  /** What it is and my part in it. The first paragraph stands at the top of the page. */
   brief: string[];
-  facts: { role: string; team: string; period: string; status: string };
-  /** How it works, step by step, each with an animated scene. */
-  steps?: { title: string; intro: string; items: Step[] };
-  /** The technical details worth knowing first. */
-  tech: Row[];
-  /** Live model shown after the technical details. */
-  model?: ModelId;
-  /** Live model shown next to how the work was tested. */
-  testModel?: ModelId;
-  /** Id of a diagram in shared/content/diagrams. */
-  diagram?: string;
-  /** Photos and drawings of the work itself. */
-  figures?: WorkFigures;
-  results: Result[];
-  /** Heading above the decisions, where a team made them together. */
-  decisionsTitle?: string;
-  /** Who decides what, in a table. */
-  control?: { title: string; intro: string; rows: Control[] };
-  /** A real failure and the rule that came out of it. */
-  lesson?: { title: string; paragraphs: string[]; cases: { name: string; before: string; after: string }[] };
-  decisions: { chose: string; over: string; because: string }[];
-  tested: string[];
-  notes: Notes[];
-  /** What comes next: finished and waiting for release, or planned. */
-  next?: (Row & { state: "built" | "planned" })[];
-  /** What the work leaves to find out. */
-  questions: string[];
+  page: CasePage;
   tools: string[];
+  /** The product, the papers, the data: they stand beside the technologies at the top of the page. */
   links?: TextLink[];
   description: string;
 }
@@ -124,14 +139,13 @@ export interface LabEntry {
   usedIn: TextLink[];
 }
 
-/** A position held, as its own page and as one row on the About page. */
+/** A position held, as its own page and as one stop on the lines of time. */
 export interface RoleStory {
   slug: string;
   title: string;
   titleShort?: string;
   org: string;
   orgShort: string;
-  orgLine: string;
   /** What it came to in a few words, for the line of time on the home page. */
   fact: string;
   start: string;
@@ -139,14 +153,26 @@ export interface RoleStory {
   startIso: string;
   endIso?: string;
   location: string;
-  result: string;
+  /** What the position was. The first paragraph also stands in the dossier and in search results. */
   brief: string[];
-  owned: Row[];
+  resultsTitle?: string;
   results: Result[];
+  /** Two sides of one position, next to each other. */
+  strengths?: { name: string; items: string[] }[];
+  /** What I did, by subject. A subject that is one of the projects leads to its page. */
+  contributions: { title: string; /** Its name in the dossier. */ short?: string; project?: string; /** The papers stand below it. */ papers?: boolean; /** The dossier has the lines marked as key too. */ items: (string | { key: string })[] }[];
   /** The project whose visual opens the page. */
   visual: string;
   /** Project slugs. */
+  worksTitle?: string;
   work: string[];
+  /** Sentences for the projects, where the position has its own. */
+  lines?: Record<string, string>;
+  /** Names for the projects, where the position has its own. */
+  names?: Record<string, string>;
+  /** Two of the projects as one product. The sentence is its two parts with "and" between them, and each part leads to a project. */
+  pair?: { name: string; slugs: [string, string]; text: [string, string] };
+  skillsTitle?: string;
   skills: string[];
   description: string;
 }
@@ -186,7 +212,9 @@ export interface Paper {
   figure: { chart: "miles" | "distance"; alt: string; caption: string };
   /** Project page with the full engineering story. */
   work: string;
-  /** What it is, and my part in it, for the row on the research page. */
+  /** For the row on the research page: the area it belongs to and what that research was about, what the paper is, and my part in it. */
+  area: string;
+  areaText: string;
   summary: string;
   contribution: string;
   question: string;
@@ -203,8 +231,8 @@ export interface ResearchQuestion {
   area: Area;
   field: string;
   question: string;
-  /** The question in one sentence. The rest opens under it. */
-  short: string;
+  /** What it is about, in short paragraphs. The rest opens under it. */
+  short: string[];
   /** Slug of the project whose visual stands beside it. */
   visual: string;
   text: string;

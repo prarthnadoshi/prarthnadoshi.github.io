@@ -1,8 +1,10 @@
 import type { WorkStory } from "../model";
 
+const lead = "HAigenie is a computer-vision system that analyzes hand-washing videos and identifies individual steps of a prescribed hand-hygiene protocol.";
+
 export const handHygieneVision: WorkStory = {
   slug: "hand-hygiene-vision",
-  title: "HAigenie: step-level computer vision for hand-washing compliance",
+  title: "HAigenie: step-level computer vision for hand-hygiene compliance",
   area: "ml",
   topics: ["Computer vision", "Evaluation", "Healthcare"],
   org: "Datakalp",
@@ -13,61 +15,205 @@ export const handHygieneVision: WorkStory = {
     text: "A video-based system that recognizes individual hand-washing steps and measures compliance rather than treating a wash as one undifferentiated event.",
     mark: { value: "780 videos", label: "In the benchmark that ranked four model versions" },
   },
-  result: "Watches a hand wash and names each step of the protocol as it happens. I built the benchmark that ranked four model versions and the calibration that let one threshold replace six set by hand.",
+  result: "Video-based hand hygiene monitoring using deep learning and temporal activity recognition.",
   brief: [
-    "Hospitals ask staff to follow a fixed order of rubbing steps, and in a single frame those steps look alike. A model can score well frame by frame and still get wrong when a step began and ended, which is what a compliance score depends on.",
-    "I rebuilt the inference pipeline so that any model version could run through it, and built a benchmark that judges steps in time. Then I calibrated the models and tested newer architectures against them.",
+    lead,
+    "The system uses a combination of frame-level classification and temporal modeling to determine which step is taking place and when it begins and ends.",
+    "As a Data Scientist at Datakalp, I worked on the inference pipeline, model benchmarking, confidence calibration, and research into alternative architectures. I also built a temporal evaluation framework that allowed different model versions to be compared using the timing of detected steps rather than frame-level accuracy alone.",
+    "The benchmark covered approximately 780 labeled videos and 6,600 annotated segments. It helped identify the strongest model version, revealed weaknesses across camera views, and provided a consistent method for evaluating future changes.",
   ],
-  facts: { role: "Data scientist: pipeline, benchmark, calibration, model research", team: "The data science team and three annotators", period: "Sep 2024 to Jul 2025", status: "Model research on a product in use" },
-  tech: [
-    { name: "A benchmark that scores time", text: "A detection counts when it overlaps the labeled step, at levels from 10 to 51%. Overlap is measured against the longer of the two, so running long costs as much as running short." },
-    { name: "One threshold for every step", text: "A weighted logistic regression per step makes the raw scores comparable. A single threshold of 0.5 then replaced six tuned by hand. On a fifth of the segments, held out from the fit, F1 stayed within 0.01 of the tuned value for every step." },
-    { name: "Frames, then rhythm", text: "MobileNetV2 scores each frame, and a GRU reads 30 frames of scores at a time to name the step. A motion gate skips stretches where nothing moves." },
-    { name: "Learning from the hard frames", text: "A loop of my own worked through a pool of about 1.5 million frames, kept those the model got wrong while unsure, and retrained on them. Accuracy on 623,000 test frames from other sites rose from 67.4% to 70.1%." },
-    { name: "Tested at places it had never seen", text: "I split the data by site, so the test score reflects new basins, cameras and rooms rather than familiar ones." },
-    { name: "Movement as evidence", text: "A video transformer fine-tuned on 16-frame clips reached 84.6% accuracy on cut clips. It tests whether movement separates steps that a still image confuses." },
-  ],
-  diagram: "hand-hygiene-vision",
-  results: [
-    { value: "0.86", label: "best F1 for a step", context: "At 10% overlap the selected version scored 0.79 to 0.86 on five steps and 0.67 on the sixth, and ranked first overall.", evidence: ["E-DK-028", "E-DK-029", "E-DK-018"] },
-    { value: "780", label: "labeled videos in the benchmark", context: "About 6,600 labeled segments from three annotators, used to compare four model versions.", evidence: ["E-DK-018", "E-DK-023", "E-DK-028"] },
-    { value: "6 to 1", label: "thresholds after calibration", context: "One threshold of 0.5 serves every step, because six fitted curves put the scores on one scale.", evidence: ["E-DK-035", "E-DK-038"] },
-  ],
-  decisions: [
-    { chose: "Matching steps by overlap in time", over: "counting steps per site", because: "A count can be right while every step is found in the wrong place." },
-    { chose: "Calibrated probabilities", over: "hand-set thresholds", because: "A raw score of 0.6 meant something different for each step, and each new model would have needed tuning again." },
-    { chose: "A training loop of my own", over: "a library for active learning", because: "The library’s version did not converge on frame data, and the pool was too large to hold in memory." },
-  ],
-  tested: [
-    "Four model versions on the same videos at four levels of overlap, with thresholds swept for each step.",
-    "The scorer itself checked against 90 synthetic cases with known counts of hits, misses and false alarms.",
-    "A stress set of 91 harder videos: dry rubs, reversed order, skipped steps and tablet views. The ranking did not survive it, which says a single test set is not enough.",
-    "Errors broken down by site, basin, camera and view, which showed that camera view moved the error most.",
-  ],
-  notes: [
-    { heading: "Data", points: [
-      "The benchmark holds about 4,400 core-step segments, each averaging 5.5 seconds.",
-      "Videos came from a hospital, an international health program, a partner test site, in-house sessions and public sets.",
-      "A catalog of about 6,500 videos and 2.6 million frames records source, site, basin, camera and view.",
-      "A MediaPipe filter keeps only frames where the two hands are joined.",
-    ] },
-    { heading: "Findings", points: [
-      "Naming a step was easier than locating it. At 33% overlap one step fell to between 0.22 and 0.37.",
-      "On the harder videos the ranking turned over. The oldest version, last on the main set, was best or tied on four of six steps, and the newest was lowest on five.",
-      "At calibrated thresholds, 82 to 87% of correct detections stayed while 1.2 to 3% of wrong ones got through, measured on the videos used for fitting.",
-      "Frame error ran from 14.2% for phone views from below to 67.1% for older phones from above.",
-    ] },
-    { heading: "Training", points: [
-      "Hard-example mining added about 144,000 frames in sixteen passes, capped per basin and per class.",
-      "Lighting was evened out with CLAHE on the lightness channel, and the loss was weighted by class.",
-      "The video model is MViT, pretrained on Kinetics-400 and unfrozen in four stages on about 12,300 clips.",
-    ] },
-  ],
-  questions: [
-    "Would the same number of random frames have helped as much as the hard ones did?",
-    "Which training signal teaches a model where a step ends, and not only which step it is?",
-    "How should a compliance score tell a hospital how sure it is?",
-  ],
-  tools: ["Python", "PyTorch", "TensorFlow", "scikit-learn", "OpenCV", "MediaPipe", "OpenVINO", "ffmpeg"],
+  page: {
+    facts: [
+      { name: "Organization", text: "Datakalp." },
+      {
+        name: "My role",
+        text: "Data Scientist, responsible for inference pipeline development, benchmark design, confidence calibration, and model research.",
+      },
+      { name: "Team", text: "Data science team and three annotators." },
+      { name: "Timeline", text: "September 2024 to July 2025." },
+      { name: "Status", text: "Model research supporting a product in use." },
+      { name: "Technologies", text: "Python, PyTorch, TensorFlow, scikit-learn, OpenCV, MediaPipe, OpenVINO, and FFmpeg." },
+    ],
+    sections: {
+      problem: [
+        {
+          kind: "text",
+          text: [
+            "Hand hygiene protocols require healthcare staff to follow a defined sequence of rubbing steps.",
+            "A single frame may look similar across multiple steps, making it difficult for a model to identify the exact action taking place. More importantly, a model that classifies individual frames reasonably well may still get the boundaries of an action wrong.",
+            "For a compliance system, recognizing the correct step is only part of the problem. It also needs to determine when that step started, when it ended, and how long it was performed.",
+            "We needed a benchmark that evaluated the complete temporal sequence rather than treating each frame as an independent prediction.",
+          ],
+        },
+      ],
+      results: [
+        {
+          kind: "results",
+          results: [
+            { before: "Approximately", value: "780", label: "Labeled videos", evidence: ["E-DK-018", "E-DK-023", "E-DK-028"] },
+            { before: "Approximately", value: "6,600", label: "Annotated segments" },
+            { value: "4", label: "Model versions compared" },
+            { value: "0.86", label: "Best step-level F1", evidence: ["E-DK-028", "E-DK-029", "E-DK-018"] },
+            { value: "6", label: "Thresholds before calibration" },
+            { value: "1", label: "Shared threshold after calibration", evidence: ["E-DK-035", "E-DK-038"] },
+          ],
+        },
+        {
+          kind: "text",
+          text: [
+            "At 10% temporal overlap, the selected model scored between 0.79 and 0.86 on five steps and 0.67 on the sixth, ranking first overall on the main benchmark.",
+            "The benchmark also showed why one overall score is insufficient: the ranking changed when the system was evaluated on harder videos.",
+          ],
+        },
+      ],
+      work: [
+        {
+          kind: "parts",
+          numbered: true,
+          parts: [
+            {
+              title: "A benchmark that evaluates timing, not just classification",
+              text: [
+                "I developed an evaluation pipeline that compares predicted step intervals with human-annotated intervals.",
+                "A detection counts as correct when it overlaps the labeled interval by the specified proportion. We evaluated multiple overlap thresholds, from 10% to 51%.",
+                "Overlap was measured relative to the longer of the predicted and labeled intervals. This penalizes both missing part of a step and incorrectly extending a detection beyond its actual duration.",
+                "The benchmark reports precision, recall, and F1 separately for every step and model version.",
+              ],
+            },
+            {
+              title: "Calibrating confidence across six steps",
+              text: [
+                "The original models produced different probability distributions for different hand-rubbing steps.",
+                "A score of 0.6 did not necessarily represent the same confidence across all six classes. This meant each step required its own manually selected threshold.",
+                "I developed a weighted logistic-regression calibration model for each step, mapping the raw model scores onto a more comparable scale.",
+                "After calibration, one threshold of 0.5 could be used across all six steps instead of six independently tuned thresholds.",
+                "On a fifth of the segments held out from calibration, F1 stayed within 0.01 of the individually tuned result for every step.",
+              ],
+            },
+            {
+              title: "Combining frame classification with temporal modeling",
+              text: [
+                "The main inference pipeline uses a two-stage design.",
+                "MobileNetV2 classifies individual frames, generating scores for the different protocol steps. A GRU then reads sequences of 30 frame-score observations to identify the step taking place over time.",
+                "A motion gate skips sections where there is no meaningful movement, reducing unnecessary processing.",
+                "This separates visual recognition from temporal interpretation and allows the components to be evaluated independently.",
+              ],
+            },
+            {
+              title: "Learning from difficult examples",
+              text: [
+                "I developed a hard-example mining loop that worked through a pool of approximately 1.5 million frames.",
+                "It identified frames where the model was both uncertain and incorrect, then incorporated selected examples into additional training passes.",
+                "The process added approximately 144,000 frames over 16 chunks, with limits applied per basin and per class.",
+                "Accuracy on a 623,000-frame test set from other sites increased from 67.4% to 70.1%.",
+              ],
+            },
+            {
+              title: "Investigating motion-based recognition with a video transformer",
+              text: [
+                "I also evaluated a video-transformer approach to determine whether temporal visual information could distinguish steps that look similar in individual frames.",
+                "An MViT model pretrained on Kinetics-400 was fine-tuned in four stages using approximately 12,300 clips.",
+                "It achieved 84.6% accuracy on 16-frame clips cut at labeled step boundaries.",
+                "This was a separate research experiment, not a replacement for the primary two-stage detection pipeline.",
+              ],
+            },
+          ],
+        },
+      ],
+      architecture: [
+        { kind: "text", text: ["The main pipeline follows six stages:"] },
+        { kind: "diagram", diagram: "hand-hygiene-vision" },
+      ],
+      evaluation: [
+        {
+          kind: "text",
+          text: [
+            "Four model versions were evaluated on the same videos at four overlap thresholds, with thresholds swept separately for each step.",
+            "A separate stress set of 91 difficult videos included dry rubs, reversed sequences, skipped steps, and tablet views.",
+            "The ranking of model versions did not hold on this harder set. The oldest model, despite performing worst on the main set, was best or tied on four of the six steps in the stress set. The newest model ranked lowest on five.",
+            "This reinforced an important result: a model selected using one benchmark may not be the best model under different recording conditions.",
+          ],
+        },
+      ],
+      decisions: [
+        {
+          kind: "table",
+          heads: ["Decision", "Alternative", "Reason"],
+          rows: [
+            ["Temporal overlap scoring", "Counting detected steps", "A correct count can still contain incorrectly timed detections."],
+            ["Calibrated probabilities", "Six manually selected thresholds", "Produces comparable scores and simplifies deployment."],
+            [
+              "Custom hard-example loop",
+              "Existing active-learning library",
+              "The available implementation did not converge on the frame data and exceeded practical memory constraints.",
+            ],
+            ["Site-based evaluation split", "Random frame-level split", "Better measures performance on unfamiliar recording environments."],
+          ],
+        },
+      ],
+      security: [
+        {
+          kind: "text",
+          text: [
+            "In a compliance system the costly error is a wrong verdict. The controls therefore sit in the data, the scoring and the comparison.",
+          ],
+        },
+        {
+          kind: "parts",
+          parts: [
+            {
+              title: "Testing generalization across sites",
+              text: [
+                "A major source of error was camera and recording conditions.",
+                "I split the dataset by site so that test performance would reflect unfamiliar basins, cameras, rooms, and viewpoints rather than images captured under conditions already encountered during training.",
+                "Breaking down errors by site, basin, camera, and view revealed substantial variation between recording setups.",
+                "Frame error ranged from 14.2% for phone footage recorded from below to 67.1% for older phones recording from above.",
+                "This demonstrated that the recording viewpoint could matter more than the model version itself.",
+              ],
+              wide: true,
+            },
+            {
+              title: "Checking the scorer",
+              text: [
+                "The scoring implementation was itself validated against 90 synthetic cases with known hits, misses, and false alarms.",
+              ],
+            },
+            {
+              title: "The same conditions for every version",
+              text: [
+                "The inference pipeline and evaluation framework were designed to allow different model versions to be compared under the same conditions.",
+              ],
+            },
+          ],
+        },
+      ],
+      next: [
+        {
+          kind: "text",
+          text: [
+            "The model research supports a product in use, and the results point in two directions.",
+          ],
+        },
+        {
+          kind: "parts",
+          parts: [
+            {
+              title: "More footage from above",
+              text: [
+                "Errors were highest where older phones recorded from above the basin. Labeled video from those positions could help more than another model version.",
+              ],
+            },
+            {
+              title: "A test on full videos",
+              text: [
+                "The video transformer works on movement instead of single frames. The next test would be to run it beside the two-stage detector on recordings of a whole wash.",
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
+  tools: ["Python", "PyTorch", "TensorFlow", "scikit-learn", "OpenCV", "MediaPipe", "OpenVINO", "FFmpeg"],
   description: "Computer vision that names each step of a hand wash: a benchmark scored in time, calibration, hard-example mining and a video transformer.",
 };

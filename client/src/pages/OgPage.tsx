@@ -43,7 +43,7 @@ function cardFor(slug: string): Card {
     case "blogs":
       return { title: "Blogs", line: "AI products, machine learning, vehicle data and power electronics", foot: person.headline };
     case "about":
-      return { title: about.title.join(" "), line: person.line, foot: "About" };
+      return { title: about.title.join(" "), accent: about.accent, line: person.line, foot: "About" };
     case "dossier":
       return { title: dossier.title, line: person.line, foot: person.headline };
     default:
@@ -64,7 +64,7 @@ export default function OgPage({ slug }: { slug: string }) {
       {card.visual || card.post ? (
         <div className="absolute right-[56px] top-1/2 z-[1] w-[520px] -translate-y-1/2">
           {card.visual && <Viz slug={card.visual} />}
-          {card.post && <PostSketch post={card.post} />}
+          {card.post && <PostSketch post={card.post} className="rounded-lg" />}
         </div>
       ) : (
         <img src="/images/studio-800.jpg" alt="" width={630} height={630} className="card-photo absolute bottom-0 right-0 h-[630px] w-[630px]" />

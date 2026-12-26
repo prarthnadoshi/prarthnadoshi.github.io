@@ -1,9 +1,12 @@
 import { useState, type KeyboardEvent, type MouseEvent } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { labEntries } from "@shared/content/lab";
 import type { LabEntry, ModelId } from "@shared/content/model";
 import { LinkList, split } from "@/components/site/parts";
 import { withTransition } from "@/lib/motion";
 import { setHash, useHash } from "@/lib/nav";
+import { glideTo } from "@/lib/smooth";
+import { cn } from "@/lib/utils";
 import { Model } from ".";
 import { CancellationCurve } from "./BuckScope";
 import "./labs.css";
@@ -32,6 +35,17 @@ export function Labs() {
     e.preventDefault();
     show(id);
   };
+  /** From the edge of one lab to the start of another, which comes into sight with its tab. */
+  const travel = (e: MouseEvent, id: ModelId) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    withTransition(() => {
+      setHash(id, { replace: true });
+      const tab = document.getElementById(`tab-${id}`)!;
+      if (tab.parentElement!.getBoundingClientRect().top < 80) glideTo(document.getElementById(id)!, false);
+      tab.focus({ preventScroll: true });
+    });
+  };
   const step = (e: KeyboardEvent<HTMLAnchorElement>, at: number) => {
     const to = keys[e.key]?.(at);
     if (to === undefined) return;
@@ -56,21 +70,41 @@ export function Labs() {
             onClick={(event) => press(event, e.id)}
             onKeyDown={(event) => step(event, i)}
           >
-            {`0${i + 1} / ${e.tab}`}
+            {`0${i + 1}`} <span className="ml-0.5">{e.tab}</span>
           </a>
         ))}
       </div>
-      {labEntries.map((e) => (
+      {labEntries.map((e, i) => (
         <div key={e.id} id={e.id} role="tabpanel" aria-labelledby={`tab-${e.id}`} data-closed={e.id !== open || undefined} className="lab-panel">
-          <Lab entry={e} />
+          <Lab entry={e} at={i} travel={travel} />
         </div>
       ))}
     </>
   );
 }
 
+type Travel = (e: MouseEvent, id: ModelId) => void;
+
+const isLast = (at: number) => at === labEntries.length - 1;
+
+/** The way to the next lab, a light beside the card. The last lab leads back to the one before it. */
+function WayOn({ at, travel }: { at: number; travel: Travel }) {
+  const last = isLast(at);
+  const to = labEntries[last ? at - 1 : at + 1];
+  const Arrow = last ? ArrowLeft : ArrowRight;
+  return (
+    <div className="lab-way no-print">
+      <a href={`#${to.id}`} onClick={(e) => travel(e, to.id)} className="lab-step">
+        <Arrow aria-hidden="true" />
+        <span>{last ? "Previous" : "Next"}</span>
+        <span className="sr-only"> lab: {to.tab}</span>
+      </a>
+    </div>
+  );
+}
+
 /** One model with what it shows, how it is computed and where the idea is used. */
-function Lab({ entry: e }: { entry: LabEntry }) {
+function Lab({ entry: e, at, travel }: { entry: LabEntry; at: number; travel: Travel }) {
   return (
     <>
       <div className={`${split} gap-y-5 pb-9`}>
@@ -81,7 +115,10 @@ function Lab({ entry: e }: { entry: LabEntry }) {
           ))}
         </div>
       </div>
-      <Model id={e.id} />
+      <div className={cn("lab-stage", isLast(at) && "back")}>
+        <Model id={e.id} />
+        <WayOn at={at} travel={travel} />
+      </div>
       <div className="mt-8 grid gap-x-16 gap-y-5 md:grid-cols-2">
         <p className="ruled pt-5">
           <strong>How it is computed.</strong> {e.method}

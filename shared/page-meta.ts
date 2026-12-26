@@ -50,7 +50,7 @@ const single: Record<string, { title: string; description: string; card: string 
   },
   "/about": {
     title: "About",
-    description: "Prarthana Doshi on the space between the model and the machine: from power converters to AI products, with verified certifications and leadership.",
+    description: "Prarthana Doshi, between engineering and intelligent products: from power electronics and machine learning research to AI products, with verified certifications and leadership.",
     card: "about",
   },
   "/dossier": {

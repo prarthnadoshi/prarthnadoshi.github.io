@@ -1,5 +1,5 @@
 /**
- * What REA does to an application, done to one page of this site: find the patterns in its addresses, and match a
+ * What ActionBridge does to an application, done to one page of this site: find the patterns in its addresses, and match a
  * sentence to one of the actions it offers. Plain code, no model and no network.
  */
 import { singular } from "./discovery";
@@ -11,7 +11,7 @@ export interface Pattern {
 }
 
 /**
- * "/work/rea" and "/work/om365-hrms" are one address with a value that changes. Three different values in the same
+ * "/work/actionbridge" and "/work/om365" are one address with a value that changes. Three different values in the same
  * place prove it; with fewer, each address stays as it is. `names` says what the site itself calls such a value.
  */
 export function patterns(paths: string[], names: Record<string, string> = {}): Pattern[] {

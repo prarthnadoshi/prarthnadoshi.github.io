@@ -4,10 +4,11 @@ import { cn } from "@/lib/utils";
 import { Viz } from "@/components/viz/Viz";
 import { unbroken } from "./parts";
 
-/** A project as its own moving visual, with its name and what it is. The whole card leads to the project's page. */
-export function ProjectCard({ slug, heading: Heading = "h4", large = false, className }: { slug: string; heading?: "h3" | "h4"; large?: boolean; className?: string }) {
+/** A project as its own moving visual, with its name and what it is, or a name and a line given for it. The whole card leads to its page. */
+export function ProjectCard({ slug, heading: Heading = "h4", large = false, name: given, line, className }: { slug: string; heading?: "h3" | "h4"; large?: boolean; name?: string; line?: string; className?: string }) {
   const project = workBySlug(slug)!;
-  const [name, rest] = splitTitle(project.title);
+  const name = given ?? splitTitle(project.title)[0];
+  const rest = line ?? project.result;
   return (
     <article className={cn("group relative", className)}>
       <Viz slug={slug} className="arrive" />

@@ -49,14 +49,16 @@ def load_rules():
     words = sorted(rules["banned"], key=len, reverse=True)
     banned = re.compile(r"(?<![\w'-])(?:" + "|".join(re.escape(w) for w in words) + r")(?![\w'-])", re.I)
     placeholders = re.compile(r"(?<![\w'-])(?:" + "|".join(re.escape(w) for w in rules["placeholders"]) + r")(?![\w'-])", re.I)
-    return banned, placeholders, rules["allowPhrases"]
+    # Sentences the owner wrote stand as they are (scripts/lib/rules.ts reads the same list).
+    owner = [s.replace("\u2019", "'").replace("\u2018", "'") for s in (ROOT / "scripts" / "owner-sentences.txt").read_text(encoding="utf-8").splitlines() if s and not s.startswith("#")]
+    return banned, placeholders, [*sorted(owner, key=len, reverse=True), *rules["allowPhrases"]]
 
 
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F2FF]")
 
 
 def style_failures(text, banned, placeholders, allowed):
-    t = text.replace("\u2019", "'").replace("\u2018", "'")
+    t = text.replace("\u2019", "'").replace("\u2018", "'").replace("\u00a0", " ")
     for phrase in allowed:
         t = t.replace(phrase, "")
     out = []

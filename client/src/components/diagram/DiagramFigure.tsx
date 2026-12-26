@@ -1,8 +1,9 @@
-import { useId, useMemo, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { CornerDownRight } from "lucide-react";
-import type { DiagramEdge, DiagramLayout, DiagramLayouts, DiagramNode, DiagramSpec, NodeKind } from "@shared/content/diagram-types";
-import { DIAGRAM_METRICS as M, diagramBucket } from "@shared/diagram-metrics";
+import type { DiagramEdge, DiagramIcon, DiagramLayout, DiagramNode, DiagramSpec, NodeKind } from "@shared/content/diagram-types";
+import { DIAGRAM_METRICS as M } from "@shared/diagram-metrics";
 import { diagramIcons } from "./icons";
+import { unbroken } from "@/components/site/parts";
 
 const KIND_NAMES: Record<NodeKind, string> = {
   person: "Person",
@@ -20,128 +21,161 @@ const STYLE_NAMES: Record<NonNullable<DiagramEdge["style"]>, string> = {
   async: "Queues work",
 };
 
-/** The widest drawing that leaves room beside it for the list of parts. */
-const BESIDE = 740;
-
 const ARROW = 9;
 const ARROW_HALF = 4.5;
+/** Radius of a bend, so that a bend and a crossing look different. */
+const BEND = 6;
 
-type Ids = { uid: string };
+type Point = { x: number; y: number };
+
+/** What is marked, and how to change it: pointing marks for the moment, a click or a tap until the next one. */
+type Marks = {
+  active: string | null;
+  near: Set<string>;
+  point: (id: string | null) => void;
+  pick: (id: string) => void;
+};
 
 /**
- * A diagram from shared/content/diagrams: the laid-out SVG (left to right or top to bottom, whichever fits its
- * container at full size, chosen by container queries in diagram-buckets.css), a key, and a list that explains every
- * part, beside a narrow drawing and under a wide one. Pointing at a part, in either place, picks out its connections.
- * Narrow screens get a stacked list in place of the drawing (R63).
+ * A drawing from shared/content/diagrams with its explanations: the parts, frames and lines on the left at full size, and
+ * on the right one column with every stage and every part of it. Pointing at a part, in either place, marks it, its lines
+ * and what it is connected to. A container without room for both (diagram.css) shows the column alone, with everything the
+ * drawing says.
  */
-export function DiagramFigure({ spec, layouts }: { spec: DiagramSpec; layouts: DiagramLayouts }) {
-  const uid = useId().replace(/:/g, "");
-  const [active, setActive] = useState<string | null>(null);
+export const DiagramFigure = (props: { spec: DiagramSpec; layout: DiagramLayout }) => <Figure key={props.spec.id} {...props} />;
 
-  const nodes = useMemo(() => new Map(spec.nodes.map((n) => [n.id, n])), [spec]);
-  const outgoing = (id: string) => spec.edges.filter((e) => e.from === id);
-  // The drawing a desktop shows. When it is narrow, the list of parts goes beside it instead of under it.
-  const shown = layouts.wide ?? layouts.narrow;
-
-  const drawing = (layout: DiagramLayout) => <DiagramSvg spec={spec} layout={layout} uid={uid} active={active} onHover={setActive} />;
-
+function Figure({ spec, layout }: { spec: DiagramSpec; layout: DiagramLayout }) {
+  const [pointed, setPointed] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const active = pointed ?? picked;
+  const nodes = useMemo(() => new Map(spec.groups.flatMap((g) => g.parts.map((n) => [n.id, n] as const))), [spec]);
+  const near = useMemo(() => new Set(spec.edges.flatMap((e) => (e.from === active ? [e.to] : e.to === active ? [e.from] : []))), [spec, active]);
+  const marks: Marks = { active, near, point: setPointed, pick: (id) => setPicked((p) => (p === id ? null : id)) };
   return (
-    <figure
-      className="diagram"
-      data-wide-at={layouts.wide ? diagramBucket(layouts.wide.width) : undefined}
-      data-narrow-at={layouts.narrow ? diagramBucket(layouts.narrow.width) : undefined}
-      aria-label={spec.title}
-    >
-      <div className="diagram-body" data-beside={(shown && shown.width <= BESIDE) || undefined}>
-        <div className="diagram-view">
-          {layouts.wide && <div className="diagram-drawing diagram-wide">{drawing(layouts.wide)}</div>}
-          {layouts.narrow && <div className="diagram-drawing diagram-narrow">{drawing(layouts.narrow)}</div>}
-          <div className="diagram-panel">
-            <Key spec={spec} />
-          </div>
+    <figure className="diagram" aria-label={spec.title}>
+      <div className="diagram-body">
+        <div className="diagram-view" style={{ "--drawn": `${layout.height}px` } as CSSProperties}>
+          <Drawing spec={spec} layout={layout} nodes={nodes} marks={marks} />
+          <Key spec={spec} />
         </div>
-        <div className="diagram-panel">
-          <ul className="diagram-parts" aria-label="Parts of the system">
-            {spec.nodes.map((n) => (
-              <li key={n.id} className="diagram-part" data-active={active === n.id || undefined} onPointerEnter={() => setActive(n.id)} onPointerLeave={() => setActive(null)}>
-                <p className="diagram-part-name">
-                  <PartBadge node={n} />
-                  {n.label}
-                </p>
-                <p className="diagram-part-detail">{n.detail}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <Explanations spec={spec} layout={layout} nodes={nodes} marks={marks} picked={picked} />
       </div>
-
-      <ul className="diagram-stack" aria-label={`${spec.title}, as a list`}>
-        {spec.nodes.map((n) => (
-          <li key={n.id} className="diagram-stack-item" data-kind={n.kind} data-group={n.group}>
-            <details>
-              <summary>
-                <PartBadge node={n} />
-                <span className="diagram-stack-name">
-                  {n.label}
-                  {n.sublabel && <span className="diagram-stack-sub">{n.sublabel}</span>}
-                </span>
-              </summary>
-              <p className="diagram-stack-detail">{n.detail}</p>
-            </details>
-            <Links edges={outgoing(n.id)} nodes={nodes} />
-          </li>
-        ))}
-      </ul>
-
-      <figcaption className="diagram-caption">{spec.caption}</figcaption>
+      {spec.caption && <figcaption className="diagram-caption">{spec.caption}</figcaption>}
     </figure>
   );
 }
 
-/** The step number (when the node has one) and the node's icon, as in the drawing. */
-function PartBadge({ node }: { node: DiagramNode }) {
-  const Icon = diagramIcons[node.icon];
+const PartIcon = ({ icon }: { icon: DiagramIcon }) => {
+  const Icon = diagramIcons[icon];
+  return <Icon className="diagram-icon" aria-hidden="true" />;
+};
+
+/** Where the groups stand one under the other in the order of the list: the top of each one. */
+function stackedTops(spec: DiagramSpec, layout: DiagramLayout): number[] | null {
+  const bands = spec.groups.map((g) => {
+    const boxes = layout.groups[g.id] ? [layout.groups[g.id]] : g.parts.map((n) => layout.nodes[n.id]);
+    return { top: Math.min(...boxes.map((b) => b.y)), end: Math.max(...boxes.map((b) => b.y + b.h)) };
+  });
+  return bands.every((b, i) => !i || b.top > bands[i - 1].end) ? bands.map((b) => b.top) : null;
+}
+
+/** The column on the right. The parts are one stop for the Tab key, and the arrow keys go from part to part. */
+function Explanations({ spec, layout, nodes, marks, picked }: { spec: DiagramSpec; layout: DiagramLayout; nodes: Map<string, DiagramNode>; marks: Marks; picked: string | null }) {
+  const tops = useMemo(() => stackedTops(spec, layout), [spec, layout]);
+  const list = useRef<HTMLOListElement>(null);
+  const [stop, setStop] = useState(spec.groups[0].parts[0].id);
+  // Each explanation starts level with its frame, or after the one above it where that one is longer.
+  useEffect(() => {
+    if (!tops) return;
+    const el = list.current!;
+    const stages = Array.from(el.children) as HTMLElement[];
+    const place = () => {
+      const beside = getComputedStyle(el).display === "flex";
+      let end = 0;
+      stages.map((s) => s.getBoundingClientRect().height).forEach((h, i) => {
+        const top = Math.max(end, tops[i]);
+        stages[i].style.marginTop = beside ? `${top - end}px` : "";
+        end = top + h;
+      });
+    };
+    const watch = new ResizeObserver(place);
+    stages.forEach((s) => watch.observe(s));
+    return () => watch.disconnect();
+  }, [tops]);
+  const move = (e: KeyboardEvent) => {
+    const all = Array.from(list.current!.querySelectorAll<HTMLButtonElement>("button"));
+    const at = all.indexOf(e.target as HTMLButtonElement);
+    const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    all[Math.min(Math.max(to, 0), all.length - 1)].focus();
+  };
   return (
-    <>
-      {node.step !== undefined && (
-        <span className="diagram-badge">
-          <span className="sr-only">Step </span>
-          {node.step}
-        </span>
-      )}
-      <Icon className="diagram-part-icon" aria-hidden="true" />
-    </>
+    <ol ref={list} className="diagram-list" data-stacked={tops !== null || undefined} onKeyDown={move}>
+      {spec.groups.map((g) => (
+        <li key={g.id} className="diagram-stage">
+          <p className="diagram-stage-name">
+            {g.step !== undefined && <span className="diagram-badge">{g.step}</span>}
+            {g.icon && <PartIcon icon={g.icon} />}
+            <span>{g.label}</span>
+          </p>
+          {g.text && <p className="diagram-stage-text">{unbroken(g.text)}</p>}
+          <ul>
+            {g.parts.map((n) => (
+              <li
+                key={n.id}
+                className="diagram-part"
+                style={{ "--card": `${layout.nodes[n.id].y}px` } as CSSProperties}
+                data-active={marks.active === n.id || undefined}
+                data-near={marks.near.has(n.id) || undefined}
+                onPointerEnter={(e) => e.pointerType === "mouse" && marks.point(n.id)}
+                onPointerLeave={() => marks.point(null)}
+                onClick={() => marks.pick(n.id)}
+              >
+                <PartIcon icon={n.icon} />
+                <p>
+                  <button type="button" tabIndex={stop === n.id ? 0 : -1} aria-pressed={picked === n.id} onFocus={(e) => (setStop(n.id), e.target.matches(":focus-visible") && marks.point(n.id))} onBlur={() => marks.point(null)}>
+                    {n.label}
+                  </button>
+                  {n.sub && <span className="diagram-more diagram-part-sub"> {n.sub}</span>} <span className="diagram-part-text">{n.detail && unbroken(n.detail)}</span>
+                </p>
+                <Links edges={spec.edges.filter((e) => e.from === n.id)} nodes={nodes} />
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
   );
 }
 
 function Links({ edges, nodes }: { edges: DiagramEdge[]; nodes: Map<string, DiagramNode> }) {
   if (!edges.length) return null;
   return (
-    <ul className="diagram-links">
+    <ul className="diagram-more diagram-links">
       {edges.map((e) => (
-        <li key={`${e.from}-${e.to}`}>
-          <CornerDownRight className="diagram-links-icon" aria-hidden="true" />
-          {e.label ? `${capitalize(e.label)} ` : "Connects to "}
-          {nodes.get(e.to)?.label}
+        <li key={e.to}>
+          <CornerDownRight aria-hidden="true" />
+          <span>
+            {e.label ?? "to"} <b>{nodes.get(e.to)!.label}</b>
+          </span>
         </li>
       ))}
     </ul>
   );
 }
 
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
 function Key({ spec }: { spec: DiagramSpec }) {
   // Channels are drawn like the services they are, so the key shows them as one entry.
-  const kinds = Array.from(new Set(spec.nodes.map((n) => (n.kind === "channel" ? "service" : n.kind))));
-  const styles = Array.from(new Set(spec.edges.map((e) => e.style ?? "data")));
-  const hasSteps = spec.nodes.some((n) => n.step !== undefined);
+  const drawn = new Set<NodeKind>(spec.groups.flatMap((g) => g.parts.map((n) => (n.kind === "channel" ? "service" : n.kind))));
+  const kinds = (Object.keys(KIND_NAMES) as NodeKind[]).filter((k) => drawn.has(k));
+  const styles = (Object.keys(STYLE_NAMES) as NonNullable<DiagramEdge["style"]>[]).filter((s) => spec.edges.some((e) => (e.style ?? "data") === s));
   return (
     <ul className="diagram-key" aria-label="Key">
       {kinds.map((k) => (
         <li key={k}>
           <svg className="diagram-key-swatch" viewBox="0 0 30 20" aria-hidden="true">
-            <NodeShape kind={k} x={1} y={1} w={28} h={18} r={5} />
+            <Shape kind={k} x={1} y={1} w={28} h={18} r={5} />
           </svg>
           {spec.names?.[k] ?? KIND_NAMES[k]}
         </li>
@@ -150,141 +184,129 @@ function Key({ spec }: { spec: DiagramSpec }) {
         styles.map((s) => (
           <li key={s}>
             <svg className="diagram-key-swatch" viewBox="0 0 30 20" aria-hidden="true">
-              <line className="diagram-edge-line" data-style={s} x1="2" y1="10" x2="28" y2="10" />
+              <line className="diagram-line" data-style={s} x1="2" y1="10" x2="28" y2="10" />
             </svg>
             {spec.names?.[s] ?? STYLE_NAMES[s]}
           </li>
         ))}
-      {hasSteps && (
-        <li>
-          <span className="diagram-badge" aria-hidden="true">
-            1
-          </span>
-          Order of events
-        </li>
-      )}
     </ul>
   );
 }
 
-/** One shape per element type (brief 7.1.8); the key draws the same shapes. */
-function NodeShape({ kind, x, y, w, h, r = 8 }: { kind: NodeKind; x: number; y: number; w: number; h: number; r?: number }) {
-  const rx = kind === "person" ? h / 2 : kind === "device" ? 2 : r;
+/** One shape for each kind of part; the key draws the same shapes. */
+function Shape({ kind, x, y, w, h, r = 8 }: { kind: NodeKind; x: number; y: number; w: number; h: number; r?: number }) {
+  const rx = kind === "person" ? Math.min(h / 2, 24) : kind === "device" ? 2 : r;
   return (
-    <g className="diagram-node-shape" data-kind={kind}>
+    <g className="diagram-shape" data-kind={kind}>
       <rect x={x} y={y} width={w} height={h} rx={rx} />
       {kind === "store" && <path d={`M${x + rx / 2} ${y + 5}H${x + w - rx / 2}`} />}
     </g>
   );
 }
 
-function DiagramSvg({
-  spec,
-  layout,
-  uid,
-  active,
-  onHover,
-}: Ids & { spec: DiagramSpec; layout: DiagramLayout; active: string | null; onHover: (id: string | null) => void }) {
-  const t = `${uid}-${layout.orientation}`;
-  return (
-    <svg
-      className="diagram-svg"
-      viewBox={`0 0 ${layout.width} ${layout.height}`}
-      width={layout.width}
-      height={layout.height}
-      role="img"
-      aria-labelledby={`${t}-title`}
-      aria-describedby={`${t}-desc`}
-      data-active={active ?? undefined}
-    >
-      <title id={`${t}-title`}>{spec.title}</title>
-      <desc id={`${t}-desc`}>{spec.alt}</desc>
+function Drawing({ spec, layout, nodes, marks }: { spec: DiagramSpec; layout: DiagramLayout; nodes: Map<string, DiagramNode>; marks: Marks }) {
+  const svg = useRef<SVGSVGElement>(null);
+  const { active, near } = marks;
 
+  // A line draws itself when the card it starts from comes into view for the first time. Without scripts, or with motion
+  // off, all of them stand there.
+  useEffect(() => {
+    const el = svg.current!;
+    if (document.documentElement.dataset.motion !== "on") return;
+    const ids = Array.from(nodes.keys());
+    const cards = Array.from(el.querySelectorAll(".diagram-node"));
+    const lines = el.querySelectorAll(".diagram-edge");
+    const watch = new IntersectionObserver(
+      (seen) =>
+        seen.forEach((s) => {
+          if (!s.isIntersecting) return;
+          watch.unobserve(s.target);
+          const id = ids[cards.indexOf(s.target)];
+          layout.edges.forEach((e, i) => e.from === id && lines[i].setAttribute("data-drawn", ""));
+        }),
+      { rootMargin: "0px 0px -10% 0px" },
+    );
+    el.setAttribute("data-draws", "");
+    cards.forEach((c) => watch.observe(c));
+    return () => {
+      watch.disconnect();
+      el.removeAttribute("data-draws");
+    };
+  }, [layout, nodes]);
+
+  return (
+    <svg ref={svg} className="diagram-svg" viewBox={`0 0 ${layout.width} ${layout.height}`} width={layout.width} height={layout.height} role="img" aria-label={spec.alt} data-marked={active !== null || undefined}>
       {spec.groups.map((g) => {
         const r = layout.groups[g.id];
+        if (!r) return null;
+        const name = r.labelX + (g.step === undefined ? 0 : M.badge + M.badgeGap);
         return (
-          <g key={g.id} className="diagram-group">
-            <rect className="diagram-group-box" x={r.x} y={r.y} width={r.w} height={r.h} rx={12} />
-            <text className="diagram-group-label" x={r.labelX} y={r.labelY} dominantBaseline="central">
-              {g.label}
+          <g key={g.id}>
+            <rect className="diagram-frame" x={r.x} y={r.y} width={r.w} height={r.h} rx={12} />
+            {g.step !== undefined && (
+              <g className="diagram-number">
+                <circle cx={r.labelX + M.badge / 2} cy={r.labelY} r={M.badge / 2} />
+                <text x={r.labelX + M.badge / 2} y={r.labelY} textAnchor="middle" dominantBaseline="central">
+                  {g.step}
+                </text>
+              </g>
+            )}
+            <text className="diagram-frame-name" x={name} y={r.labelY} dominantBaseline="central">
+              {g.short ?? g.label}
             </text>
           </g>
         );
       })}
 
       {layout.edges.map((e, i) => {
-        const style = spec.edges[i].style ?? "data";
-        const linked = active !== null && (e.from === active || e.to === active);
-        const { d, head } = edgeGeometry(e.points);
+        const { style = "data", both } = spec.edges[i];
+        const { d, heads } = trace(e.points, both);
+        const at = e.labelAt;
         return (
-          <g key={i} className="diagram-edge" data-linked={linked || undefined} data-dim={(active !== null && !linked) || undefined}>
-            <path className="diagram-edge-line" data-style={style} d={d} />
-            <polygon className="diagram-edge-head" points={head} />
+          <g key={i} className="diagram-edge" data-way={direction(e.points)} data-linked={e.from === active || e.to === active || undefined}>
+            <path className="diagram-line" data-style={style} d={d} />
+            {heads.map((h) => (
+              <polygon key={h} className="diagram-head" points={h} />
+            ))}
+            {at &&
+              e.labelLines!.map((line, j) => (
+                <text key={line} className="diagram-verb" x={at.x} y={at.y + M.edgeLine * (j + 0.5)} dominantBaseline="central">
+                  {line}
+                </text>
+              ))}
           </g>
         );
       })}
 
-      {layout.edges.map((e, i) =>
-        e.labelAt && e.labelLines ? (
-          <g
-            key={i}
-            className="diagram-edge-label"
-            data-linked={(active !== null && (e.from === active || e.to === active)) || undefined}
-            data-dim={(active !== null && e.from !== active && e.to !== active) || undefined}
-          >
-            <rect x={e.labelAt.x} y={e.labelAt.y} width={e.labelAt.w} height={e.labelAt.h} rx={3} />
-            {e.labelLines.map((line, j) => (
-              <text key={j} x={e.labelAt!.x + M.edgePadX} y={e.labelAt!.y + M.edgePadY + M.edgeLine * (j + 0.5)} dominantBaseline="central">
-                {line}
-              </text>
-            ))}
-          </g>
-        ) : null,
-      )}
-
-      {spec.nodes.map((n) => {
-        const r = layout.nodes[n.id];
+      {Array.from(nodes.values(), (n) => {
+        const { label, sub, ...r } = layout.nodes[n.id];
         const Icon = diagramIcons[n.icon];
-        let x = r.x + M.padX;
-        const cy = r.y + r.h / 2;
-        const badge =
-          n.step !== undefined ? (
-            <g className="diagram-node-badge">
-              <circle cx={x + M.badge / 2} cy={cy} r={M.badge / 2} />
-              <text x={x + M.badge / 2} y={cy} textAnchor="middle" dominantBaseline="central">
-                {n.step}
-              </text>
-            </g>
-          ) : null;
-        if (n.step !== undefined) x += M.badge + M.badgeGap;
-        const iconX = x;
-        x += M.icon + M.iconGap;
-        // With a sublabel the name sits on the first line; without one it is centred in the box.
-        const labelY = n.sublabel ? r.y + M.padY + M.labelLine / 2 : cy;
+        const x = r.x + (n.kind === "person" ? M.personPadX : M.padX);
+        // The words stand in the middle of the card's height.
+        const top = r.y + (r.h - label.length * M.labelLine - (sub.length ? M.subGap + sub.length * M.subLine : 0)) / 2;
+        const below = top + label.length * M.labelLine + M.subGap;
         return (
           <g
             key={n.id}
             className="diagram-node"
             data-active={active === n.id || undefined}
-            onPointerEnter={() => onHover(n.id)}
-            onPointerLeave={() => onHover(null)}
+            data-near={near.has(n.id) || undefined}
+            onPointerEnter={(e) => e.pointerType === "mouse" && marks.point(n.id)}
+            onPointerLeave={() => marks.point(null)}
+            onClick={() => marks.pick(n.id)}
           >
-            <NodeShape kind={n.kind} x={r.x} y={r.y} w={r.w} h={r.h} />
-            {badge}
-            <Icon className="diagram-node-icon" x={iconX} y={cy - M.icon / 2} width={M.icon} height={M.icon} aria-hidden="true" />
-            <text className="diagram-node-label" x={x} y={labelY} dominantBaseline="central">
-              {n.label}
-            </text>
-            {n.sublabel && (
-              <text
-                className="diagram-node-sub"
-                x={x}
-                y={r.y + M.padY + M.labelLine + M.subGap + M.subLine / 2}
-                dominantBaseline="central"
-              >
-                {n.sublabel}
+            <Shape kind={n.kind} {...r} />
+            <Icon className="diagram-node-icon" x={x} y={top + (M.labelLine - M.icon) / 2} width={M.icon} height={M.icon} aria-hidden="true" />
+            {label.map((line, i) => (
+              <text key={i} className="diagram-node-name" x={x + M.icon + M.iconGap} y={top + M.labelLine * (i + 0.5)} dominantBaseline="central">
+                {line}
               </text>
-            )}
+            ))}
+            {sub.map((line, i) => (
+              <text key={i} className="diagram-node-sub" x={x} y={below + M.subLine * (i + 0.5)} dominantBaseline="central">
+                {line}
+              </text>
+            ))}
           </g>
         );
       })}
@@ -292,20 +314,34 @@ function DiagramSvg({
   );
 }
 
-/** The edge's path, stopped short of its end so the arrowhead's tip lands on the node's border. */
-function edgeGeometry(points: { x: number; y: number }[]) {
-  const pts = points.map((p) => ({ ...p }));
-  const tip = pts[pts.length - 1];
-  const prev = pts[pts.length - 2];
-  const dx = Math.sign(tip.x - prev.x);
-  const dy = Math.sign(tip.y - prev.y);
-  const base = { x: tip.x - dx * ARROW, y: tip.y - dy * ARROW };
-  pts[pts.length - 1] = base;
-  const d = "M" + pts.map((p) => `${p.x} ${p.y}`).join("L");
-  const head = [
-    `${tip.x},${tip.y}`,
-    `${base.x - dy * ARROW_HALF},${base.y + dx * ARROW_HALF}`,
-    `${base.x + dy * ARROW_HALF},${base.y - dx * ARROW_HALF}`,
-  ].join(" ");
-  return { d, head };
+const toward = (a: Point, b: Point) => ({ x: Math.sign(b.x - a.x), y: Math.sign(b.y - a.y) });
+
+/** Where a line leads to on the whole, which is the way it draws itself. */
+function direction(points: Point[]) {
+  const [a, b] = [points[0], points[points.length - 1]];
+  return Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? (b.x > a.x ? "right" : "left") : b.y > a.y ? "down" : "up";
+}
+
+/** A line with round bends, stopped short of its end so that the arrow's tip lands on the card's border. */
+function trace(points: Point[], both = false) {
+  const p = points.map((q) => ({ ...q }));
+  const heads: string[] = [];
+  const cap = (tip: Point, before: Point) => {
+    const { x, y } = toward(before, tip);
+    const base = { x: tip.x - x * ARROW, y: tip.y - y * ARROW };
+    heads.push(`${tip.x},${tip.y} ${base.x - y * ARROW_HALF},${base.y + x * ARROW_HALF} ${base.x + y * ARROW_HALF},${base.y - x * ARROW_HALF}`);
+    return base;
+  };
+  const end = cap(p[p.length - 1], p[p.length - 2]);
+  const start = both ? cap(p[0], p[1]) : p[0];
+  p[p.length - 1] = end;
+  p[0] = start;
+  let d = `M${p[0].x} ${p[0].y}`;
+  for (let i = 1; i < p.length - 1; i++) {
+    const [a, b, c] = [p[i - 1], p[i], p[i + 1]];
+    const r = Math.min(BEND, (Math.abs(a.x - b.x) + Math.abs(a.y - b.y)) / 2, (Math.abs(c.x - b.x) + Math.abs(c.y - b.y)) / 2);
+    const [from, to] = [toward(b, a), toward(b, c)];
+    d += `L${b.x + from.x * r} ${b.y + from.y * r}Q${b.x} ${b.y} ${b.x + to.x * r} ${b.y + to.y * r}`;
+  }
+  return { d: `${d}L${end.x} ${end.y}`, heads };
 }

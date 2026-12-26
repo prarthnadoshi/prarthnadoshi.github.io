@@ -2,11 +2,14 @@ import { useRef } from "react";
 import { postHeads } from "@shared/content/blogs";
 import type { Post } from "@shared/content/model";
 import { postBySlug } from "@shared/content/posts";
-import { Title } from "@/components/motion/Title";
+import { splitTitle, workBySlug } from "@shared/content/work";
 import { NoteFigure } from "@/components/notes";
-import { BackLink, Container, Details, LinkList, Neighbors, Section, split } from "@/components/site/parts";
+import { Facts, Numbered, NumberedTop } from "@/components/site/Numbered";
+import { around, Container, LinkList, Neighbors, unbroken } from "@/components/site/parts";
+import { PostSketch } from "@/components/site/PostList";
 import { useReading } from "@/hooks/use-reading";
 import { AppLink } from "@/lib/nav";
+import { cn } from "@/lib/utils";
 import NotFoundPage from "./NotFoundPage";
 
 export default function PostPage({ slug }: { slug: string }) {
@@ -14,31 +17,46 @@ export default function PostPage({ slug }: { slug: string }) {
   return post ? <Article key={slug} post={post} /> : <NotFoundPage />;
 }
 
-/**
- * The text on the left and a live drawing on the right, which follows the part being read. The last part is at least as
- * high as a drawing, so that the drawing can stay beside it. On a phone each part has its own.
- */
+/** A post, built like the page of a project. The live drawing beside its parts follows the one being read. */
 function Article({ post }: { post: Post }) {
   const text = useRef<HTMLDivElement>(null);
-  const reading = useReading(text);
-  const now = post.parts[reading ?? 0];
+  const now = post.parts[useReading(text) ?? 0];
   const at = postHeads.findIndex((p) => p.slug === post.slug);
-  const near = (i: number) => postHeads[i] && { href: `/blogs/${postHeads[i].slug}`, name: postHeads[i].title, rest: postHeads[i].summary };
+  const near = (i: number) => {
+    const { slug, title, summary } = around(postHeads, i);
+    return { href: `/blogs/${slug}`, name: title, rest: summary };
+  };
+  const projects = post.mine.links.flatMap(({ href }) => {
+    const project = workBySlug(href.replace("/work/", ""));
+    return project ? [{ label: splitTitle(project.title)[0], href }] : [];
+  });
+  const rows = post.check.rows;
   return (
     <article>
-      <Container className="grid gap-x-16 pb-10 pt-10 md:pb-16 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
-        <div>
-          <BackLink href="/blogs">Blogs</BackLink>
-          <h1 className="text-h1">{post.title}</h1>
-          <p className="mt-6 text-lead">{post.summary}</p>
-          <p className="mt-5" data-area={post.area}>
-            <span className="font-medium text-[rgb(var(--area))]">{post.field}</span> <span className="text-quiet">/ {post.minutes} min read</span>
-          </p>
-          <div ref={text} className="mt-10 md:mt-14">
-            {post.parts.map((part) => (
-              <section key={part.title} data-read="" className="ruled py-9 md:py-14 lg:last:min-h-[36rem]">
-                <h2 className="text-title">{part.title}</h2>
-                <div className="mt-4 space-y-4">
+      <Container className="pt-8 md:pt-12">
+        <NumberedTop back={{ label: "Blogs", href: "/blogs" }} name={post.title} long about={post.summary} lead={post.description}>
+          <PostSketch post={post} className="rounded-xl" />
+        </NumberedTop>
+        <Facts
+          className="of-post"
+          row={[
+            { name: "Field", text: post.field },
+            { name: "Reading time", text: `${post.minutes} ${post.minutes > 1 ? "minutes" : "minute"}` },
+            { name: "Sources", text: `${post.sources.length}, at the end of the post` },
+            { name: projects.length > 1 ? "From my projects" : "From my project", text: <LinkList links={projects} /> },
+          ]}
+        />
+      </Container>
+      <Numbered
+        label="In this post"
+        follow={{ count: post.parts.length, text, drawing: <NoteFigure key={now.figure} of={now} /> }}
+        sections={[
+          ...post.parts.map((part, i) => ({
+            id: `part-${i + 1}`,
+            title: part.title,
+            content: (
+              <>
+                <div className="space-y-4 text-quiet">
                   {part.text.map((t) => (
                     <p key={t}>
                       <Cited text={t} />
@@ -46,51 +64,58 @@ function Article({ post }: { post: Post }) {
                   ))}
                 </div>
                 <NoteFigure of={part} className="mt-8 lg:hidden" />
-              </section>
-            ))}
-          </div>
-        </div>
-        <div className="max-lg:hidden">
-          <div className="sticky top-[calc(var(--header)+0.75rem)]">
-            <NoteFigure key={now.figure} of={now} />
-          </div>
-        </div>
-      </Container>
-
-      <Section id="check" title={post.check.title} tint>
-        <Details rows={post.check.rows.map((r) => ({ name: r.name, text: <Cited text={r.text} /> }))} />
-      </Section>
-
-      <section aria-labelledby="mine-title" className="py-16 md:py-24">
-        <Container className={`${split} gap-y-12`}>
-          <div>
-            <Title id="mine-title" className="text-h2">
-              From my own work
-            </Title>
-            <p className="mt-6">{post.mine.text}</p>
-            <p className="mt-4">
-              See <LinkList links={post.mine.links} />.
-            </p>
-          </div>
-          <div>
-            <h2 className="text-h3">Sources</h2>
-            <ol className="mt-4">
-              {post.sources.map((s, i) => (
-                <li key={s.href} id={`source-${i + 1}`} className="ruled grid scroll-mt-24 grid-cols-[1.75rem_minmax(0,1fr)] py-4">
-                  <span className="tabular text-quiet">{i + 1}</span>
-                  <span>
-                    <AppLink href={s.href} className="link">
-                      {s.label}
-                    </AppLink>
-                    <span className="mt-1 block text-small text-quiet">{s.note}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </Container>
-      </section>
-
+              </>
+            ),
+          })),
+          {
+            id: "check",
+            title: post.check.title,
+            content: (
+              <ul className="cells lg:grid-cols-2">
+                {rows.map((r, i) => (
+                  <li key={r.name} className={cn(rows.length % 2 === 1 && i === rows.length - 1 && "lg:col-span-2")}>
+                    <h3 className="text-h3">{r.name}</h3>
+                    <p className="mt-3 text-quiet">
+                      <Cited text={r.text} />
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+          {
+            id: "own-work",
+            title: "From my own work",
+            content: (
+              <div className="space-y-4 text-quiet">
+                <p>{post.mine.text}</p>
+                <p>
+                  See <LinkList links={post.mine.links} />.
+                </p>
+              </div>
+            ),
+          },
+          {
+            id: "sources",
+            title: "Sources",
+            content: (
+              <ol className="cells lg:grid-cols-2">
+                {post.sources.map((s, i) => (
+                  <li key={s.href} id={`source-${i + 1}`} className={cn("grid scroll-mt-24 grid-cols-[1.75rem_minmax(0,1fr)]", post.sources.length % 2 === 1 && i === post.sources.length - 1 && "lg:col-span-2")}>
+                    <span className="tabular font-semibold text-accent">{i + 1}</span>
+                    <span>
+                      <AppLink href={s.href} className="link">
+                        {s.label}
+                      </AppLink>
+                      <span className="mt-1 block text-small text-quiet">{s.note}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ),
+          },
+        ]}
+      />
       <Neighbors label="More posts" previous={near(at - 1)} next={near(at + 1)} />
     </article>
   );
@@ -109,7 +134,7 @@ function Cited({ text }: { text: string }) {
             </AppLink>
           </sup>
         ) : (
-          piece
+          unbroken(piece)
         ),
       )}
     </>

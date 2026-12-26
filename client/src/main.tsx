@@ -5,7 +5,6 @@ import { showRest } from "./lib/opening";
 import "./index.css";
 // Global so prerendered case study pages are styled before their page chunk loads.
 import "./components/diagram/diagram.css";
-import "./components/diagram/diagram-buckets.css";
 
 const root = document.getElementById("root")!;
 

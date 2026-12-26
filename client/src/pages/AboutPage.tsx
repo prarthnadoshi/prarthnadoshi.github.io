@@ -1,15 +1,16 @@
 import { ArrowUpRight, BadgeCheck, CarFront, CircuitBoard, CodeXml, Megaphone, UsersRound, type LucideIcon } from "lucide-react";
 import { about } from "@shared/content/about";
 import { Title } from "@/components/motion/Title";
+import { Contact } from "@/components/site/Contact";
 import { Container, unbroken } from "@/components/site/parts";
 import { Rising, Studio } from "@/components/studio/Studio";
 import { AppLink } from "@/lib/nav";
 import "@/components/site/selected.css";
 
 const signs: Record<string, LucideIcon> = {
-  "AI product teams": UsersRound,
-  "EcoCAR, Virginia Tech": CarFront,
-  "Capstone team": CircuitBoard,
+  "AI Product Teams": UsersRound,
+  EcoCAR: CarFront,
+  "Capstone Project": CircuitBoard,
   "Code for Kids": CodeXml,
   "Developer Student Clubs": Megaphone,
 };
@@ -19,15 +20,25 @@ export default function AboutPage() {
   return (
     <>
       <Studio>
-        <Container className="flex flex-col justify-center pb-12 lg:min-h-[36rem] lg:pt-20">
-          <h1 className="text-h1">
+        <Container className="flex flex-col justify-center pb-12 lg:min-h-[36rem] lg:pt-28">
+          <h1 className="text-display">
             {about.title.map((line, i) => (
-              <span key={line} className="sm:block sm:whitespace-nowrap">
-                <Rising from={i}>{line}</Rising>{" "}
+              <span key={line} className="block sm:whitespace-nowrap">
+                <Rising from={i * 2}>{line}</Rising>{" "}
               </span>
             ))}
+            <em className="block sm:whitespace-nowrap">
+              <Rising from={about.title.length * 2}>{about.accent}</Rising>
+            </em>
           </h1>
-          <p className="after-title mt-6 max-w-[38rem] text-lead xl:max-w-[42rem]">{about.lead}</p>
+          <div className="studio-says after-title">
+            <p className="text-lead">{about.lead}</p>
+            {about.text.map((t) => (
+              <p key={t} className="mt-3.5">
+                {t}
+              </p>
+            ))}
+          </div>
         </Container>
       </Studio>
 
@@ -36,14 +47,11 @@ export default function AboutPage() {
           <div className="self-start lg:sticky lg:top-28">
             <p className="text-small text-accent">{principle.label}</p>
             <Title id="principle-title" className="mt-3 text-h2">
-              {principle.title.map((line) => (
-                <span key={line} className="block">
-                  {line}{" "}
-                </span>
-              ))}
+              {principle.title}
             </Title>
+            <p className="mt-5 text-lead text-quiet">{principle.more}</p>
           </div>
-          <div className="space-y-5 text-lead lg:pt-8">
+          <div className="space-y-5 text-lead">
             {principle.text.map((t) => (
               <p key={t}>{unbroken(t)}</p>
             ))}
@@ -86,6 +94,7 @@ export default function AboutPage() {
                 <li key={l.name} className="ruled pt-6">
                   <Sign className="h-6 w-6 text-accent" strokeWidth={1.75} aria-hidden="true" />
                   <h3 className="mt-3 text-[1.1875rem] font-semibold leading-[1.35]">{l.name}</h3>
+                  {"where" in l && <p className="text-small text-accent">{l.where}</p>}
                   <p className="mt-2 text-[1rem] leading-[1.5] text-quiet">{unbroken(l.text)}</p>
                 </li>
               );
@@ -94,18 +103,7 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      <nav aria-label="Where to go next" className="py-12 md:py-16">
-        <Container className="grid gap-x-12 md:grid-cols-3">
-          {about.links.map((l) => (
-            <AppLink key={l.href} href={l.href} className="ruled group flex items-center justify-between gap-6 py-6 md:py-8">
-              <span className="title-link text-h3 font-semibold">{l.label}</span>
-              <span className="round-go" aria-hidden="true">
-                <ArrowUpRight className="h-5 w-5" />
-              </span>
-            </AppLink>
-          ))}
-        </Container>
-      </nav>
+      <Contact links={about.links} />
     </>
   );
 }

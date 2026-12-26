@@ -53,9 +53,9 @@ export const agentHasToProve: PostBody = {
     ],
   },
   mine: {
-    text: "REA, the tool I built at MindSyncX Labs, follows these rules. The model names an action, code draws a card with the exact change, and the click approves that one request and nothing else. An action that keeps failing is paused.",
+    text: "ActionBridge, the tool I built at MindSyncX Labs, follows these rules. The model names an action, code draws a card with the exact change, and the click approves that one request and nothing else. An action that keeps failing is paused.",
     links: [
-      { label: "how REA proves an action", href: "/work/rea" },
+      { label: "how ActionBridge proves an action", href: "/work/actionbridge" },
       { label: "an assistant that has to prove its answer", href: "/research#agent" },
       { label: "the release test in the lab", href: "/research#release" },
     ],

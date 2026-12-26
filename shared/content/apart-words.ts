@@ -1,6 +1,6 @@
 /**
  * The words of "How AI sees this page", the button in the header. It tilts the page in front of the visitor and lays
- * out what is under it, which is what REA does to a whole application.
+ * out what is under it, which is what ActionBridge does to a whole application.
  */
 export const apartWords = {
   /** The button in the header, the entry in the search and the link on other pages. */
@@ -14,11 +14,11 @@ export const apartWords = {
   },
   files: {
     name: "What your browser asked for",
-    text: "To show the page, the browser sent requests to a server. In business software, requests like these also read and change records. That is why REA listens at this layer.",
+    text: "To show the page, the browser sent requests to a server. In business software, requests like these also read and change records. That is why ActionBridge listens at this layer.",
   },
   addresses: {
     name: "How the site is organized",
-    text: "Every project has an address of the same form, so one pattern stands for all of them. REA compares addresses in this way and arrives at a map of an application nobody has documented.",
+    text: "Every project has an address of the same form, so one pattern stands for all of them. ActionBridge compares addresses in this way and arrives at a map of an application nobody has documented.",
   },
   actions: {
     name: "What an agent can do here",
@@ -38,5 +38,5 @@ export const apartWords = {
   },
   details: "Show the list",
   close: "Back to the page",
-  more: "How REA does this to a whole application",
+  more: "How ActionBridge does this to a whole application",
 };

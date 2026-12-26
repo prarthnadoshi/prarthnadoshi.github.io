@@ -6,8 +6,9 @@ import { B, dice, path, Svg, type P, type Scene } from "../kit";
 const Curtain = ({ x, y, h }: { x: number; y: number; h: number }) => <B x={x} y={y} w={48 - x} h={h} a="curtain" className="bg" style={{ background: "rgb(var(--c-screen))", opacity: 0 }} />;
 
 /* ---- The multiphase buck: more phases, less ripple. Waves and percentages come from the converter's equations, at the
-   design point of the one on the project's page ---- */
-const DUTY = 10 / 15;
+   design point of the one on the project's page: from 15 V to 10 V its diodes and switches ask for a duty cycle of about
+   70%, a little above the ideal two thirds, and four phases then leave the 19% that its simulation showed ---- */
+const DUTY = 0.7;
 const PERIODS = 3;
 const shades = ["k1", "k2", "k3", "k4"] as const;
 const px = (t: number) => (7 + (t / PERIODS) * 25.6) * 10;

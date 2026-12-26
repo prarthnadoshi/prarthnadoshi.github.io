@@ -1,11 +1,11 @@
 /**
- * What the animated drawing of each project is called, what kind of data it shows, and what happens in it for those who
- * do not see it.
+ * What each animated drawing is called, what kind of data it shows or what to notice in it, and what happens in it for
+ * those who do not see it.
  */
 export const visuals: Record<string, { title: string; note: string; alt: string }> = {
-  rea: {
+  actionbridge: {
     title: "A website becomes agent actions",
-    note: "The bike shop is made up. The steps are the ones REA takes in a real application.",
+    note: "The bike shop is made up. The steps are the ones ActionBridge takes in a real application.",
     alt: "A made-up bike shop. The mouse presses three buttons, and every press reveals the request behind it. Two alike requests become one proven action, Move a booking. An agent then asks to move a booking, a person approves it, and the shop shows the new day.",
   },
   "mindsyncx-platform": {
@@ -43,10 +43,10 @@ export const visuals: Record<string, { title: string; note: string; alt: string 
     note: "An illustration. The plate, the route and the times are made up.",
     alt: "Five readings of one number plate, of which three agree and win. On a small map the vehicle’s route is then drawn through three cameras. A sighting at a fourth is refused, because it is too far away for the time between them.",
   },
-  "om365-hrms": {
-    title: "Three checks and a new platform",
-    note: "An illustration of one punch and of the move to the new platform.",
-    alt: "A phone takes a selfie to punch in. The face, the place and the time are checked one after the other. Below, five organizations move from the old platform to the new one together.",
+  om365: {
+    title: "One working day, one platform",
+    note: "The day and the people are made up. The parts it moves are those of the product.",
+    alt: "An employee clocks in on the phone by face, place and time, finishes a task, asks for a day off and gets the payslip on payday. In the office, each step moves its part of the platform: attendance, the project board, messages, timesheets, leave and payroll. Five organizations work on it.",
   },
   "hospitality-crm": {
     title: "One trip, from inquiry to bill",
@@ -71,7 +71,7 @@ export const visuals: Record<string, { title: string; note: string; alt: string 
   "multiphase-buck-converter": {
     title: "Four phases cancel each other’s ripple",
     note: "Computed for the converter I built, at 15 V in and 10 V out.",
-    alt: "Four triangle waves, each a quarter of a period after the last, and their sum. With one phase the sum ripples fully, with two half as much and with four a quarter.",
+    alt: "Four triangle waves, each a quarter of a period after the last, and their sum. With one phase the sum ripples fully, with two a little over half as much and with four about a fifth.",
   },
   "power-electronics": {
     title: "Firing thyristors in step with the grid",
@@ -87,5 +87,35 @@ export const visuals: Record<string, { title: string; note: string; alt: string 
     title: "Hearing a failing bearing",
     note: "A simulated signal from a bearing with a flaw in its outer ring.",
     alt: "The balls of a bearing roll over a flaw in its outer ring, and every pass makes a spike in the vibration signal. The spectrum of the strikes shows one strong line, which names the outer ring.",
+  },
+  "step-roles": {
+    title: "Two roles, one plan",
+    note: "The discount that one role asks for and the other approves becomes one workflow in the plan.",
+    alt: "The menus of two roles in a made-up bike shop. The front desk sees bookings, bikes and a way to ask for a discount. The manager sees bookings, reports and a way to approve one. Lines lead from both menus into one plan with four entries, and the discount is marked as shared by both.",
+  },
+  "step-capture": {
+    title: "Five requests, three kept",
+    note: "A font or an analytics call says nothing about how the application works, so it is left out.",
+    alt: "The browser sends five requests past a proxy. The proxy writes down three of them, the list of bookings and two changes to a booking. The font and the call to an analytics service are crossed out.",
+  },
+  "step-pattern": {
+    title: "Two requests, one operation",
+    note: "What stays the same is the address, and what varies becomes a parameter.",
+    alt: "Two requests that move a booking stand under each other. Their address stays the same and the ID at its end varies. They become one operation, Move a booking, which takes a booking ID and a day and names the two requests that prove it.",
+  },
+  "step-fields": {
+    title: "A tag and an ID, traced",
+    note: "The tag from the screen turns up in the request, and the ID in the request leads back to a name.",
+    alt: "A tag and the label Workshop note are typed into a field of the shop, and the same words turn up in the request as the field memo. Below, the customer ID 318 in a request is traced back to the answer that showed it beside the name Maya Lind.",
+  },
+  "step-exam": {
+    title: "One invented value fails",
+    note: "The third request would have contained a price that nobody gave, so its action is switched off.",
+    alt: "Three requests are put to the generated actions. All three are understood and lead to the right action, but the third one contains one invented value. Its action failed in three versions and is taken out of use, with the reason beside it.",
+  },
+  "step-act": {
+    title: "One approval, one request",
+    note: "The request on the card is the only one that is sent, and it goes through the user’s own browser.",
+    alt: "A person asks to move Maya’s booking to Saturday. A card shows the change and the fingerprint of the request. The person confirms it, the request with the same fingerprint is sent, and the booking in the user’s browser moves to Saturday.",
   },
 };

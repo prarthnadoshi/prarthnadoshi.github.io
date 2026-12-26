@@ -1,5 +1,5 @@
 /**
- * REA in miniature: from recorded requests to an API and to actions, on a made-up bike shop. Every step here is plain
+ * ActionBridge in miniature: from recorded requests to an API and to actions, on a made-up bike shop. Every step here is plain
  * code, as it is in the real tool. Only the last one, reading a sentence, stands in for a language model with a word match.
  */
 export type Method = "GET" | "POST" | "PATCH";

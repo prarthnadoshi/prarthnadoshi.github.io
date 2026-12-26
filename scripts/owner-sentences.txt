@@ -1,0 +1,74 @@
+# Sentences the owner of the site wrote. They stand on the site word for word, so the writing rules leave them alone.
+My journey began in power electronics, where I worked on embedded firmware, circuit design and industrial power systems.
+Good engineering is not just about making systems work.
+I want to explore methods for building agents that can interact with unfamiliar software applications while maintaining reliable and verifiable behaviour.
+Created a benchmark dataset of 780 manually labelled videos to evaluate and compare four model versions.
+Led a team of 17 students working on connected and automated vehicle technologies as part of the EcoCAR EV Challenge, a competition supported by Argonne National Laboratory, the U.S. Department of Energy and General Motors.
+Modelled the complete power conversion chain, from rectification and energy storage to switching and load delivery.
+Simulated operating conditions and investigated voltage transients and power-stage behaviour.
+Give it access to a test environment, and it explores the application through a real browser, observes the network requests behind user interactions, identifies reusable API operations, and converts them into documented actions that AI agents can execute.
+However, actually carrying out those tasks inside existing business applications remains difficult.
+I wanted to explore a different approach: rather than asking an AI agent to operate the interface every time, could we discover the underlying operations once and turn them into structured, reusable actions?
+It filters out irrelevant traffic, such as fonts, analytics, and unrelated resources, while retaining the requests that provide evidence of application behaviour.
+This creates a record of what the application actually sends, rather than what we assume it sends.
+This provides both a reusable interface definition and traceability back to the application’s actual behaviour.
+Produce the request the application would actually receive.
+For generated actions, evaluation tests whether the selected operation and its parameters match the application’s observed behaviour.
+Another planned direction is to introduce signed execution tokens so that approved actions can also be triggered through channels such as phone-based agents and automated workflows, without depending on the user’s active browser.
+How much context does a model actually need to select the correct operation from hundreds of available actions?
+Since taking ownership of its evaluation and improvement program, we have increased answer accuracy on our test set from 72% to 86%, and improved the retrieval of relevant passages from 73% to 91%.
+I introduced a structured evaluation program to understand where the system was failing and which improvements were actually worth implementing.
+This prevents the model from establishing its own evidence simply by generating a plausible citation.
+These decisions were important because improving an AI product is not simply about adding more models.
+A customer may want an appointment changed, a booking cancelled, or an order updated.
+This keeps the underlying information and search behaviour consistent.
+A production AI system needs a repeatable way to determine whether a change actually improves the product.
+Consistent retrieval behaviour across channels.
+A voice assistant has very different requirements from a text-based chatbot.
+These results therefore demonstrate the system’s behaviour in the pilot environment, not autonomous handling of live clinical care.
+The conversation memory is also adjusted to reflect what the caller actually heard, rather than retaining unfinished speech as though it had been delivered.
+Replacing it was not simply a matter of building a new interface and transferring the database.
+AtithiOne is a travel and hospitality CRM designed to manage the complete customer journey, from an initial enquiry and quotation to confirmed bookings, payments, field operations, and post-sale follow-ups.
+These include generating updated quotations for trip components, confirming a trip when all required bookings are complete, and unwinding associated bookings when a trip is cancelled.
+The pilot exposed an important challenge: recognition models that perform well on conventional face images can lose accuracy when faces are captured from elevated cameras, at different angles, and under varying conditions.
+Correcting frame geometry instead of simply increasing model size
+This was a more useful improvement than simply running a larger model.
+Supports incremental enrolment without rebuilding a trained index.
+How much evidence should be required before a system reports where a vehicle has travelled?
+A benchmark that evaluates timing, not just classification
+Machine-learning models also benefit from structured features that describe the signal’s behaviour, rather than requiring every raw sample to be processed remotely.
+The challenge was to calculate useful vibration features directly on a resource-constrained device, using limited memory and processing power, while ensuring that the server-side training pipeline generated exactly the same features.
+It does not rely on dynamic memory allocation or heap operations.
+It also illustrates a limitation of relying on kurtosis alone: the kurtosis value can return toward its normal range as noise increases, while the periodic structure in the envelope spectrum can remain visible.
+The example uses simulated vibration data for a common bearing operating at 1,797 RPM, with an outer-ring defect.
+Dynamic allocation
+As a Graduate Research Assistant at the Virginia Tech Transportation Institute, I designed and implemented the data-processing pipeline used to reorganize the records, join GPS points with road-network information, validate the results, and generate efficient trip lookups.
+Aggregated across an entire state, these records provide valuable information about traffic movement, roadway usage, speeds, and driving behaviour.
+GPS coordinates alone do not establish which road a vehicle was travelling on, particularly where parallel roads, ramps, and service roads are close together.
+It evaluates both the distance between GPS observations and candidate roads and the likelihood of travelling between consecutive road candidates.
+Can full-trip road matching be performed incrementally while the vehicle is still travelling?
+The project achieved a published matching result of more than 98% of 1.78 million state road segments within 12 metres on average, with a median distance of 2.5 metres.
+Segments matched within 12 metres
+2.5 metres
+4.9 metres
+18.3 metres
+Matching the most likely road, not simply the closest one
+Large gaps greater than 12 metres were filled with additional points at approximately 10-metre intervals.
+More than 99% of secondary roads and 98% of streets were within 12 metres, while interstate ramps and shared-use paths were considerably more difficult.
+The operating boundaries were important because a system should not be treated as generally capable simply because the underlying algorithm works in a controlled demonstration.
+An embedded control system for a three-phase thyristor converter, responsible for synchronizing firing pulses with the AC supply, controlling the firing angle, managing startup, and shutting down the converter when a fault is detected.
+I worked as a Research and Development Engineer at RAM Enterprise, where I developed the embedded firmware, designed and revised the driver PCBs, and prepared the validation procedures used to qualify three hardware cards for production.
+This separates the low-voltage controller electronics from the power stage while ensuring repeatable firing behaviour.
+A power-electronics design study for an approximately 800 V, 35 A pulsed power supply, covering the complete power path from three-phase AC input through rectification, energy storage, transistor switching, and output delivery.
+An important result came from examining startup behaviour.
+Although the simulated output reached the required voltage and current under steady-state operation, the second LC filter produced a transient voltage of approximately 1,470 V during startup, exceeding the rating of the proposed 1,200 V transistor modules.
+The startup sequence, filter behaviour, stored energy, and semiconductor voltage stress are equally important.
+The model needed to capture both normal switching operation and transient behaviour before any hardware components were selected for implementation.
+A second LC filter sits between the switching stages, separating their electrical behaviour before the final stage generates the output pulses.
+I used a simulation solver step of 0.1 µs rather than 10 µs to capture switching transitions and transient behaviour more accurately.
+At the 15 V to 10 V design point, our simulation showed that approximately 19% of one phase’s ripple remained at the output, with the ripple frequency four times the individual switching frequency.
+Allows isolation and gate-drive behaviour to be verified independently.
+Observation of output-voltage regulation and phase-current behaviour.
+Processors require low-voltage power at very high currents.
+I enjoy working across these areas, understanding not just how a technology works, but how it can be applied to solve meaningful problems.
+For me, building a good product means bringing together sound engineering, practical thinking and a clear understanding of what users actually need.

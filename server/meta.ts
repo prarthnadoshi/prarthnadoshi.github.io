@@ -21,7 +21,6 @@ const personLd = (base: string) => ({
   description: person.line,
   url: `${base}/`,
   image: `${base}/images/portrait-640.jpg`,
-  email: `mailto:${person.email}`,
   address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressRegion: "Gujarat", addressCountry: "IN" },
   worksFor: [
     { "@type": "Organization", name: "MindSyncX Labs" },

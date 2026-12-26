@@ -26,7 +26,7 @@ const sentenceLike = (s: string) =>
   /[A-Za-z]{2,}/.test(s) && /\s/.test(s.trim()) && !isClassList(s) && !/^[a-z]+(\/[a-z]+)+$/.test(s) && !/^https?:/.test(s);
 
 /** Source text that is code or markup rather than copy (HTML tags, CSS, expressions, SVG paths). */
-export const looksLikeCode = (s: string) => /^M[X\d]\S* [-X\dLlMmHhVvZz ]+$/.test(s) || /[<>{};=]|=>|\$\{|^\s*[.#@[]|\(\)/.test(s) || /^(noopener|noreferrer|nofollow)\b/.test(s);
+export const looksLikeCode = (s: string) => /^M[X\d]\S* [-X\d.LlMmHhVvZzCcSsAa ]+$/.test(s) || /[<>{};=]|=>|\$\{|^\s*[.#@[]|\(\)/.test(s) || /^(noopener|noreferrer|nofollow)\b/.test(s);
 
 function* sourceFiles(dir: string): Generator<string> {
   for (const f of readdirSync(dir)) {

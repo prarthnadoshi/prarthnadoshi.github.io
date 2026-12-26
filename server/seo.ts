@@ -25,7 +25,7 @@ export function llmsTxt(base: string) {
     "",
     `> ${person.headline}. ${person.line}`,
     "",
-    `Based in ${person.location}. Email: ${person.email}.`,
+    `Based in ${person.location}. Contact: ${base}/#contact`,
     ...(Object.keys(areaNames) as Area[]).flatMap((area) =>
       section(
         `Projects: ${areaNames[area]}`,
@@ -35,7 +35,7 @@ export function llmsTxt(base: string) {
     ...section("Papers", papers.map((p) => `- [${p.title}](https://doi.org/${p.doi}): ${p.venueShort}. ${p.finding} Contribution: ${p.mine}`)),
     ...section("Research questions", questions.map((q) => `- ${q.question} ${q.text}`)),
     ...section(blogs.title, postHeads.map((p) => `- [${p.title}](${base}/blogs/${p.slug}): ${p.summary}`)),
-    ...section("Experience", roles.map((r) => `- [${r.title}, ${r.org}](${base}/experience/${r.slug}): ${roleDates(r)}. ${r.result}`)),
+    ...section("Experience", roles.map((r) => `- [${r.title}, ${r.org}](${base}/experience/${r.slug}): ${roleDates(r)}. ${r.brief[0]}`)),
     ...section("Live models", labEntries.map((e) => `- [${e.title}](${base}/research#${e.id}): ${e.text[0]}`)),
     ...section("Documents and profiles", [...Object.values(documents).map((d) => `- [${d.label}](${base}${d.href}): ${d.note}.`), ...person.links.map((l) => `- [${l.label}](${l.href})`)]),
     "",

@@ -1,4 +1,5 @@
 import type { Paper } from "./model";
+import { ieeePages } from "./paper-pages";
 
 export const papers: Paper[] = [
   {
@@ -14,9 +15,8 @@ export const papers: Paper[] = [
     pages: "4496 to 4503",
     doi: "10.1109/ITSC60802.2025.11423638",
     links: [
-      { label: "Telematics paper on IEEE Xplore", href: "https://ieeexplore.ieee.org/document/11423638" },
+      ieeePages[0],
       { label: "Telematics paper as a PDF", href: "https://arxiv.org/pdf/2507.13936" },
-      { label: "Data analysis on GitHub", href: "https://github.com/gibran-ali/telematics-data-analysis" },
       { label: "Roadway speed tool", href: "https://dataviz.vtti.vt.edu/roadway_speed_summary_app/" },
       { label: "Trips by zip code tool", href: "https://dataviz.vtti.vt.edu/Movement-Trip-Summary-By-Zip-Code/" },
     ],
@@ -37,7 +37,9 @@ export const papers: Paper[] = [
       caption: "Miles by date of travel, for the trips that matched a road. The data covers 24 weeks spread over a year. Redrawn from Fig. 2 of Ali et al., IEEE ITSC 2025.",
     },
     work: "telematics-at-scale",
+    area: "Connected-vehicle telematics at scale",
     summary: "A data engineering account of turning 59 billion connected-vehicle GPS points into 121 million complete trips, with recommendations for research-ready trip data.",
+    areaText: "Research focused on processing large-scale connected-vehicle GPS datasets, reconstructing complete vehicle trips and developing scalable data engineering methods for transportation research.",
     contribution: "Developed the restructuring method, built the road-matching join, and produced the reported statistics.",
     question: "How do you turn billions of raw points from connected cars into something a road agency can use, and what should the companies that sell it change?",
     method: "The raw files are summarized, sorted and rewritten so that every trip sits whole in one file. Trips are matched to OpenStreetMap roads, joined back to every point, and summarized by road, zip code and hour.",
@@ -58,9 +60,8 @@ export const papers: Paper[] = [
     pages: "4443 to 4450",
     doi: "10.1109/ITSC60802.2025.11423782",
     links: [
-      { label: "Conflation paper on IEEE Xplore", href: "https://ieeexplore.ieee.org/document/11423782" },
+      ieeePages[1],
       { label: "Conflation paper as a PDF", href: "https://arxiv.org/pdf/2507.13939" },
-      { label: "Conflation data on GitHub", href: "https://github.com/gibran-ali/vdot-lrs-conflation" },
     ],
     bibtex: `@inproceedings{ali2025conflation,
   title     = {Automated Route-based Conflation between Linear Referencing System Maps and OpenStreetMap Using Open-source Tools},
@@ -79,7 +80,9 @@ export const papers: Paper[] = [
       caption: "Mean distance between original and matched GPS points, on a log scale. Redrawn from Fig. 3 of Ali et al., IEEE ITSC 2025.",
     },
     work: "map-conflation",
+    area: "Road network conflation",
     summary: "A state-scale road matching method connecting Virginia’s linear-referencing network to OpenStreetMap, with spatial error measurements and a public output table.",
+    areaText: "Research focused on linking Virginia’s state-maintained road network with OpenStreetMap through geospatial analysis and road matching techniques.",
     contribution: "Engineered the OpenStreetMap processing side, reconciled matches for the vehicle-trip dataset, and checked the result against an independent match.",
     question: "Can a state’s official road map be linked to OpenStreetMap automatically, with open-source tools alone?",
     method: "The team turns each state route into a dense line of points, corrected for direction and matched with Valhalla, which uses a hidden Markov model and a Viterbi search. Every OpenStreetMap way then receives its range of mileposts.",

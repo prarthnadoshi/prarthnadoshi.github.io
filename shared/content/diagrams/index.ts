@@ -1,10 +1,14 @@
 import type { DiagramSpec } from "../diagram-types";
+import actionbridge from "./actionbridge";
 import voiceAgent from "./voice-agent";
 import workmate from "./workmate";
+import om365 from "./om365";
+import hospitalityCrm from "./hospitality-crm";
 import mindsyncxPlatform from "./mindsyncx-platform";
 import cameraAttendance from "./camera-attendance";
 import visionPlatforms from "./vision-platforms";
 import documentAi from "./document-ai";
+import vibrationFeatureLibrary from "./vibration-feature-library";
 import telematicsAtScale from "./telematics-at-scale";
 import mapConflation from "./map-conflation";
 import handHygieneVision from "./hand-hygiene-vision";
@@ -18,12 +22,16 @@ import pulsedPowerSupply from "./pulsed-power-supply";
  * <id>.layout.json; `layouts.ts` pairs each spec with its layout for the client.
  */
 export const diagramSpecs: DiagramSpec[] = [
+  actionbridge,
   voiceAgent,
   workmate,
+  om365,
+  hospitalityCrm,
   mindsyncxPlatform,
   cameraAttendance,
   visionPlatforms,
   documentAi,
+  vibrationFeatureLibrary,
   telematicsAtScale,
   mapConflation,
   handHygieneVision,
